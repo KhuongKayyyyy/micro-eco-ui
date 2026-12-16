@@ -1,0 +1,84 @@
+# 04 — Screens & features
+
+Convention: `lib/screens/<feature>/<name>_screen.dart` + `<name>_screen_controller.dart`. Controllers extend `GetxController`; state is `.obs`/`Rx*`.
+
+## Startup & Auth
+| Screen | Route | Controller | Behavior |
+|---|---|---|---|
+| `SplashScreen` | `/splash` | – (StatefulWidget) | After 2s reads `accessToken`; **with or without a token** it does `Get.offAllNamed(/tabScreen)` (redirect to signIn is commented out) |
+| `SignInScreen` | `/signIn` | `SignInController` | email + password; `isLoginEnabled` when both are filled. `signInWithEmail()` **does not call any API** → showSuccess → `Get.toNamed(/tabScreen)`. Google/Facebook buttons (logic commented out). `gotoSignUp`, `gotoForgetPassword` |
+| `SignUpScreen` | `/signUp` | `SignUpScreenController` (empty) | Not implemented |
+| `ForgetPasswordScreen` | `/forgetPassword` | `ForgetPasswordController` | enter email → `sendCode()` → `/otp` with `arguments {'email'}` |
+| `OtpScreen` | `/otp` | `OtpScreenController` | 4 OTP boxes with auto focus move; `isCodeFille` when all 4 are filled; `verifyOtp()` → `/resetPassword` (no real verification) |
+| `ResetPasswordScreen` | `/resetPassword` | `ResetPasswordScreenController` | new/confirm password; when they match → shows `SucessDialog` (triggered inside the text listener — see 06) |
+
+## Main tabs — `TabScreen` (`/tabScreen`, `TabBinding`)
+Bottom bar with 5 tabs, `IndexedStack` keeps each tab's state. See 02 for nested navigators.
+
+### Home (index 0) — `HomeScreen` / `HomeScreenController`
+- `fetchProductCategories()` → `ProductService.getProductCategories()` (root category API, mock fallback). Chip index 0 = "All".
+- `onProductCategorySelected(i)` → `fetchProducts(categoryId)` → `ProductService.getProducts` (**mock**, search API not used yet).
+- `navigateToNotificationScreen()` → `/notification` inside the Home tab navigator.
+
+### Search (index 1) — `SearchScreen` / `SearchScreenController`
+- Left side: root categories (`rootCategories`); selecting one → `fetchBrandsByCategory(id)` → brand grid.
+- Tapping a category/brand → `AppNavigatorUtils.goToScreen(context, AppRoutes.productList, parameters: {categoryId, categoryName, brandId?})` (opens inside the Search tab).
+- API failure → empty lists (no mock).
+
+### Favorite (index 2) — `FavoriteScreen` / `FavoriteScreenController`
+- `favoriteProducts = ProductService.getFavoriteProducts()` (mock, synchronous).
+
+### Cart (index 3) — `CartScreen` / `CartScreenController`
+- `fetchCarts()` (mock, 2s). `removeItem`, `increaseQty`, `decreaseQty` (minimum 1; replaces the object because `CartModel` is immutable).
+- Totals: `subTotal = Σ price*qty`, `vat = 0`, `shippingFee = 80` if the cart is not empty, `total`. `isCostExpanded` toggles the cost breakdown. Items are swipeable (Slidable) for delete / similar products. Prices formatted as `$ #,###`.
+
+### Account (index 4) — `AccountScreen` / `AccountScreenController`
+Menu: My Details, My Orders, Address Book, Payment Methods, Notification settings, FAQs, Help Center, Logout (dialog).
+`goToMyDetail/NotiSetting/HelpCenter/Faqs/MyOrders` use `AppNavigatorUtils.goToScreen` (inside the tab); `goToAddressBook`, `goToPaymentMethods` use root `Get.toNamed`.
+
+| Sub-screen | Route | Controller | Notes |
+|---|---|---|---|
+| `MyDetailScreen` | `/myDetail` | `MyDetailScreenController` | `UserService.getUserDetail()` (mock 1.5s) → fills TextEditingControllers (name, email, dob, phone, gender). No save yet |
+| `MyOrderScreen` | `/myOrders` | `MyOrderScreenController` | Segments All/Pending/Processing/Shipping/Delivered/Returned/Cancelled → `OrderService.getOrders(type, page 1, limit 101)` (101 demo orders) |
+| `AddressBookScreen` | `/addressBook` | `AddressBookScreenController` | `AddressService.getAddresses()` mock; default selection = `isDefault`; add button → `/addAddress`; `onEditAddress` is empty |
+| `AddAddressScreen` | `/addAddress` | `AddAddressScreenController` | full name, phone, detailed address, type `home|office`, default flag; `goToProvinceSelect()` awaits a result → sets `province`, `ward` (district always empty — Vietnam removed the district level); `onFinish()` only does `Get.back()` (not saved) |
+| `ProvinceSelectScreen` | `/provinceSelect` | `ProvinceSelectScreenController` | 2 steps `LocationPickStep.province → ward`; loads provinces (open-api.vn, sorted by name), selecting a province → `getWards(code)`; accent-insensitive search; "Use current location": geolocator → `placemarkFromCoordinates` → matches province/ward names (strips prefixes `thanh pho/tinh/tp`, `phuong/xa/thi tran`, picks the longest match); restores from `arguments['address']`; `confirmSelection()` → `Get.back(result: {province, ward})`; `reset`, `goBackToProvinceList` |
+| `PaymentMethodScreen` | `/paymentMethods` | `PaymentMethodScreenController` | `PaymentMethodService.getPaymentMethods()` mock; first card = default; `onApply()` → `Get.back(result: selectedCardId)`; button → `/addNewCard`. Visa/Mastercard brand guessed from BIN (`PaymentCardBrand.fromCardNumber`) |
+| `AddNewCardScreen` | `/addNewCard` | `AddNewCardScreenController` | card number / expiry / CVV; `isFilled`; `onAddCard()` shows SuccessDialog (not saved) |
+| `NotiSettingScreen` | `/notiSetting` | `NotiSettingController` | 8 switches (`NotiSettingData` with `RxBool isSelected`), not persisted |
+| `FaqScreen` | `/faqs` | `FaqScreenController` | type filter `all/general/account/service/payment/order`, page size 10 (scrolling within 250px of the end → `fetchMore`), search with 350ms debounce (`searchFaqsByType`) |
+| `HelpCenterScreen` | `/helpCenter` | `HelpCenterScreenController` | → `/customerService` |
+| `CustomerServiceScreen` | `/customerService` | `CustomerServiceScreenController` | `flutter_chat_ui` + `InMemoryChatController`, users `me`/`support`, sample messages; `onSend` only adds locally |
+
+## Notifications
+`NotificationScreen` (`/notification`) — `NotificationScreenController`: 4 mock notifications (order/promotion/billing/delivery), sorted descending by `notiTime`.
+
+## Products
+### ProductListPage (`/productList`) — `ProductListPageController` (fenix)
+Input: `categoryId`, `categoryName`, `brandId` (Get.parameters → rawRoute query → NavigationPayloadStore).
+On init: `_resolveCategoryNameById` (calls `getCategoryById` if the name is missing), `_loadBrands` (`getBrandsByCategory`, error → mock brands), `_loadArticles` (`getArticlesByCategory`), `fetchProducts()`.
+
+Main state: `products`, `totalElements`, `isLoading`, `isLoadingMore`, `brands`, `articles`, `selectedFilter` (`ProductFilterType { popular, promotion, price, filter }`), `priceSortState` (`none|desc|asc`), `minPrice/maxPrice` (Decimal), `availableOnly`, `appliedAttributes`.
+
+Actions:
+- `onSelectBrand(brand)` → set brandId + reset fetch.
+- `onSelectFilter(FilterSelection)` — tabs Popular / Promotion / Price / Filter.
+- `selectFilterTabOnly()` — only highlights the "Filter" tab; the sheet applies the filters.
+- `applyFilterSheet(FilterSheetApply{priceRange, availableOnly, attributes})` — from `FilterPopUp` (full bottom sheet).
+- `applyPriceRange(range, sortState)` — from `PriceFilterPopUp` / `CriteriaList` "By price".
+- `toggleAvailableOnly()`.
+- `loadMoreProducts()` — size +20; on error the size is rolled back.
+- `goToProductDetail(id)` → `Get.toNamed(/productDetail, parameters: {productId})` (root navigator).
+- Getters: `currentHeaderLabel` (brand name if a brand is selected, else category name), `hasMoreProducts`, `remainingProductsCount`, `showFilterBarBadge`.
+- `fetchProducts` error → shows `ProductModel.mockProducts`.
+
+UI components (`product_list/components/`): `ProductBanner`, `BrandInCategoryList` (brand pills + "View all"), `CriteriaList`, `FilterList` (filter tabs + badge dot), `FilterPopUp`, `PriceFilterPopUp` (price slider, calls `getHighestPrice`), `ArticleList`/`Article` (opens `ArticleWebViewPage` via WebView), `FaqSection`. Lists use `Skeletonizer` while loading.
+
+### ProductDetailScreen (`/productDetail`) — `ProductDetailScreenController` (fenix)
+- `productId` from `Get.parameters['productId']` or `NavigationPayloadStore.consume(/productDetail)`.
+- `_loadProductDetail` → `getProductDetailById` → `_loadStorageVariants(name)` (`products/storage-variants?name=`); if there are no variants → only the product itself.
+- `onSelectStorage(i)` → calls `getProductDetailById(variant.id)` again.
+- `onSelectColor(i)` → changes `selectedColorImage`; color price = digits extracted from `variant.value` (non-digits stripped), else `price`.
+- `storageOptions` label = last `\d+\s?(TB|GB)` regex match in the product name.
+- Errors: `errorMessage` in Vietnamese ("Không thể tải thông tin sản phẩm" = "Cannot load product information").
+- Components: `ProductDetailHeader` (image gallery + YouTube video from `videoURL`, thumbnails), `ProductVariantSection` (storage + color), `ProductTechnicalInfoTable` (`attributes` grouped by `group`), `ProductRatingSection` (ratings — static data). Bottom action buttons: outline / filled / icon (not wired to the cart yet).
