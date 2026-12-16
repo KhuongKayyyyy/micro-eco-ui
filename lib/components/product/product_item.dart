@@ -24,7 +24,11 @@ class ProductItem extends StatelessWidget {
   double get _displayPrice =>
       _hasDiscount ? product.discountPrice : product.price;
 
-  double get _studentDiscount => product.price * 0.03;
+  int get _discountPercent => _hasDiscount
+      ? ((1 - product.discountPrice / product.price) * 100).round()
+      : 0;
+
+  String get _promoText => (product.promoText ?? '').trim();
 
   String _formatPrice(double price) {
     // Keep formatting consistent with `FavoriteProductItem`.
@@ -83,19 +87,21 @@ class ProductItem extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Container(
-                      color: AppColors.gray100,
-                      padding: const EdgeInsets.all(10),
-                      child: AspectRatio(
-                        aspectRatio: 1,
-                        child: _buildImage(product.image),
+              // The image takes the remaining height of the grid cell so the
+              // card never overflows when name/price text grows.
+              Expanded(
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          color: AppColors.gray100,
+                          padding: const EdgeInsets.all(10),
+                          child: Center(child: _buildImage(product.image)),
+                        ),
                       ),
                     ),
-                  ),
                   Positioned(
                     top: 6,
                     left: 6,
@@ -105,14 +111,20 @@ class ProductItem extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEAF1FF),
+                        color: _discountPercent > 0
+                            ? const Color(0xFFE53935)
+                            : const Color(0xFFEAF1FF),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: AppText(
-                        text: context.tr('productList.taxLabel'),
+                        text: _discountPercent > 0
+                            ? '-$_discountPercent%'
+                            : context.tr('productList.taxLabel'),
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF3A6FD7),
+                        color: _discountPercent > 0
+                            ? AppColors.white
+                            : const Color(0xFF3A6FD7),
                       ),
                     ),
                   ),
@@ -144,7 +156,8 @@ class ProductItem extends StatelessWidget {
                       ),
                     ),
                   ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 8),
               AppText(
@@ -191,35 +204,52 @@ class ProductItem extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                   color: const Color(0xFFE53935),
                 ),
-              const SizedBox(height: 6),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF1ECFF),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: isOutOfStock
-                    ? AppText(
-                        text: context.tr('productList.contactToBuy'),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF5B3BC4),
-                        maxLines: 2,
-                      )
-                    : AppText(
-                        text: context.tr(
-                          'productList.studentDiscount',
-                          namedArgs: {
-                            'amount': '${_formatPrice(_studentDiscount)}đ',
-                          },
-                        ),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF5B3BC4),
-                        maxLines: 2,
+              if (product.rating > 0 && product.reviewsCount > 0) ...[
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.star_rounded,
+                      size: 14,
+                      color: Color(0xFFFFB400),
+                    ),
+                    const SizedBox(width: 2),
+                    Expanded(
+                      child: AppText(
+                        text:
+                            '${product.rating.toStringAsFixed(1)} (${product.reviewsCount})',
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.gray600,
+                        maxLines: 1,
                       ),
-              ),
+                    ),
+                  ],
+                ),
+              ],
+              if (isOutOfStock || _promoText.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1ECFF),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: AppText(
+                    text: isOutOfStock
+                        ? context.tr('productList.contactToBuy')
+                        : _promoText,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF5B3BC4),
+                    maxLines: 2,
+                  ),
+                ),
+              ],
             ],
           ),
         ),

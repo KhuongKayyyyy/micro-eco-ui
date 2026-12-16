@@ -65,7 +65,9 @@
     }
     ,
     "home": {
-        "title": "Home"
+        "title": "Home",
+        "viewAll": "View all",
+        "noProducts": "No products available"
     },
     "favorite": {
         "title": "Favorite",    
@@ -216,6 +218,9 @@
     },
     "productDetail": {
         "title": "Product detail",
+        "addToCart": "Add to cart",
+        "buyNow": "Buy now",
+        "addedToCart": "Added to cart",
         "video": "Video",
         "features": "Features",
         "storageVariants": "Storage",

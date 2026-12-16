@@ -9,6 +9,7 @@ class ProductModel {
   final int reviewsCount;
   final String category;
   final String brand;
+  final String? promoText;
 
   ProductModel({
     required this.id,
@@ -21,6 +22,7 @@ class ProductModel {
     required this.reviewsCount,
     required this.category,
     required this.brand,
+    this.promoText,
   });
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
@@ -72,6 +74,7 @@ class ProductModel {
       reviewsCount: toInt(json['reviewsCount']),
       category: json['category']?.toString() ?? '',
       brand: json['brand']?.toString() ?? '',
+      promoText: firstNonEmpty([json['promoText']]),
     );
   }
 

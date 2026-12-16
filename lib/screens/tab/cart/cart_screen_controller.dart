@@ -13,6 +13,8 @@ class CartScreenController extends GetxController {
     fetchCarts();
   }
 
+  final _pendingAdds = <CartModel>[];
+
   Future<void> fetchCarts() async {
     isLoading.value = true;
     try {
@@ -20,11 +22,57 @@ class CartScreenController extends GetxController {
       carts.assignAll(result);
     } finally {
       isLoading.value = false;
+      // Re-apply items added while the initial load was still in flight.
+      final pending = List<CartModel>.of(_pendingAdds);
+      _pendingAdds.clear();
+      for (final item in pending) {
+        _mergeIntoCart(item);
+      }
     }
   }
 
   void removeItem(String id) {
     carts.removeWhere((item) => item.id == id);
+  }
+
+  int get itemCount => carts.fold(0, (sum, item) => sum + item.quantity);
+
+  /// Adds an item to the cart, merging the quantity when the id already exists.
+  void addToCart({
+    required String id,
+    required String name,
+    required String image,
+    required double price,
+    String description = '',
+    int quantity = 1,
+  }) {
+    final newItem = CartModel(
+      id: id,
+      name: name,
+      image: image,
+      description: description,
+      price: price,
+      quantity: quantity,
+    );
+    if (isLoading.value) _pendingAdds.add(newItem);
+    _mergeIntoCart(newItem);
+  }
+
+  void _mergeIntoCart(CartModel newItem) {
+    final i = carts.indexWhere((item) => item.id == newItem.id);
+    if (i >= 0) {
+      final item = carts[i];
+      carts[i] = CartModel(
+        id: item.id,
+        name: item.name,
+        image: item.image,
+        description: item.description,
+        price: newItem.price,
+        quantity: item.quantity + newItem.quantity,
+      );
+      return;
+    }
+    carts.add(newItem);
   }
 
   void increaseQty(String id) {

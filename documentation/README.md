@@ -11,6 +11,7 @@ Read in order when onboarding; jump straight to the relevant file for quick look
 | [04_features_screens.md](04_features_screens.md) | Each screen: route, controller, state, APIs called, behavior |
 | [05_data_models.md](05_data_models.md) | Models + JSON keys returned by the backend |
 | [06_conventions_known_issues.md](06_conventions_known_issues.md) | How to add screens/APIs, conventions, known bugs / tech debt |
+| [07_ui_ux_benchmark_cellphones.md](07_ui_ux_benchmark_cellphones.md) | UI/UX benchmark vs CellphoneS mobile web + prioritised improvements |
 
 Overall directory structure: [`../PROJECT_STRUCTURE.md`](../PROJECT_STRUCTURE.md).
 

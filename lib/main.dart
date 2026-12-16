@@ -40,6 +40,7 @@ void main() async {
     EasyLocalization(
       supportedLocales: const [Locale('en'), Locale('vi'), Locale('ko')],
       path: 'assets/translations',
+      startLocale: const Locale('vi'),
       fallbackLocale: const Locale('en'),
       child: runnableApp,
     ),

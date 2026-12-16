@@ -101,55 +101,47 @@ class ProductDetailScreen extends BaseScreen<ProductDetailScreenController> {
               ),
             ],
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Row(
-                children: [
-                  AppText(
-                    text: 'Giá',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.gray900,
-                  ),
-                  const Spacer(),
-                  AppText(
-                    text: _formatPrice(controller.displayPrice),
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  _IconActionButton(
-                    icon: Icons.call_outlined,
-                    borderColor: Colors.transparent,
-                    iconColor: AppColors.primary,
-                    onTap: () {},
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _OutlineActionButton(
-                      text: 'Trả góp 0%',
-                      onTap: () {},
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppText(
+                      text: _formatPrice(controller.displayPrice),
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
+                      maxLines: 1,
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _FilledActionButton(text: 'Mua ngay', onTap: () {}),
-                  ),
-                  const SizedBox(width: 6),
-                  _IconActionButton(
-                    icon: Icons.shopping_cart_outlined,
-                    borderColor: AppColors.primary,
-                    iconColor: AppColors.primary,
-                    onTap: () {},
-                  ),
-                ],
+                    if (controller.originalPrice != null)
+                      AppText(
+                        text: _formatPrice(controller.originalPrice!),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.gray400,
+                        textDecoration: TextDecoration.lineThrough,
+                        maxLines: 1,
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              _IconActionButton(
+                icon: Icons.add_shopping_cart_outlined,
+                borderColor: AppColors.primary,
+                iconColor: AppColors.primary,
+                tooltip: context.tr('productDetail.addToCart'),
+                onTap: controller.addToCart,
+              ),
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 140,
+                child: _FilledActionButton(
+                  text: context.tr('productDetail.buyNow'),
+                  onTap: controller.buyNow,
+                ),
               ),
             ],
           ),
@@ -165,36 +157,6 @@ class ProductDetailScreen extends BaseScreen<ProductDetailScreenController> {
       (_) => '.',
     );
     return '$withSeparatorsđ';
-  }
-}
-
-class _OutlineActionButton extends StatelessWidget {
-  const _OutlineActionButton({required this.text, this.onTap});
-
-  final String text;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        height: 44,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.statusInfo, width: 1.3),
-        ),
-        child: AppText(
-          text: text,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: AppColors.statusInfo,
-        ),
-      ),
-    );
   }
 }
 
@@ -232,29 +194,34 @@ class _IconActionButton extends StatelessWidget {
     required this.icon,
     required this.borderColor,
     required this.iconColor,
+    this.tooltip,
     this.onTap,
   });
 
   final IconData icon;
   final Color borderColor;
   final Color iconColor;
+  final String? tooltip;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        width: 44,
-        height: 44,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: borderColor, width: 1.3),
+    return Tooltip(
+      message: tooltip ?? '',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          width: 44,
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: borderColor, width: 1.3),
+          ),
+          child: Icon(icon, color: iconColor, size: 21),
         ),
-        child: Icon(icon, color: iconColor, size: 21),
       ),
     );
   }

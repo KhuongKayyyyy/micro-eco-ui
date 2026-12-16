@@ -36,9 +36,12 @@ class ProductListPage extends BaseScreen<ProductListPageController> {
   @override
   Widget buildBody(BuildContext context) {
     return Obx(
-      () => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        child: Column(
+      () => CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            sliver: SliverToBoxAdapter(
+              child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const ProductBanner(
@@ -89,7 +92,15 @@ class ProductListPage extends BaseScreen<ProductListPageController> {
               },
               onReadyTap: controller.toggleAvailableOnly,
             ),
-            FilterList(
+          ],
+              ),
+            ),
+          ),
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _PinnedHeaderDelegate(
+              height: _filterBarHeight,
+              child: FilterList(
               initialValue: controller.selectedFilter.value,
               hasActiveFilters: controller.showFilterBarBadge,
               onFilterTap: () async {
@@ -109,52 +120,55 @@ class ProductListPage extends BaseScreen<ProductListPageController> {
                 );
               },
               onChanged: controller.onSelectFilter,
+              ),
             ),
-            if (controller.isLoading.value)
-              Skeletonizer(
+          ),
+          if (controller.isLoading.value)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              sliver: Skeletonizer.sliver(
                 enabled: true,
-                child: GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: 6,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 0.52,
-                  ),
-                  itemBuilder: (context, index) {
+                child: SliverGrid(
+                  gridDelegate: _productGridDelegate,
+                  delegate: SliverChildBuilderDelegate((context, index) {
                     final product = ProductModel
                         .mockProducts[index % ProductModel.mockProducts.length];
                     return ProductItem(product: product);
-                  },
+                  }, childCount: 6),
                 ),
-              )
-            else if (controller.products.isEmpty)
-              AppText(
-                text: 'No products',
-                fontSize: 14,
-                color: AppColors.gray600,
-              )
-            else
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: controller.products.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 0.52,
+              ),
+            )
+          else if (controller.products.isEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              sliver: SliverToBoxAdapter(
+                child: AppText(
+                  text: 'No products',
+                  fontSize: 14,
+                  color: AppColors.gray600,
                 ),
-                itemBuilder: (context, index) {
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              sliver: SliverGrid(
+                gridDelegate: _productGridDelegate,
+                delegate: SliverChildBuilderDelegate((context, index) {
                   final product = controller.products[index];
                   return ProductItem(
                     product: product,
                     onTap: () => controller.goToProductDetail(product.id),
                   );
-                },
+                }, childCount: controller.products.length),
               ),
+            ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             if (!controller.isLoading.value && controller.hasMoreProducts) ...[
               const SizedBox(height: 14),
               AppButton(
@@ -226,8 +240,46 @@ class ProductListPage extends BaseScreen<ProductListPageController> {
             const SizedBox(height: 24),
             const FaqSection(),
           ],
-        ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
+
+  static const double _filterBarHeight = 47;
+
+  static const _productGridDelegate =
+      SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 0.5,
+      );
+}
+
+class _PinnedHeaderDelegate extends SliverPersistentHeaderDelegate {
+  _PinnedHeaderDelegate({required this.height, required this.child});
+
+  final double height;
+  final Widget child;
+
+  @override
+  double get minExtent => height;
+
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return SizedBox(height: height, child: child);
+  }
+
+  @override
+  bool shouldRebuild(covariant _PinnedHeaderDelegate oldDelegate) => true;
 }

@@ -16,8 +16,10 @@ Convention: `lib/screens/<feature>/<name>_screen.dart` + `<name>_screen_controll
 Bottom bar with 5 tabs, `IndexedStack` keeps each tab's state. See 02 for nested navigators.
 
 ### Home (index 0) — `HomeScreen` / `HomeScreenController`
-- `fetchProductCategories()` → `ProductService.getProductCategories()` (root category API, mock fallback). Chip index 0 = "All".
-- `onProductCategorySelected(i)` → `fetchProducts(categoryId)` → `ProductService.getProducts` (**mock**, search API not used yet).
+- `loadHome()` → `fetchProductCategories()` (`ProductService.getProductCategories()`, root category API, mock fallback) then `fetchRails()`.
+- Layout: search bar → banner carousel (static placeholder images) → root category chips (tap → ProductList) → one horizontal product rail per root category with a "View all" link (`AppRoutes.productList` with `categoryId`/`categoryName`).
+- `fetchRails()` loads each rail in parallel with `ProductService.searchProduct(categoryId, page: 0, size: 10)` into `railProducts[categoryId]`; a missing key = loading (Skeletonizer); API error → `ProductModel.mockProducts`.
+- `goToProductDetail(id)` → `Get.toNamed(/productDetail, parameters: {productId})`.
 - `navigateToNotificationScreen()` → `/notification` inside the Home tab navigator.
 
 ### Search (index 1) — `SearchScreen` / `SearchScreenController`
@@ -29,7 +31,7 @@ Bottom bar with 5 tabs, `IndexedStack` keeps each tab's state. See 02 for nested
 - `favoriteProducts = ProductService.getFavoriteProducts()` (mock, synchronous).
 
 ### Cart (index 3) — `CartScreen` / `CartScreenController`
-- `fetchCarts()` (mock, 2s). `removeItem`, `increaseQty`, `decreaseQty` (minimum 1; replaces the object because `CartModel` is immutable).
+- `fetchCarts()` (mock, 2s). `addToCart(id, name, image, price, ...)` merges quantity when the id already exists; `itemCount` feeds the badge on the Cart tab icon (`TabScreen`). `removeItem`, `increaseQty`, `decreaseQty` (minimum 1; replaces the object because `CartModel` is immutable).
 - Totals: `subTotal = Σ price*qty`, `vat = 0`, `shippingFee = 80` if the cart is not empty, `total`. `isCostExpanded` toggles the cost breakdown. Items are swipeable (Slidable) for delete / similar products. Prices formatted as `$ #,###`.
 
 ### Account (index 4) — `AccountScreen` / `AccountScreenController`
@@ -74,6 +76,10 @@ Actions:
 
 UI components (`product_list/components/`): `ProductBanner`, `BrandInCategoryList` (brand pills + "View all"), `CriteriaList`, `FilterList` (filter tabs + badge dot), `FilterPopUp`, `PriceFilterPopUp` (price slider, calls `getHighestPrice`), `ArticleList`/`Article` (opens `ArticleWebViewPage` via WebView), `FaqSection`. Lists use `Skeletonizer` while loading.
 
+The page body is a `CustomScrollView`: header/brands/criteria scroll away, `FilterList` is a pinned `SliverPersistentHeader` (sticky sort/filter bar), then a `SliverGrid` of `ProductItem`, then load-more, articles and FAQ.
+
+`ProductItem` (shared card): `-X%` discount badge (replaces the tax label when discounted), `★ rating (reviewsCount)` row (hidden when 0), and a promo box shown only when `ProductModel.promoText` (`json['promoText']`) is set or the item is out of stock.
+
 ### ProductDetailScreen (`/productDetail`) — `ProductDetailScreenController` (fenix)
 - `productId` from `Get.parameters['productId']` or `NavigationPayloadStore.consume(/productDetail)`.
 - `_loadProductDetail` → `getProductDetailById` → `_loadStorageVariants(name)` (`products/storage-variants?name=`); if there are no variants → only the product itself.
@@ -81,4 +87,4 @@ UI components (`product_list/components/`): `ProductBanner`, `BrandInCategoryLis
 - `onSelectColor(i)` → changes `selectedColorImage`; color price = digits extracted from `variant.value` (non-digits stripped), else `price`.
 - `storageOptions` label = last `\d+\s?(TB|GB)` regex match in the product name.
 - Errors: `errorMessage` in Vietnamese ("Không thể tải thông tin sản phẩm" = "Cannot load product information").
-- Components: `ProductDetailHeader` (image gallery + YouTube video from `videoURL`, thumbnails), `ProductVariantSection` (storage + color), `ProductTechnicalInfoTable` (`attributes` grouped by `group`), `ProductRatingSection` (ratings — static data). Bottom action buttons: outline / filled / icon (not wired to the cart yet).
+- Components: `ProductDetailHeader` (image gallery + YouTube video from `videoURL`, thumbnails), `ProductVariantSection` (storage + color), `ProductTechnicalInfoTable` (`attributes` grouped by `group`), `ProductRatingSection` (ratings — static data). Sticky bottom purchase bar: price (`displayPrice`, struck `originalPrice` when the selected variant is cheaper), "Add to cart" icon (`addToCart()`) and "Buy now" (`buyNow()` = add to cart, switch to Cart tab via `TabScreenController.updatePage(3)`, `Get.back()`). Both call `CartScreenController.addToCart` when registered and show a snackbar.

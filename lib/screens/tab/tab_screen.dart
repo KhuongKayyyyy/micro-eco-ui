@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart'
     hide StringTranslateExtension;
 import 'package:ecommerce_app/components/base/base_screen.dart';
 import 'package:ecommerce_app/constants/app_color.dart';
+import 'package:ecommerce_app/screens/tab/cart/cart_screen_controller.dart';
 import 'package:ecommerce_app/screens/tab/tab_controller.dart';
 import 'package:flutter/material.dart' hide TabController;
 import 'package:get/get.dart' hide Trans;
@@ -19,6 +20,16 @@ class TabScreen extends BaseScreen<TabScreenController> {
         index: viewModel.currentIndex.value,
         children: [for (final navigator in viewModel.tabNavigators) navigator],
       ),
+    );
+  }
+
+  Widget _cartIcon(Widget icon) {
+    if (!Get.isRegistered<CartScreenController>()) return icon;
+    final count = Get.find<CartScreenController>().itemCount;
+    return Badge(
+      isLabelVisible: count > 0,
+      label: Text(count > 99 ? '99+' : '$count'),
+      child: icon,
     );
   }
 
@@ -112,13 +123,13 @@ class TabScreen extends BaseScreen<TabScreenController> {
                   scale: viewModel.currentIndex.value == 3 ? 1.12 : 1.0,
                   duration: const Duration(milliseconds: 180),
                   curve: Curves.easeOut,
-                  child: const Icon(Icons.shopping_cart_outlined),
+                  child: _cartIcon(const Icon(Icons.shopping_cart_outlined)),
                 ),
                 activeIcon: AnimatedScale(
                   scale: viewModel.currentIndex.value == 3 ? 1.12 : 1.0,
                   duration: const Duration(milliseconds: 180),
                   curve: Curves.easeOut,
-                  child: const Icon(Icons.shopping_cart),
+                  child: _cartIcon(const Icon(Icons.shopping_cart)),
                 ),
                 label: context.tr('menu.cart'),
               ),

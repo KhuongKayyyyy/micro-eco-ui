@@ -1,5 +1,4 @@
 import 'package:ecommerce_app/common/services/navigation_payload_store.dart';
-import 'package:ecommerce_app/common/utils/app_navigator_utils.dart';
 import 'package:ecommerce_app/constants/app_routes.dart';
 import 'package:ecommerce_app/data/service/article_service.dart';
 import 'package:ecommerce_app/data/service/brand_service.dart';
@@ -29,6 +28,8 @@ class ProductListPageController extends GetxController {
   final categoryId = RxnString();
   final categoryName = RxnString();
   final brandId = RxnString();
+  /// Display name of the selected brand (passed via route params or set on selection).
+  final brandName = RxnString();
   final selectedFilter = ProductFilterType.popular.obs;
   final priceSortState = PriceSortState.none.obs;
   final minPrice = Rxn<Decimal>();
@@ -40,16 +41,23 @@ class ProductListPageController extends GetxController {
   final totalElements = 0.obs;
   bool get hasSelectedBrand =>
       brandId.value != null && brandId.value!.trim().isNotEmpty;
+
+  /// Header title. Never falls back to raw ids (Mongo ObjectId) — shows an
+  /// empty label while names are still loading instead.
   String get currentHeaderLabel {
     if (hasSelectedBrand) {
+      final bName = brandName.value?.trim();
+      if (bName != null && bName.isNotEmpty) return bName;
       final id = brandId.value;
       final selectedBrand = brands.firstWhereOrNull((e) => e.id == id);
-      return selectedBrand?.name ?? id ?? '-';
+      final resolved = selectedBrand?.name.trim();
+      if (resolved != null && resolved.isNotEmpty) return resolved;
+      return '';
     }
 
     final cName = categoryName.value?.trim();
     if (cName != null && cName.isNotEmpty) return cName;
-    return categoryId.value ?? '-';
+    return '';
   }
 
   bool get hasMoreProducts => products.length < totalElements.value;
@@ -139,6 +147,9 @@ class ProductListPageController extends GetxController {
     }
     if (parameters.containsKey('brandId')) {
       brandId.value = _normalizeNullable(parameters['brandId']);
+      brandName.value = _normalizeNullable(parameters['brandName']);
+    } else if (parameters.containsKey('brandName')) {
+      brandName.value = _normalizeNullable(parameters['brandName']);
     }
   }
 
@@ -159,17 +170,22 @@ class ProductListPageController extends GetxController {
     final nextBrandId = parameters.containsKey('brandId')
         ? _normalizeNullable(parameters['brandId'])
         : brandId.value;
+    final nextBrandName = parameters.containsKey('brandId')
+        ? _normalizeNullable(parameters['brandName'])
+        : brandName.value;
 
     final changed =
         nextCategoryId != categoryId.value ||
         nextCategoryName != categoryName.value ||
-        nextBrandId != brandId.value;
+        nextBrandId != brandId.value ||
+        nextBrandName != brandName.value;
 
     if (!changed) return;
 
     categoryId.value = nextCategoryId;
     categoryName.value = nextCategoryName;
     brandId.value = nextBrandId;
+    brandName.value = nextBrandName;
 
     await _resolveCategoryNameById();
     await _loadBrands();
@@ -228,6 +244,7 @@ class ProductListPageController extends GetxController {
 
   void onSelectBrand(BrandModel brand) {
     brandId.value = brand.id;
+    brandName.value = brand.name;
     fetchProducts(reset: true);
   }
 

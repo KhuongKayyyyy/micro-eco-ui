@@ -1,9 +1,13 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/common/services/navigation_payload_store.dart';
+import 'package:ecommerce_app/common/services/snack_bar_service.dart';
+import 'package:ecommerce_app/screens/tab/cart/cart_screen_controller.dart';
+import 'package:ecommerce_app/screens/tab/tab_controller.dart';
 import 'package:ecommerce_app/constants/app_routes.dart';
 import 'package:ecommerce_app/data/service/product_service.dart';
 import 'package:ecommerce_app/model/product/product_detail_model.dart';
 import 'package:ecommerce_app/screens/product/product_detail/components/product_variant_section.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart' hide Trans;
 
 class ProductDetailScreenController extends GetxController {
   late final String productId;
@@ -136,6 +140,42 @@ class ProductDetailScreenController extends GetxController {
     final i = selectedColorIndex.value;
     if (i < 0 || i >= d.variants.length) return d.price;
     return _priceFromVariantValue(d.variants[i].value) ?? d.price;
+  }
+
+  /// Base price shown struck-through when the selected variant is cheaper.
+  double? get originalPrice {
+    final d = detail.value;
+    if (d == null) return null;
+    return d.price > displayPrice ? d.price : null;
+  }
+
+  bool _addCurrentToCart() {
+    final d = detail.value;
+    if (d == null || !Get.isRegistered<CartScreenController>()) return false;
+    final colorImage = selectedColorImage.value;
+    Get.find<CartScreenController>().addToCart(
+      id: d.id,
+      name: d.name,
+      image: colorImage ?? (d.images.isNotEmpty ? d.images.first : ''),
+      price: displayPrice,
+      description: d.description,
+    );
+    return true;
+  }
+
+  void addToCart() {
+    if (_addCurrentToCart()) {
+      SnackBarService.showSnackBar('productDetail.addedToCart'.tr());
+    }
+  }
+
+  void buyNow() {
+    if (!_addCurrentToCart()) return;
+    SnackBarService.showSnackBar('productDetail.addedToCart'.tr());
+    if (Get.isRegistered<TabScreenController>()) {
+      Get.find<TabScreenController>().updatePage(3);
+    }
+    Get.back();
   }
 
   void _resetColorSelection(ProductDetailModel d) {
