@@ -432,8 +432,9 @@ class _OptionTile extends StatelessWidget {
       onTap: onTap,
       borderRadius: AppRadii.mdAll,
       child: Container(
-        width: 43,
-        height: 43,
+        width: 60,
+        height: 52,
+        padding: const EdgeInsets.symmetric(horizontal: 2),
         decoration: BoxDecoration(
           color: context.appColors.surface,
           borderRadius: AppRadii.mdAll,
@@ -445,15 +446,18 @@ class _OptionTile extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 20, color: context.appColors.textPrimary),
-            const SizedBox(height: 1),
-            AppText(
-              text: text,
-              style: context.appText.labelSmall,
-              fontWeight: FontWeight.w600,
-              color: context.appColors.textPrimary,
-              textAlign: TextAlign.center,
-              maxLines: 2,
+            Icon(icon, size: 18, color: context.appColors.textPrimary),
+            const SizedBox(height: 2),
+            Flexible(
+              child: AppText(
+                text: text,
+                style: context.appText.labelSmall,
+                fontWeight: FontWeight.w600,
+                color: context.appColors.textPrimary,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
@@ -475,8 +479,8 @@ class _ThumbTile extends StatelessWidget {
       onTap: onTap,
       borderRadius: AppRadii.mdAll,
       child: Container(
-        width: 43,
-        height: 43,
+        width: 52,
+        height: 52,
         decoration: BoxDecoration(
           color: context.appColors.surface,
           borderRadius: AppRadii.mdAll,

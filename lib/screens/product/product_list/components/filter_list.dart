@@ -193,14 +193,23 @@ class _FilterTab extends StatelessWidget {
       child: Stack(
         children: [
           Center(
-            child: Row(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                AppText(
-                  text: label,
-                  style: context.appText.titleMedium,
-                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                  color: textColor,
+                // Long labels (e.g. "Khuyen mai HOT") shrink instead of overflowing.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: AppText(
+                      text: label,
+                      style: context.appText.titleMedium,
+                      fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                      color: textColor,
+                      maxLines: 1,
+                    ),
+                  ),
                 ),
                 if (suffixIcon != null) ...[
                   const SizedBox(width: 2),
@@ -220,6 +229,7 @@ class _FilterTab extends StatelessWidget {
                   ),
                 ],
               ],
+              ),
             ),
           ),
           if (isActive)
