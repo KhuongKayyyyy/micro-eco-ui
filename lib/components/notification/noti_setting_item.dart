@@ -46,7 +46,8 @@ class NotiSettingItem extends StatelessWidget {
               Switch.adaptive(
                 value: isSelected,
                 onChanged: onChanged,
-                activeColor: AppColors.primary,
+                activeTrackColor: AppColors.primary,
+                activeThumbColor: AppColors.white,
                 inactiveTrackColor: AppColors.gray300,
                 inactiveThumbColor: AppColors.white,
               ),

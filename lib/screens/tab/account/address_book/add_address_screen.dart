@@ -323,7 +323,7 @@ class AddAddressScreen extends BaseScreen<AddAddressScreenController> {
                 ),
                 value: controller.isDefaultAddress.value,
                 activeTrackColor: AppColors.gray800,
-                activeColor: AppColors.white,
+                activeThumbColor: AppColors.white,
                 onChanged: controller.toggleDefault,
               ),
             ),

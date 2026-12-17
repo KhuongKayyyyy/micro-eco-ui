@@ -4,9 +4,9 @@ class AppFeatureItem extends StatelessWidget {
   final String title;
   final IconData icon;
   final VoidCallback? onTap;
-  bool isLastItem;
+  final bool isLastItem;
 
-  AppFeatureItem({
+  const AppFeatureItem({
     super.key,
     required this.title,
     required this.icon,

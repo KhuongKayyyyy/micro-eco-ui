@@ -51,7 +51,7 @@ class ProductTechnicalInfoTable extends StatelessWidget {
 
   void _showAllSpecs(
     BuildContext context,
-    LinkedHashMap<String, List<ProductDetailAttribute>> grouped,
+    Map<String, List<ProductDetailAttribute>> grouped,
   ) {
     showModalBottomSheet<void>(
       context: context,
@@ -115,7 +115,7 @@ class ProductTechnicalInfoTable extends StatelessWidget {
   LinkedHashMap<String, List<ProductDetailAttribute>> _groupAttributes(
     List<ProductDetailAttribute> rows,
   ) {
-    final map = LinkedHashMap<String, List<ProductDetailAttribute>>();
+    final LinkedHashMap<String, List<ProductDetailAttribute>> map = LinkedHashMap.of({});
     for (final row in rows) {
       final name = row.name.trim();
       final value = row.value.trim();
