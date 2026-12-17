@@ -79,10 +79,8 @@ class CustomerServiceScreen
           hintColor: AppColors.gray400,
           textColor: AppColors.gray900,
           inputFillColor: AppColors.white,
-          inputBorder: OutlineInputBorder(
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
-            borderSide: BorderSide(color: AppColors.gray200, width: 1),
-          ),
+          // inputBorder removed: flutter_chat_ui now expects the material_ui
+          // InputBorder type, which is not a direct dependency of this app.
           attachmentIcon: Icon(
             Icons.image_outlined,
             color: AppColors.gray500,

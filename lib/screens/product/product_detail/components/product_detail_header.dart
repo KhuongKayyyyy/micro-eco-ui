@@ -56,7 +56,7 @@ class _ProductDetailHeaderState extends State<ProductDetailHeader> {
       _selectedItem = 0;
       _activeImage = _defaultImageFromColorOrGallery();
       _selectedYoutubeVideoId = null;
-      _youtubeController?.dispose();
+      _youtubeController?.close();
       _youtubeController = null;
       return;
     }
@@ -77,7 +77,7 @@ class _ProductDetailHeaderState extends State<ProductDetailHeader> {
 
   @override
   void dispose() {
-    _youtubeController?.dispose();
+    _youtubeController?.close();
     super.dispose();
   }
 
@@ -120,14 +120,11 @@ class _ProductDetailHeaderState extends State<ProductDetailHeader> {
       );
       return;
     }
-    _youtubeController?.dispose();
-    _youtubeController = YoutubePlayerController(
-      initialVideoId: videoId,
-      flags: const YoutubePlayerFlags(
-        autoPlay: false,
-        mute: false,
-        enableCaption: true,
-      ),
+    _youtubeController?.close();
+    _youtubeController = YoutubePlayerController.fromVideoId(
+      videoId: videoId,
+      autoPlay: false,
+      params: const YoutubePlayerParams(mute: false),
     );
     setState(() {
       _selectedYoutubeVideoId = videoId;
@@ -185,8 +182,6 @@ class _ProductDetailHeaderState extends State<ProductDetailHeader> {
                       ? YoutubePlayer(
                           key: ValueKey(_selectedYoutubeVideoId),
                           controller: _youtubeController!,
-                          showVideoProgressIndicator: true,
-                          progressIndicatorColor: context.appColors.accent,
                         )
                       : hasImage
                       ? AnimatedSwitcher(
