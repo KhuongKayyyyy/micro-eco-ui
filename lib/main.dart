@@ -21,7 +21,7 @@ void main() async {
   await EasyLocalization.ensureInitialized();
   await dotenv.load(fileName: '.env');
 
-  // FCM 초기화
+  // Initialize FCM
   // final FcmService fcmService = FcmService();
   // await fcmService.initialize();
 
@@ -40,6 +40,7 @@ void main() async {
     EasyLocalization(
       supportedLocales: const [Locale('en'), Locale('vi'), Locale('ko')],
       path: 'assets/translations',
+      startLocale: const Locale('vi'),
       fallbackLocale: const Locale('en'),
       child: runnableApp,
     ),
@@ -109,7 +110,7 @@ class MyApp extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {
-          FocusManager.instance.primaryFocus?.unfocus(); // 키보드 닫기
+          FocusManager.instance.primaryFocus?.unfocus(); // Dismiss keyboard
         },
         child: Obx(() {
           final ThemeService themeService = Get.find<ThemeService>();
@@ -130,9 +131,11 @@ class MyApp extends StatelessWidget {
                 AppSize.init(context);
 
                 return MediaQuery(
-                  data: MediaQuery.of(
-                    context,
-                  ).copyWith(textScaler: TextScaler.linear(1.0)),
+                  data: MediaQuery.of(context).copyWith(
+                    textScaler: MediaQuery.textScalerOf(
+                      context,
+                    ).clamp(minScaleFactor: 1.0, maxScaleFactor: 1.3),
+                  ),
                   child: child!,
                 );
               },

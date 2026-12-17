@@ -1,14 +1,18 @@
 import 'package:ecommerce_app/common/services/navigation_payload_store.dart';
 import 'package:ecommerce_app/constants/app_routes.dart';
+import 'package:ecommerce_app/data/service/article_service.dart';
 import 'package:ecommerce_app/data/service/brand_service.dart';
 import 'package:ecommerce_app/data/service/product_category_service.dart';
 import 'package:ecommerce_app/data/service/product_service.dart';
+import 'package:ecommerce_app/model/article/article_model.dart';
 import 'package:ecommerce_app/model/brand/brand_model.dart';
 import 'package:ecommerce_app/model/product/product_model.dart';
-import 'package:ecommerce_app/screens/product/components/filter_pop_up.dart';
-import 'package:ecommerce_app/screens/product/components/price_filter_pop_up.dart';
-import 'package:ecommerce_app/screens/product/components/filter_list.dart';
+import 'package:ecommerce_app/screens/product/product_list/components/filter_list.dart';
+
+import 'package:ecommerce_app/screens/product/product_list/components/filter_pop_up.dart';
+import 'package:ecommerce_app/screens/product/product_list/components/price_filter_pop_up.dart';
 import 'package:get/get.dart';
+import 'package:flutter/widgets.dart' show ScrollController;
 import 'package:decimal/decimal.dart';
 
 class ProductListPageController extends GetxController {
@@ -18,31 +22,52 @@ class ProductListPageController extends GetxController {
   final isLoading = false.obs;
   final isLoadingMore = false.obs;
   final products = <ProductModel>[].obs;
+  final articles = <ArticleModel>[].obs;
   final brands = BrandModel.mockBrands.toList().obs;
   final isLoadingBrands = false.obs;
+  final isLoadingArticles = false.obs;
   final categoryId = RxnString();
   final categoryName = RxnString();
   final brandId = RxnString();
+
+  /// Display name of the selected brand (passed via route params or set on selection).
+  final brandName = RxnString();
   final selectedFilter = ProductFilterType.popular.obs;
   final priceSortState = PriceSortState.none.obs;
   final minPrice = Rxn<Decimal>();
   final maxPrice = Rxn<Decimal>();
   final availableOnly = false.obs;
+
   /// Multi-value filters (each list is joined with ", " in the request).
   final appliedAttributes = <String, List<String>>{}.obs;
   final totalElements = 0.obs;
+  final scrollController = ScrollController();
+
+  @override
+  void onClose() {
+    scrollController.dispose();
+    super.onClose();
+  }
+
   bool get hasSelectedBrand =>
       brandId.value != null && brandId.value!.trim().isNotEmpty;
+
+  /// Header title. Never falls back to raw ids (Mongo ObjectId) - shows an
+  /// empty label while names are still loading instead.
   String get currentHeaderLabel {
     if (hasSelectedBrand) {
+      final bName = brandName.value?.trim();
+      if (bName != null && bName.isNotEmpty) return bName;
       final id = brandId.value;
       final selectedBrand = brands.firstWhereOrNull((e) => e.id == id);
-      return selectedBrand?.name ?? id ?? '-';
+      final resolved = selectedBrand?.name.trim();
+      if (resolved != null && resolved.isNotEmpty) return resolved;
+      return '';
     }
 
     final cName = categoryName.value?.trim();
     if (cName != null && cName.isNotEmpty) return cName;
-    return categoryId.value ?? '-';
+    return '';
   }
 
   bool get hasMoreProducts => products.length < totalElements.value;
@@ -60,14 +85,12 @@ class ProductListPageController extends GetxController {
       hasAttributeFilters;
 
   Map<String, List<String>> get appliedAttributesSnapshot =>
-      appliedAttributes.map(
-        (k, v) => MapEntry(k, List<String>.from(v)),
-      );
+      appliedAttributes.map((k, v) => MapEntry(k, List<String>.from(v)));
 
   Map<String, String> get _attributeQueryParams => {
-        for (final e in appliedAttributes.entries)
-          if (e.value.isNotEmpty) e.key: e.value.join(', '),
-      };
+    for (final e in appliedAttributes.entries)
+      if (e.value.isNotEmpty) e.key: e.value.join(', '),
+  };
 
   int _requestedSize = _initialPageSize;
 
@@ -77,6 +100,7 @@ class ProductListPageController extends GetxController {
     _applyRouteParameters(_currentRouteParameters);
     _resolveCategoryNameById();
     _loadBrands();
+    _loadArticles();
     fetchProducts();
   }
 
@@ -84,10 +108,10 @@ class ProductListPageController extends GetxController {
   void onReady() {
     super.onReady();
 
-    // Apply lần đầu
+    // Apply the initial route parameters
     applyRouteParameters(_currentRouteParameters);
 
-    // Lắng nghe khi route thay đổi
+    // Re-apply when the route changes
     ever(Get.routing.obs, (_) {
       applyRouteParameters(_currentRouteParameters);
     });
@@ -133,6 +157,9 @@ class ProductListPageController extends GetxController {
     }
     if (parameters.containsKey('brandId')) {
       brandId.value = _normalizeNullable(parameters['brandId']);
+      brandName.value = _normalizeNullable(parameters['brandName']);
+    } else if (parameters.containsKey('brandName')) {
+      brandName.value = _normalizeNullable(parameters['brandName']);
     }
   }
 
@@ -153,21 +180,45 @@ class ProductListPageController extends GetxController {
     final nextBrandId = parameters.containsKey('brandId')
         ? _normalizeNullable(parameters['brandId'])
         : brandId.value;
+    final nextBrandName = parameters.containsKey('brandId')
+        ? _normalizeNullable(parameters['brandName'])
+        : brandName.value;
 
     final changed =
         nextCategoryId != categoryId.value ||
         nextCategoryName != categoryName.value ||
-        nextBrandId != brandId.value;
+        nextBrandId != brandId.value ||
+        nextBrandName != brandName.value;
 
     if (!changed) return;
 
     categoryId.value = nextCategoryId;
     categoryName.value = nextCategoryName;
     brandId.value = nextBrandId;
+    brandName.value = nextBrandName;
 
     await _resolveCategoryNameById();
     await _loadBrands();
+    await _loadArticles();
     await fetchProducts(reset: true);
+  }
+
+  Future<void> _loadArticles() async {
+    final cid = categoryId.value;
+    if (cid == null || cid.trim().isEmpty) {
+      articles.clear();
+      return;
+    }
+
+    isLoadingArticles.value = true;
+    try {
+      final data = await ArticleService.getArticlesByCategory(cid);
+      articles.assignAll(data);
+    } catch (_) {
+      articles.clear();
+    } finally {
+      isLoadingArticles.value = false;
+    }
   }
 
   Future<void> _loadBrands() async {
@@ -203,6 +254,7 @@ class ProductListPageController extends GetxController {
 
   void onSelectBrand(BrandModel brand) {
     brandId.value = brand.id;
+    brandName.value = brand.name;
     fetchProducts(reset: true);
   }
 
@@ -212,7 +264,7 @@ class ProductListPageController extends GetxController {
     fetchProducts(reset: true);
   }
 
-  /// Selects the "Bộ lọc" tab visually without refetching (sheet will apply).
+  /// Selects the "Filter" tab visually without refetching (sheet will apply).
   void selectFilterTabOnly() {
     selectedFilter.value = ProductFilterType.filter;
   }
@@ -224,6 +276,19 @@ class ProductListPageController extends GetxController {
     appliedAttributes.assignAll(
       apply.attributes.map((k, v) => MapEntry(k, List<String>.from(v))),
     );
+    fetchProducts(reset: true);
+  }
+
+  void toggleUsageNeed(String value) {
+    final current = List<String>.from(
+      appliedAttributes[ProductFilterQueryKeys.usageNeeds] ?? const [],
+    );
+    if (!current.remove(value)) current.add(value);
+    if (current.isEmpty) {
+      appliedAttributes.remove(ProductFilterQueryKeys.usageNeeds);
+    } else {
+      appliedAttributes[ProductFilterQueryKeys.usageNeeds] = current;
+    }
     fetchProducts(reset: true);
   }
 
@@ -265,7 +330,9 @@ class ProductListPageController extends GetxController {
         size: _requestedSize,
         sortBy: sortBy,
         sortDirection: sortDirection,
-        attributeQuery: _attributeQueryParams.isEmpty ? null : _attributeQueryParams,
+        attributeQuery: _attributeQueryParams.isEmpty
+            ? null
+            : _attributeQueryParams,
       );
       totalElements.value = result.totalElements;
       products.assignAll(result.items);
@@ -296,7 +363,9 @@ class ProductListPageController extends GetxController {
         size: _requestedSize,
         sortBy: sortBy,
         sortDirection: sortDirection,
-        attributeQuery: _attributeQueryParams.isEmpty ? null : _attributeQueryParams,
+        attributeQuery: _attributeQueryParams.isEmpty
+            ? null
+            : _attributeQueryParams,
       );
       totalElements.value = result.totalElements;
       products.assignAll(result.items);
@@ -319,5 +388,9 @@ class ProductListPageController extends GetxController {
       case ProductFilterType.filter:
         return '';
     }
+  }
+
+  void goToProductDetail(String productId) {
+    Get.toNamed(AppRoutes.productDetail, parameters: {'productId': productId});
   }
 }

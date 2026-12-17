@@ -5,6 +5,7 @@ import 'package:ecommerce_app/components/general/app_button.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
 import 'package:ecommerce_app/components/order/order_item_component.dart';
 import 'package:ecommerce_app/constants/app_color.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
 import 'package:flutter/material.dart';
 
 class OrderComponent extends StatefulWidget {
@@ -30,21 +31,22 @@ class _OrderComponentState extends State<OrderComponent>
     return status[0].toUpperCase() + status.substring(1);
   }
 
-  Color _statusColor(String status) {
+  Color _statusColor(BuildContext context, String status) {
+    final colors = context.appColors;
     switch (status) {
       case OrderStatusEnum.processing:
-        return AppColors.statusInfo;
+        return colors.info;
       case OrderStatusEnum.shipping:
-        return AppColors.statusWarn;
+        return colors.warningText;
       case OrderStatusEnum.delivered:
-        return AppColors.statusSuccess;
+        return colors.successText;
       case OrderStatusEnum.returned:
-        return AppColors.gray700;
+        return colors.textSecondary;
       case OrderStatusEnum.cancelled:
-        return AppColors.statusError;
+        return colors.dangerText;
       case OrderStatusEnum.pending:
       default:
-        return AppColors.gray700;
+        return colors.textSecondary;
     }
   }
 
@@ -149,7 +151,7 @@ class _OrderComponentState extends State<OrderComponent>
   Widget build(BuildContext context) {
     final items = widget.order.items;
     final hasMore = items.length > 1;
-    final statusColor = _statusColor(widget.order.status);
+    final statusColor = _statusColor(context, widget.order.status);
 
     return Container(
       padding: const EdgeInsets.all(12),

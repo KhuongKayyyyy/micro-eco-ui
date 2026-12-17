@@ -35,7 +35,7 @@ class ProvinceSelectScreenController extends GetxController {
     _bootstrap();
   }
 
-  /// `Get.arguments` may include `address`: same format as [locationSummary] — comma-separated pieces (province first, ward last; middle segments merge into ward name).
+  /// `Get.arguments` may include `address`: same format as [locationSummary] - comma-separated pieces (province first, ward last; middle segments merge into ward name).
   Future<void> _bootstrap() async {
     await _loadProvinces();
     await _tryRestoreFromAddressArgument();
@@ -166,7 +166,7 @@ class ProvinceSelectScreenController extends GetxController {
       EasyLoading.dismiss();
       EasyLoading.showError(tr('locationPicker.nativePluginMissing'));
       debugPrint(
-        'onUseCurrentLocation MissingPluginException — fully rebuild the app '
+        'onUseCurrentLocation MissingPluginException - fully rebuild the app '
         '(stop run, then flutter clean && cd ios && pod install && cd .. && flutter run). '
         'Hot reload does not register native plugins.\n$e\n$st',
       );

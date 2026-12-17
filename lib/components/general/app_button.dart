@@ -3,7 +3,7 @@ import 'package:ecommerce_app/constants/app_color.dart';
 import 'package:ecommerce_app/constants/string_constant.dart';
 import 'package:flutter/material.dart';
 
-// 앱 고유 텍스트
+// App-specific text
 // ignore: must_be_immutable
 class AppButton extends StatelessWidget {
   TextDecoration? textDecoration;
@@ -26,6 +26,7 @@ class AppButton extends StatelessWidget {
   bool? disabled;
   String? image;
   double? imageSize;
+  TextStyle? style;
 
   AppButton({
     super.key,
@@ -49,6 +50,7 @@ class AppButton extends StatelessWidget {
     this.image,
     this.textDecoration,
     this.imageSize,
+    this.style,
   });
 
   @override
@@ -94,8 +96,9 @@ class AppButton extends StatelessWidget {
                     style: TextStyle(
                       decoration: textDecoration ?? TextDecoration.none,
                       fontFamily: StringConstants.appFont,
-                      fontWeight: fontWeight ?? FontWeight.w700,
-                      fontSize: fontSize ?? 16,
+                      fontWeight:
+                          fontWeight ?? style?.fontWeight ?? FontWeight.w700,
+                      fontSize: fontSize ?? style?.fontSize ?? 16,
                       letterSpacing: 0.02,
                       color: disabled ?? false
                           ? disableTextColor ?? AppColors.gray500

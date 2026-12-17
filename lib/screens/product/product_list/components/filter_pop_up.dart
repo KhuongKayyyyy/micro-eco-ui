@@ -1,9 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/components/general/app_button.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
 import 'package:ecommerce_app/data/service/product_service.dart';
-import 'package:ecommerce_app/screens/product/components/price_filter_pop_up.dart';
+import 'package:ecommerce_app/screens/product/product_list/components/price_filter_pop_up.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -16,8 +17,8 @@ class FilterSheetApply {
     required this.availableOnly,
     required Map<String, List<String>> attributes,
   }) : attributes = Map<String, List<String>>.from(
-          attributes.map((k, v) => MapEntry(k, List<String>.from(v))),
-        );
+         attributes.map((k, v) => MapEntry(k, List<String>.from(v))),
+       );
 
   final PriceRange priceRange;
   final bool availableOnly;
@@ -47,64 +48,110 @@ abstract final class ProductFilterQueryKeys {
   static const nfc = 'nfc';
 }
 
+/// Usage-need option values. They must match backend data exactly and are
+/// shared by this sheet and the shop-by-need cards on the product list.
+const List<String> kUsageNeedOptions = [
+  'Chơi game',
+  'Pin trâu',
+  'Dung lượng lớn',
+  'Cấu hình cao',
+  'Mỏng nhẹ',
+  'Chụp ảnh đẹp',
+  'Nhỏ gọn, dễ cầm nắm',
+  'Livestream',
+];
+
+/// Display-label translation keys for backend option values. The map key is
+/// the exact backend value (never changed); options without an entry are
+/// shown as-is.
+const Map<String, String> kFilterOptionLabelKeys = {
+  'Chơi game': 'filter.option.usageNeeds.gaming',
+  'Pin trâu': 'filter.option.usageNeeds.longBattery',
+  'Dung lượng lớn': 'filter.option.usageNeeds.largeStorage',
+  'Cấu hình cao': 'filter.option.usageNeeds.highPerformance',
+  'Mỏng nhẹ': 'filter.option.usageNeeds.slimLight',
+  'Chụp ảnh đẹp': 'filter.option.usageNeeds.greatPhotos',
+  'Nhỏ gọn, dễ cầm nắm': 'filter.option.usageNeeds.compact',
+  'Điện thoại phổ thông': 'filter.option.operatingSystem.basicPhone',
+  'Dưới 3 GB': 'filter.option.ram.under3',
+  'Dưới 4 GB': 'filter.option.ram.under4',
+  '12GB trở lên': 'filter.option.ram.over12',
+  'Dưới 64 GB': 'filter.option.internalStorage.under64',
+  'Dưới 32GB': 'filter.option.internalStorage.under32',
+  '32GB và 64GB': 'filter.option.internalStorage.range32to64',
+  '128GB và 256GB': 'filter.option.internalStorage.range128to256',
+  'Trên 512GB': 'filter.option.internalStorage.over512',
+  'Sạc không dây': 'filter.option.specialFeatures.wirelessCharging',
+  'Bảo mật vân tay': 'filter.option.specialFeatures.fingerprint',
+  'Nhận diện khuôn mặt': 'filter.option.specialFeatures.faceRecognition',
+  'Kháng nước, kháng bụi': 'filter.option.specialFeatures.waterDustResistant',
+  'Hỗ trợ 5G': 'filter.option.specialFeatures.support5g',
+  'Điện thoại AI': 'filter.option.specialFeatures.aiPhone',
+  'Đi kèm bút cảm ứng': 'filter.option.specialFeatures.stylus',
+  'Pin khủng': 'filter.option.specialFeatures.hugeBattery',
+  'Chế độ đọc sách': 'filter.option.specialFeatures.readingMode',
+  'Chế độ cho trẻ em': 'filter.option.specialFeatures.kidsMode',
+  'Chụp xóa phông': 'filter.option.cameraFeatures.portraitBlur',
+  'Chụp góc rộng': 'filter.option.cameraFeatures.wideAngle',
+  'Chụp Zoom xa': 'filter.option.cameraFeatures.telephoto',
+  'Chụp macro': 'filter.option.cameraFeatures.macro',
+  'Chống rung': 'filter.option.cameraFeatures.stabilization',
+  'Chụp ảnh chuyển động': 'filter.option.cameraFeatures.motionPhoto',
+  'Chụp đêm': 'filter.option.cameraFeatures.nightMode',
+  'Từ 144Hz trở lên': 'filter.option.refreshRate.over144',
+  'Trên 6 inch': 'filter.option.screenSize.over6',
+  'Dưới 6 inch': 'filter.option.screenSize.under6',
+  'Tai thỏ': 'filter.option.screenType.notch',
+  'Tràn viền (Không khiếm khuyết)': 'filter.option.screenType.fullScreen',
+  'Màn hình gập': 'filter.option.screenType.foldable',
+  'Giọt nước': 'filter.option.screenType.waterdrop',
+  'Đục lỗ (Nốt ruồi)': 'filter.option.screenType.punchHole',
+  'Có': 'filter.option.nfc.yes',
+  'Không': 'filter.option.nfc.no',
+};
+
+/// Label shown for a backend filter [value]; falls back to the raw value.
+String filterOptionLabel(String value) {
+  final key = kFilterOptionLabelKeys[value];
+  return key == null ? value : tr(key);
+}
+
 const List<_AttrSection> _kAttributeSections = [
   _AttrSection(
-    'Nhu cầu sử dụng',
+    'filter.section.needs',
     ProductFilterQueryKeys.usageNeeds,
-    [
-      'Chơi game',
-      'Pin trâu',
-      'Dung lượng lớn',
-      'Cấu hình cao',
-      'Mỏng nhẹ',
-      'Chụp ảnh đẹp',
-      'Nhỏ gọn, dễ cầm nắm',
-      'Livestream',
-    ],
+    kUsageNeedOptions,
   ),
+  _AttrSection('filter.section.chipset', ProductFilterQueryKeys.chipset, [
+    'Snapdragon',
+    'Apple A',
+    'Mediatek Dimensity',
+    'Mediatek Helio',
+    'Exynos',
+    'Unisoc',
+    'A19',
+  ]),
   _AttrSection(
-    'Chip xử lí',
-    ProductFilterQueryKeys.chipset,
-    [
-      'Snapdragon',
-      'Apple A',
-      'Mediatek Dimensity',
-      'Mediatek Helio',
-      'Exynos',
-      'Unisoc',
-      'A19',
-    ],
-  ),
-  _AttrSection(
-    'Loại điện thoại',
+    'filter.section.phoneType',
     ProductFilterQueryKeys.operatingSystem,
-    [
-      'iPhone (iOS)',
-      'Android',
-      'Điện thoại phổ thông',
-      'iOS',
-    ],
+    ['iPhone (iOS)', 'Android', 'Điện thoại phổ thông', 'iOS'],
   ),
+  _AttrSection('filter.section.ram', ProductFilterQueryKeys.ram, [
+    'Dưới 3 GB',
+    '3 GB',
+    '4 GB',
+    '6 GB',
+    '8 GB',
+    '12 GB',
+    '16 GB',
+    'Dưới 4 GB',
+    '4G - 6GB',
+    '8GB - 12GB',
+    '12GB trở lên',
+    '8G',
+  ]),
   _AttrSection(
-    'Dung lượng RAM',
-    ProductFilterQueryKeys.ram,
-    [
-      'Dưới 3 GB',
-      '3 GB',
-      '4 GB',
-      '6 GB',
-      '8 GB',
-      '12 GB',
-      '16 GB',
-      'Dưới 4 GB',
-      '4G - 6GB',
-      '8GB - 12GB',
-      '12GB trở lên',
-      '8G',
-    ],
-  ),
-  _AttrSection(
-    'Bộ nhớ trong',
+    'filter.section.storage',
     ProductFilterQueryKeys.internalStorage,
     [
       'Dưới 64 GB',
@@ -121,7 +168,7 @@ const List<_AttrSection> _kAttributeSections = [
     ],
   ),
   _AttrSection(
-    'Tính năng đặc biệt',
+    'filter.section.specialFeatures',
     ProductFilterQueryKeys.specialFeatures,
     [
       'Sạc không dây',
@@ -137,7 +184,7 @@ const List<_AttrSection> _kAttributeSections = [
     ],
   ),
   _AttrSection(
-    'Tính năng camera',
+    'filter.section.cameraFeatures',
     ProductFilterQueryKeys.cameraFeatures,
     [
       'Chụp xóa phông',
@@ -153,32 +200,26 @@ const List<_AttrSection> _kAttributeSections = [
     ],
   ),
   _AttrSection(
-    'Tần số quét',
+    'filter.section.refreshRate',
     ProductFilterQueryKeys.refreshRate,
     ['60Hz', '120Hz', '90Hz', 'Từ 144Hz trở lên'],
   ),
-  _AttrSection(
-    'Kích thước màn hình',
-    ProductFilterQueryKeys.screenSize,
-    ['Trên 6 inch', 'Dưới 6 inch'],
-  ),
-  _AttrSection(
-    'Kiểu màn hình',
-    ProductFilterQueryKeys.screenType,
-    [
-      'Tai thỏ',
-      'Tràn viền (Không khiếm khuyết)',
-      'Màn hình gập',
-      'Giọt nước',
-      'Đục lỗ (Nốt ruồi)',
-      'Dynamic Island',
-    ],
-  ),
-  _AttrSection(
-    'Công nghệ NFC',
-    ProductFilterQueryKeys.nfc,
-    ['Có', 'Không'],
-  ),
+  _AttrSection('filter.section.screenSize', ProductFilterQueryKeys.screenSize, [
+    'Trên 6 inch',
+    'Dưới 6 inch',
+  ]),
+  _AttrSection('filter.section.screenType', ProductFilterQueryKeys.screenType, [
+    'Tai thỏ',
+    'Tràn viền (Không khiếm khuyết)',
+    'Màn hình gập',
+    'Giọt nước',
+    'Đục lỗ (Nốt ruồi)',
+    'Dynamic Island',
+  ]),
+  _AttrSection('filter.section.nfc', ProductFilterQueryKeys.nfc, [
+    'Có',
+    'Không',
+  ]),
 ];
 
 class FilterPopUp extends StatefulWidget {
@@ -222,9 +263,7 @@ class _FilterPopUpState extends State<FilterPopUp> {
     _availableOnly = widget.initialAvailableOnly;
     for (final section in _kAttributeSections) {
       final initial = widget.initialAttributes[section.queryKey];
-      _selectedByKey[section.queryKey] = {
-        if (initial != null) ...initial,
-      };
+      _selectedByKey[section.queryKey] = {if (initial != null) ...initial};
     }
     _minField = TextEditingController();
     _maxField = TextEditingController();
@@ -252,7 +291,9 @@ class _FilterPopUpState extends State<FilterPopUp> {
     final minClamped = initMin.clamp(0, safeMax);
     final maxClamped = initMax.clamp(minClamped, safeMax);
 
-    final snappedStart = PriceRangeFilterHelper.snapToStep(minClamped.toDouble());
+    final snappedStart = PriceRangeFilterHelper.snapToStep(
+      minClamped.toDouble(),
+    );
     final snappedEnd = PriceRangeFilterHelper.snapToStep(maxClamped.toDouble());
 
     setState(() {
@@ -269,9 +310,11 @@ class _FilterPopUpState extends State<FilterPopUp> {
   }
 
   void _applyParsedFieldsToRange() {
-    final minD = PriceRangeFilterHelper.parseLooseMoneyToDecimal(_minField.text) ??
+    final minD =
+        PriceRangeFilterHelper.parseLooseMoneyToDecimal(_minField.text) ??
         Decimal.zero;
-    final maxD = PriceRangeFilterHelper.parseLooseMoneyToDecimal(_maxField.text) ??
+    final maxD =
+        PriceRangeFilterHelper.parseLooseMoneyToDecimal(_maxField.text) ??
         Decimal.zero;
     var minV = minD.toDouble();
     var maxV = maxD.toDouble();
@@ -282,10 +325,12 @@ class _FilterPopUpState extends State<FilterPopUp> {
       minV = maxV;
       maxV = t;
     }
-    final snappedStart =
-        PriceRangeFilterHelper.snapToStep(minV).clamp(0.0, _maxAvailablePrice);
-    final snappedEnd = PriceRangeFilterHelper.snapToStep(maxV)
-        .clamp(snappedStart, _maxAvailablePrice);
+    final snappedStart = PriceRangeFilterHelper.snapToStep(
+      minV,
+    ).clamp(0.0, _maxAvailablePrice);
+    final snappedEnd = PriceRangeFilterHelper.snapToStep(
+      maxV,
+    ).clamp(snappedStart, _maxAvailablePrice);
     setState(() {
       _selectedRange = RangeValues(snappedStart, snappedEnd);
       _syncMoneyFieldsToRange();
@@ -299,10 +344,7 @@ class _FilterPopUpState extends State<FilterPopUp> {
         _selectedByKey[k] = {};
       }
       final safeMax = _maxAvailablePrice;
-      _selectedRange = RangeValues(
-        0,
-        safeMax <= 0 ? 0 : safeMax,
-      );
+      _selectedRange = RangeValues(0, safeMax <= 0 ? 0 : safeMax);
       _syncMoneyFieldsToRange();
     });
   }
@@ -341,7 +383,7 @@ class _FilterPopUpState extends State<FilterPopUp> {
     return SafeArea(
       top: false,
       child: Material(
-        color: AppColors.white,
+        color: context.appColors.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         clipBehavior: Clip.antiAlias,
         child: SizedBox(
@@ -355,17 +397,18 @@ class _FilterPopUpState extends State<FilterPopUp> {
                     const SizedBox(width: 40),
                     Expanded(
                       child: AppText(
-                        text: 'Bộ lọc',
-                        fontSize: 18,
+                        text: tr('filter.title'),
+                        style: context.appText.titleLarge,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.gray900,
+                        color: context.appColors.textPrimary,
                         textAlign: TextAlign.center,
                       ),
                     ),
                     IconButton(
                       onPressed: () => Get.back(),
+                      tooltip: tr('filter.close'),
                       icon: const Icon(Icons.close_rounded),
-                      color: AppColors.gray700,
+                      color: context.appColors.textSecondary,
                     ),
                   ],
                 ),
@@ -377,17 +420,17 @@ class _FilterPopUpState extends State<FilterPopUp> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _sectionTitle('Khoảng giá'),
+                      _sectionTitle(tr('filter.section.price')),
                       const SizedBox(height: 10),
                       _priceBlock(context),
                       const SizedBox(height: 20),
-                      _sectionTitle('Trạng thái hàng'),
+                      _sectionTitle(tr('filter.section.stockStatus')),
                       const SizedBox(height: 10),
                       _stockChip(context),
                       const SizedBox(height: 8),
                       for (final section in _kAttributeSections) ...[
                         const SizedBox(height: 16),
-                        _sectionTitle(section.title),
+                        _sectionTitle(tr(section.title)),
                         const SizedBox(height: 10),
                         _chipWrap(section),
                       ],
@@ -402,13 +445,15 @@ class _FilterPopUpState extends State<FilterPopUp> {
                   children: [
                     Expanded(
                       child: AppButton(
-                        text: 'Thiết lập lại',
-                        color: AppColors.white,
-                        textColor: AppColors.gray900,
-                        border: Border.all(color: AppColors.gray300),
+                        text: tr('filter.reset'),
+                        color: context.appColors.surface,
+                        textColor: context.appColors.textPrimary,
+                        border: Border.all(
+                          color: context.appColors.borderStrong,
+                        ),
                         borderRadius: 12,
                         height: 50,
-                        fontSize: 16,
+                        style: context.appText.titleMedium,
                         fontWeight: FontWeight.w700,
                         onTap: _resetDraft,
                       ),
@@ -416,12 +461,12 @@ class _FilterPopUpState extends State<FilterPopUp> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: AppButton(
-                        text: 'Áp dụng',
-                        color: AppColors.primary,
-                        textColor: AppColors.white,
+                        text: tr('filter.apply'),
+                        color: context.appColors.accent,
+                        textColor: context.appColors.onAccent,
                         borderRadius: 12,
                         height: 50,
-                        fontSize: 16,
+                        style: context.appText.titleMedium,
                         fontWeight: FontWeight.w700,
                         onTap: _submitApply,
                       ),
@@ -439,9 +484,9 @@ class _FilterPopUpState extends State<FilterPopUp> {
   Widget _sectionTitle(String text) {
     return AppText(
       text: text,
-      fontSize: 15,
+      style: context.appText.bodyMedium,
       fontWeight: FontWeight.w700,
-      color: AppColors.gray900,
+      color: context.appColors.textPrimary,
     );
   }
 
@@ -449,9 +494,9 @@ class _FilterPopUpState extends State<FilterPopUp> {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.gray200),
+        color: context.appColors.surface,
+        borderRadius: AppRadii.lgAll,
+        border: Border.all(color: context.appColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -465,7 +510,7 @@ class _FilterPopUpState extends State<FilterPopUp> {
                   width: 32,
                   child: CircularProgressIndicator(
                     strokeWidth: 3,
-                    color: AppColors.primary,
+                    color: context.appColors.accent,
                   ),
                 ),
               ),
@@ -476,15 +521,17 @@ class _FilterPopUpState extends State<FilterPopUp> {
               children: [
                 AppText(
                   text: PriceRangeFilterHelper.formatVnPrice(0),
-                  fontSize: 13,
+                  style: context.appText.bodySmall,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.gray600,
+                  color: context.appColors.textSecondary,
                 ),
                 AppText(
-                  text: PriceRangeFilterHelper.formatVnPrice(_maxAvailablePrice),
-                  fontSize: 13,
+                  text: PriceRangeFilterHelper.formatVnPrice(
+                    _maxAvailablePrice,
+                  ),
+                  style: context.appText.bodySmall,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.gray600,
+                  color: context.appColors.textSecondary,
                 ),
               ],
             ),
@@ -500,19 +547,19 @@ class _FilterPopUpState extends State<FilterPopUp> {
                 values: _selectedRange,
                 min: 0,
                 max: _maxAvailablePrice <= 0 ? 1.0 : _maxAvailablePrice,
-                activeColor: AppColors.primary,
-                inactiveColor: AppColors.gray200,
+                activeColor: context.appColors.accent,
+                inactiveColor: context.appColors.border,
                 labels: RangeLabels(
                   PriceRangeFilterHelper.formatVnPrice(_selectedRange.start),
                   PriceRangeFilterHelper.formatVnPrice(_selectedRange.end),
                 ),
                 onChanged: (values) {
-                  final snappedStart = PriceRangeFilterHelper.snapToStep(values.start)
-                      .clamp(0.0, _maxAvailablePrice)
-                      .toDouble();
-                  final snappedEnd = PriceRangeFilterHelper.snapToStep(values.end)
-                      .clamp(snappedStart, _maxAvailablePrice)
-                      .toDouble();
+                  final snappedStart = PriceRangeFilterHelper.snapToStep(
+                    values.start,
+                  ).clamp(0.0, _maxAvailablePrice).toDouble();
+                  final snappedEnd = PriceRangeFilterHelper.snapToStep(
+                    values.end,
+                  ).clamp(snappedStart, _maxAvailablePrice).toDouble();
                   setState(() {
                     _selectedRange = RangeValues(snappedStart, snappedEnd);
                     _syncMoneyFieldsToRange();
@@ -522,10 +569,10 @@ class _FilterPopUpState extends State<FilterPopUp> {
             ),
             const SizedBox(height: 6),
             AppText(
-              text: 'Hoặc nhập khoảng giá',
-              fontSize: 13,
+              text: tr('filter.orEnterRange'),
+              style: context.appText.bodySmall,
               fontWeight: FontWeight.w600,
-              color: AppColors.gray700,
+              color: context.appColors.textSecondary,
             ),
             const SizedBox(height: 8),
             Row(
@@ -535,9 +582,9 @@ class _FilterPopUpState extends State<FilterPopUp> {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: AppText(
                     text: '—',
-                    fontSize: 16,
+                    style: context.appText.titleMedium,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.gray500,
+                    color: context.appColors.textMuted,
                   ),
                 ),
                 Expanded(child: _moneyField(_maxField)),
@@ -556,29 +603,33 @@ class _FilterPopUpState extends State<FilterPopUp> {
       textInputAction: TextInputAction.done,
       onEditingComplete: _applyParsedFieldsToRange,
       onSubmitted: (_) => _applyParsedFieldsToRange(),
-      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d\.\sđ]'))],
+      inputFormatters: [
+        FilteringTextInputFormatter.allow(RegExp(r'[\d\.\s\u0111]')),
+      ],
       style: TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        color: AppColors.gray900,
+        color: context.appColors.textPrimary,
       ),
       decoration: InputDecoration(
         isDense: true,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 12,
+        ),
         filled: true,
-        fillColor: AppColors.white,
+        fillColor: context.appColors.surface,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.gray200),
+          borderRadius: AppRadii.mdAll,
+          borderSide: BorderSide(color: context.appColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.gray200),
+          borderRadius: AppRadii.mdAll,
+          borderSide: BorderSide(color: context.appColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.primary, width: 1.2),
+          borderRadius: AppRadii.mdAll,
+          borderSide: BorderSide(color: context.appColors.accent, width: 1.2),
         ),
       ),
     );
@@ -607,12 +658,15 @@ class _FilterPopUpState extends State<FilterPopUp> {
       children: section.options
           .map(
             (label) => _selectableChip(
-              label: label,
-              selected: _selectedByKey[section.queryKey]?.contains(label) ?? false,
+              label: filterOptionLabel(label),
+              selected:
+                  _selectedByKey[section.queryKey]?.contains(label) ?? false,
               onTap: () {
                 setState(() {
-                  final set =
-                      _selectedByKey.putIfAbsent(section.queryKey, () => {});
+                  final set = _selectedByKey.putIfAbsent(
+                    section.queryKey,
+                    () => {},
+                  );
                   if (set.contains(label)) {
                     set.remove(label);
                   } else {
@@ -631,28 +685,38 @@ class _FilterPopUpState extends State<FilterPopUp> {
     required bool selected,
     required VoidCallback onTap,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(100),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: selected
-                ? AppColors.primary.withValues(alpha: 0.1)
-                : AppColors.white,
-            borderRadius: BorderRadius.circular(100),
-            border: Border.all(
-              color: selected ? AppColors.primary : AppColors.gray300,
-              width: 1,
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(100),
+          child: AnimatedContainer(
+            duration: AppMotion.duration(context, AppMotion.fast),
+            curve: AppMotion.curve,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+            decoration: BoxDecoration(
+              color: selected
+                  ? context.appColors.accent.withValues(alpha: 0.1)
+                  : context.appColors.surface,
+              borderRadius: BorderRadius.circular(100),
+              border: Border.all(
+                color: selected
+                    ? context.appColors.accent
+                    : context.appColors.borderStrong,
+                width: 1,
+              ),
             ),
-          ),
-          child: AppText(
-            text: label,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: selected ? AppColors.primary : AppColors.gray900,
+            child: AppText(
+              text: label,
+              style: context.appText.bodySmall,
+              fontWeight: FontWeight.w600,
+              color: selected
+                  ? context.appColors.accent
+                  : context.appColors.textPrimary,
+            ),
           ),
         ),
       ),

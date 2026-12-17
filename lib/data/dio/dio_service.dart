@@ -4,17 +4,17 @@ import 'package:ecommerce_app/data/dio/dio_interceptor/dio_interceptor.dart';
 import 'package:ecommerce_app/data/dio/error/error_exception_type.dart';
 import 'package:flutter/foundation.dart';
 
-/// 토큰 타입 (헤더에 넣어줄지를 결정하는 타입)
+/// Token type (decides whether a token header is added)
 enum TokenType { none, access, refresh, both }
 
-/// 기본 URL
+/// Base URL
 abstract class BaseURL {
   static const String dev = "http://34.47.125.196:3000/";
   static const String prod = "https://api.studychingu.com/";
   static const String address = "https://provinces.open-api.vn/api/v2";
 }
 
-/// 네트워크 서비스
+/// Network service
 class DioService {
   static final DioService _instance = DioService._internal();
   factory DioService() => _instance;
@@ -66,7 +66,7 @@ class DioService {
     return response.data as T;
   }
 
-  // 생성자 (외부에서 인스턴스를 생성할 수 없음)
+  // Constructor (instances cannot be created from outside)
   DioService._internal() {
     _dio = Dio(
       BaseOptions(
@@ -86,11 +86,11 @@ class DioService {
       ),
     );
 
-    // 토큰 인터셉터
+    // Token interceptor
     _dio.interceptors.add(DioInterceptor(storage: _storage));
   }
 
-  // GET 요청
+  // GET request
   Future<T> get<T>({
     required String path,
     Map<String, dynamic>? parameters,
@@ -114,7 +114,7 @@ class DioService {
     }
   }
 
-  // POST 요청
+  // POST request
   Future<T> post<T>({
     required String path,
     dynamic data,
@@ -144,7 +144,7 @@ class DioService {
     }
   }
 
-  /// PUT 요청
+  /// PUT request
   Future<T> put<T>({
     required String path,
     dynamic data,
@@ -174,7 +174,7 @@ class DioService {
     }
   }
 
-  /// PATCH 요청
+  /// PATCH request
   Future<T> patch<T>({
     required String path,
     dynamic data,
@@ -204,7 +204,7 @@ class DioService {
     }
   }
 
-  /// DELETE 요청
+  /// DELETE request
   Future<T> delete<T>({
     required String path,
     dynamic data,
@@ -230,7 +230,7 @@ class DioService {
     }
   }
 
-  /// 파일 다운로드
+  /// File download
   Future<void> download({
     required String url,
     required String savePath,
@@ -250,13 +250,13 @@ class DioService {
   }
 
   ///
-  /// 토큰 타입에 따라 옵션 추가
+  /// Add options depending on the token type
   ///
   Options? _mergeOptionsWithTokenType({
     Options? options,
     required TokenType tokenType,
   }) {
-    // 옵션이 없으면 새로운 옵션 생성
+    // Create new options if none are given
     final extra = Map<String, dynamic>.from(options?.extra ?? {});
 
     switch (tokenType) {
@@ -291,9 +291,9 @@ class DioService {
     );
   }
 
-  // 에러 핸들링
+  // Error handling
   Exception _handleError(DioException error) {
-    // 토큰 누락 에러 처리
+    // Handle missing token error
     if (error.error is TokenMissingException) {
       return error.error as TokenMissingException;
     }
@@ -302,10 +302,10 @@ class DioService {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
-        return TimeoutException('요청이 시간 초과했습니다. (잠시 후 다시 시도해주세요)');
+        return TimeoutException('The request timed out. Please try again later.');
 
-      case DioExceptionType.badResponse: // (200-299) 이외의 상태 코드 반환 시
-        // 서버 응답에서 메시지 추출
+      case DioExceptionType.badResponse: // When a status code outside 200-299 is returned
+        // Extract the message from the server response
         String responseMessage = '';
 
         try {
@@ -314,7 +314,7 @@ class DioService {
             responseMessage = response['message'].toString();
           }
         } catch (e) {
-          responseMessage = '서버 오류가 발생했습니다. (잠시 후 다시 시도해주세요)';
+          responseMessage = 'A server error occurred. Please try again later.';
         }
 
         return ServerException(
@@ -322,7 +322,7 @@ class DioService {
           statusCode: error.response?.statusCode,
         );
       default:
-        return NetworkException('네트워킹 오류가 발생했습니다. (잠시 후 다시 시도해주세요)');
+        return NetworkException('A network error occurred. Please try again later.');
     }
   }
 }

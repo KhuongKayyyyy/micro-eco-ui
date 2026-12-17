@@ -1,10 +1,12 @@
 import 'package:ecommerce_app/components/general/app_button.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
+import 'package:ecommerce_app/common/utils/price_format.dart';
 import 'package:ecommerce_app/data/service/product_service.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:decimal/decimal.dart';
 
 class PriceRange {
@@ -21,16 +23,15 @@ abstract final class PriceRangeFilterHelper {
 
   static String formatVnPrice(double value) {
     final intValue = value.round();
-    if (intValue <= 0) return '0.000 đ';
-    final formatted = NumberFormat('#,##0', 'vi_VN').format(intValue);
-    return '$formatted đ';
+    if (intValue <= 0) return '0 $kCurrencySuffix';
+    return '${formatPrice(intValue).replaceAll(kCurrencySuffix, '')} $kCurrencySuffix';
   }
 
   static double snapToStep(double v) {
     return (v / step).round().toDouble() * step;
   }
 
-  /// Parses user input that may contain grouping dots / "đ" / spaces.
+  /// Parses user input that may contain grouping dots, the currency sign or spaces.
   static Decimal? parseLooseMoneyToDecimal(String raw) {
     final digits = raw.replaceAll(RegExp(r'[^\d]'), '');
     if (digits.isEmpty) return null;
@@ -84,8 +85,9 @@ class _PriceFilterPopUpState extends State<PriceFilterPopUp> {
     final maxClamped = initMax.clamp(minClamped, safeMax);
 
     // Snap to step.
-    final snappedStart =
-        PriceRangeFilterHelper.snapToStep(minClamped.toDouble());
+    final snappedStart = PriceRangeFilterHelper.snapToStep(
+      minClamped.toDouble(),
+    );
     final snappedEnd = PriceRangeFilterHelper.snapToStep(maxClamped.toDouble());
 
     setState(() {
@@ -101,7 +103,7 @@ class _PriceFilterPopUpState extends State<PriceFilterPopUp> {
       top: false,
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: context.appColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Padding(
@@ -115,17 +117,17 @@ class _PriceFilterPopUpState extends State<PriceFilterPopUp> {
                   width: 52,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.gray300,
+                    color: context.appColors.borderStrong,
                     borderRadius: BorderRadius.circular(100),
                   ),
                 ),
               ),
               const SizedBox(height: 12),
               AppText(
-                text: 'Hãy chọn mức giá phù hợp với bạn',
-                fontSize: 18,
+                text: tr('filter.priceHint'),
+                style: context.appText.titleLarge,
                 fontWeight: FontWeight.w700,
-                color: AppColors.gray900,
+                color: context.appColors.textPrimary,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 10),
@@ -135,9 +137,9 @@ class _PriceFilterPopUpState extends State<PriceFilterPopUp> {
                   vertical: 14,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.gray200),
+                  color: context.appColors.surface,
+                  borderRadius: AppRadii.lgAll,
+                  border: Border.all(color: context.appColors.border),
                 ),
                 child: Column(
                   children: [
@@ -148,25 +150,25 @@ class _PriceFilterPopUpState extends State<PriceFilterPopUp> {
                             text: PriceRangeFilterHelper.formatVnPrice(
                               _selectedRange.start,
                             ),
-                            fontSize: 16,
+                            style: context.appText.titleMedium,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.gray900,
+                            color: context.appColors.textPrimary,
                           ),
                         ),
                         AppText(
                           text: ' - ',
-                          fontSize: 16,
+                          style: context.appText.titleMedium,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.gray700,
+                          color: context.appColors.textSecondary,
                         ),
                         Expanded(
                           child: AppText(
                             text: PriceRangeFilterHelper.formatVnPrice(
                               _selectedRange.end,
                             ),
-                            fontSize: 16,
+                            style: context.appText.titleMedium,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.gray900,
+                            color: context.appColors.textPrimary,
                             textAlign: TextAlign.right,
                           ),
                         ),
@@ -180,7 +182,7 @@ class _PriceFilterPopUpState extends State<PriceFilterPopUp> {
                           width: 34,
                           child: CircularProgressIndicator(
                             strokeWidth: 3,
-                            color: AppColors.primary,
+                            color: context.appColors.accent,
                           ),
                         ),
                       )
@@ -199,8 +201,8 @@ class _PriceFilterPopUpState extends State<PriceFilterPopUp> {
                           max: _maxAvailablePrice <= 0
                               ? 1.0
                               : _maxAvailablePrice,
-                          activeColor: AppColors.primary,
-                          inactiveColor: AppColors.gray200,
+                          activeColor: context.appColors.accent,
+                          inactiveColor: context.appColors.border,
                           labels: RangeLabels(
                             PriceRangeFilterHelper.formatVnPrice(
                               _selectedRange.start,
@@ -210,14 +212,14 @@ class _PriceFilterPopUpState extends State<PriceFilterPopUp> {
                             ),
                           ),
                           onChanged: (values) {
-                            final snappedStart = PriceRangeFilterHelper
-                                .snapToStep(values.start)
-                                .clamp(0.0, _maxAvailablePrice)
-                                .toDouble();
-                            final snappedEnd = PriceRangeFilterHelper
-                                .snapToStep(values.end)
-                                .clamp(snappedStart, _maxAvailablePrice)
-                                .toDouble();
+                            final snappedStart =
+                                PriceRangeFilterHelper.snapToStep(
+                                  values.start,
+                                ).clamp(0.0, _maxAvailablePrice).toDouble();
+                            final snappedEnd =
+                                PriceRangeFilterHelper.snapToStep(values.end)
+                                    .clamp(snappedStart, _maxAvailablePrice)
+                                    .toDouble();
                             setState(() {
                               _selectedRange = RangeValues(
                                 snappedStart,
@@ -235,13 +237,13 @@ class _PriceFilterPopUpState extends State<PriceFilterPopUp> {
                 children: [
                   Expanded(
                     child: AppButton(
-                      text: 'Đóng',
-                      color: AppColors.white,
-                      textColor: AppColors.primary,
-                      border: Border.all(color: AppColors.primary),
+                      text: tr('filter.close'),
+                      color: context.appColors.surface,
+                      textColor: context.appColors.accent,
+                      border: Border.all(color: context.appColors.accent),
                       borderRadius: 14,
                       height: 54,
-                      fontSize: 16,
+                      style: context.appText.titleMedium,
                       fontWeight: FontWeight.w700,
                       onTap: () => Get.back(),
                     ),
@@ -249,12 +251,12 @@ class _PriceFilterPopUpState extends State<PriceFilterPopUp> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: AppButton(
-                      text: 'Xem kết quả',
-                      color: AppColors.primary,
-                      textColor: AppColors.white,
+                      text: tr('filter.viewResults'),
+                      color: context.appColors.accent,
+                      textColor: context.appColors.onAccent,
                       borderRadius: 14,
                       height: 54,
-                      fontSize: 16,
+                      style: context.appText.titleMedium,
                       fontWeight: FontWeight.w700,
                       onTap: () {
                         final min = _selectedRange.start;

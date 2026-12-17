@@ -1,4 +1,4 @@
-// 모티 이미지 상수값
+// Image path constants
 String iconPath = "assets/icons/";
 String imagePath = "assets/images/";
 String samplePath = "assets/samples/";

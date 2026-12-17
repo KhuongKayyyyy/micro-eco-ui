@@ -2,9 +2,11 @@ import 'package:ecommerce_app/components/base/base_screen.dart';
 import 'package:ecommerce_app/components/account/cart/cart_item.dart';
 import 'package:ecommerce_app/components/general/app_button.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
 import 'package:ecommerce_app/screens/tab/cart/cart_screen_controller.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
+import 'package:ecommerce_app/screens/tab/tab_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -18,23 +20,32 @@ class CartScreen extends BaseScreen<CartScreenController> {
       centerTitle: true,
       title: AppText(
         text: context.tr('cartScreen.title'),
-        fontSize: 20,
+        style: context.appText.headlineMedium,
         fontWeight: FontWeight.w800,
-        color: AppColors.gray900,
+        color: context.appColors.textPrimary,
       ),
       leading: IconButton(
         onPressed: () => Get.back(),
+        tooltip: tr('common.back'),
         icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.black),
       ),
       actions: [
         IconButton(
           onPressed: () {},
-          icon: const Icon(Icons.notifications_none_outlined, color: Colors.black),
+          tooltip: tr('common.notifications'),
+          icon: const Icon(
+            Icons.notifications_none_outlined,
+            color: Colors.black,
+          ),
         ),
       ],
-      bottom: const PreferredSize(
+      bottom: PreferredSize(
         preferredSize: Size.fromHeight(1),
-        child: Divider(height: 1, thickness: 1, color: Color(0xFFEDEDED)),
+        child: Divider(
+          height: 1,
+          thickness: 1,
+          color: context.appColors.border,
+        ),
       ),
     );
   }
@@ -71,9 +82,9 @@ class CartScreen extends BaseScreen<CartScreenController> {
                       child: AppText(
                         text: context.tr('cartScreen.empty'),
                         textAlign: TextAlign.center,
-                        fontSize: 15,
+                        style: context.appText.bodyMedium,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.gray500,
+                        color: context.appColors.textMuted,
                       ),
                     ),
                   ] else ...[
@@ -82,9 +93,12 @@ class CartScreen extends BaseScreen<CartScreenController> {
                       CartItemComponent(
                         cart: items[i],
                         onDelete: () => controller.removeItem(items[i].id),
-                        onIncreaseQty: () => controller.increaseQty(items[i].id),
-                        onDecreaseQty: () => controller.decreaseQty(items[i].id),
-                        onSimilarProduct: () {},
+                        onSimilarProduct: () =>
+                            Get.find<TabScreenController>().updatePage(1),
+                        onIncreaseQty: () =>
+                            controller.increaseQty(items[i].id),
+                        onDecreaseQty: () =>
+                            controller.decreaseQty(items[i].id),
                       ),
                     ],
                   ],
@@ -149,9 +163,9 @@ class _BottomCostSection extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.gray200),
+        color: context.appColors.surface,
+        borderRadius: AppRadii.lgAll,
+        border: Border.all(color: context.appColors.border),
       ),
       child: Column(
         children: [
@@ -160,46 +174,77 @@ class _BottomCostSection extends StatelessWidget {
               Expanded(
                 child: AppText(
                   text: context.tr('cartScreen.total'),
-                  fontSize: 17,
+                  style: context.appText.titleLarge,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.gray900,
+                  color: context.appColors.textPrimary,
                 ),
               ),
-              AppText(
-                text: _money(total),
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-                color: AppColors.gray900,
+              Semantics(
+                liveRegion: true,
+                child: AnimatedSwitcher(
+                  duration: AppMotion.duration(context, AppMotion.fast),
+                  switchInCurve: AppMotion.curve,
+                  transitionBuilder: (child, animation) =>
+                      FadeTransition(opacity: animation, child: child),
+                  child: AppText(
+                    key: ValueKey(total),
+                    text: _money(total),
+                    style: context.appText.titleLarge,
+                    fontWeight: FontWeight.w800,
+                    color: context.appColors.textPrimary,
+                  ),
+                ),
               ),
-              const SizedBox(width: 6),
-              GestureDetector(
-                onTap: onToggleExpanded,
-                child: Icon(
-                  expanded
-                      ? Icons.keyboard_arrow_down_rounded
-                      : Icons.keyboard_arrow_up_rounded,
-                  color: AppColors.gray700,
-                  size: 24,
+              IconButton(
+                onPressed: onToggleExpanded,
+                tooltip: expanded
+                    ? tr('cartScreen.hideCostDetails')
+                    : tr('cartScreen.showCostDetails'),
+                constraints: const BoxConstraints(
+                  minWidth: AppSizes.minTouchTarget,
+                  minHeight: AppSizes.minTouchTarget,
+                ),
+                icon: AnimatedRotation(
+                  turns: expanded ? 0.5 : 0,
+                  duration: AppMotion.duration(context, AppMotion.fast),
+                  curve: AppMotion.curve,
+                  child: Icon(
+                    Icons.keyboard_arrow_up_rounded,
+                    color: context.appColors.textSecondary,
+                    size: AppSizes.iconMd,
+                  ),
                 ),
               ),
             ],
           ),
-          if (expanded) ...[
-            const SizedBox(height: 10),
-            Divider(color: AppColors.gray200, height: 1),
-            const SizedBox(height: 10),
-            _SummaryRow(
-              label: context.tr('cartScreen.subtotal'),
-              value: _money(subtotal),
-            ),
-            const SizedBox(height: 8),
-            _SummaryRow(label: context.tr('cartScreen.vat'), value: _money(vat)),
-            const SizedBox(height: 8),
-            _SummaryRow(
-              label: context.tr('cartScreen.shipping'),
-              value: _money(shipping),
-            ),
-          ],
+          AnimatedSize(
+            duration: AppMotion.duration(context, AppMotion.medium),
+            curve: AppMotion.curve,
+            alignment: Alignment.topCenter,
+            child: expanded
+                ? Column(
+                    children: [
+                      const SizedBox(height: 10),
+                      Divider(color: context.appColors.border, height: 1),
+                      const SizedBox(height: 10),
+                      _SummaryRow(
+                        label: context.tr('cartScreen.subtotal'),
+                        value: _money(subtotal),
+                      ),
+                      const SizedBox(height: 8),
+                      _SummaryRow(
+                        label: context.tr('cartScreen.vat'),
+                        value: _money(vat),
+                      ),
+                      const SizedBox(height: 8),
+                      _SummaryRow(
+                        label: context.tr('cartScreen.shipping'),
+                        value: _money(shipping),
+                      ),
+                    ],
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
         ],
       ),
     );
@@ -207,10 +252,7 @@ class _BottomCostSection extends StatelessWidget {
 }
 
 class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({
-    required this.label,
-    required this.value,
-  });
+  const _SummaryRow({required this.label, required this.value});
 
   final String label;
   final String value;
@@ -222,16 +264,16 @@ class _SummaryRow extends StatelessWidget {
         Expanded(
           child: AppText(
             text: label,
-            fontSize: 16,
+            style: context.appText.titleMedium,
             fontWeight: FontWeight.w500,
-            color: AppColors.gray500,
+            color: context.appColors.textMuted,
           ),
         ),
         AppText(
           text: value,
-          fontSize: 16,
+          style: context.appText.titleMedium,
           fontWeight: FontWeight.w600,
-          color: AppColors.gray900,
+          color: context.appColors.textPrimary,
         ),
       ],
     );
@@ -246,9 +288,9 @@ class _CartSkeletonItem extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.gray200),
+        color: context.appColors.surface,
+        borderRadius: AppRadii.lgAll,
+        border: Border.all(color: context.appColors.border),
       ),
       child: Row(
         children: [
@@ -258,7 +300,11 @@ class _CartSkeletonItem extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(height: 18, width: double.infinity, color: Colors.white),
+                Container(
+                  height: 18,
+                  width: double.infinity,
+                  color: Colors.white,
+                ),
                 const SizedBox(height: 8),
                 Container(height: 14, width: 90, color: Colors.white),
                 const SizedBox(height: 18),

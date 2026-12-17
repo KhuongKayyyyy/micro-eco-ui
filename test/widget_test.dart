@@ -1,30 +1,27 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:ecommerce_app/common/utils/vietnamese_search_normalize.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:ecommerce_app/main.dart';
+// Accented inputs are written as Unicode escapes so the Dart source stays ASCII-only.
+const _daNang = '  \u0110\u00e0   N\u1eb5ng ';
+const _canTho = 'C\u1ea7n Th\u01a1';
+const _haNoi = 'H\u00e0 N\u1ed9i';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('normalizeVietnameseForSearch', () {
+    test('removes diacritics and the d-stroke, lowercases and trims', () {
+      expect(normalizeVietnameseForSearch(_daNang), 'da nang');
+      expect(normalizeVietnameseForSearch(_canTho), 'can tho');
+    });
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  group('matchesVietnameseSearch', () {
+    test('matches accent-insensitively', () {
+      expect(matchesVietnameseSearch(_haNoi, 'ha noi'), isTrue);
+      expect(matchesVietnameseSearch(_haNoi, 'sai gon'), isFalse);
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    test('empty query matches everything', () {
+      expect(matchesVietnameseSearch('anything', '  '), isTrue);
+    });
   });
 }

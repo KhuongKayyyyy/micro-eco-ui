@@ -1,6 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
 import 'package:flutter/material.dart';
 
 enum ProductFilterType { popular, promotion, price, filter }
@@ -66,7 +66,7 @@ class _FilterListState extends State<FilterList> {
         priceSortState != PriceSortState.none;
 
     return Container(
-      color: AppColors.white,
+      color: context.appColors.surface,
       child: Column(
         children: [
           SizedBox(
@@ -184,8 +184,8 @@ class _FilterTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = AppColors.primary;
-    final inactiveColor = AppColors.gray500;
+    final activeColor = context.appColors.accent;
+    final inactiveColor = context.appColors.borderStrong;
     final textColor = isActive ? activeColor : inactiveColor;
 
     return InkWell(
@@ -198,7 +198,7 @@ class _FilterTab extends StatelessWidget {
               children: [
                 AppText(
                   text: label,
-                  fontSize: 16,
+                  style: context.appText.titleMedium,
                   fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                   color: textColor,
                 ),
@@ -238,7 +238,11 @@ class _DividerLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(width: 1, height: 24, color: AppColors.gray300);
+    return Container(
+      width: 1,
+      height: 24,
+      color: context.appColors.borderStrong,
+    );
   }
 }
 
@@ -252,7 +256,7 @@ class _Dot extends StatelessWidget {
       height: 8,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.statusWarn,
+        color: context.appColors.star,
       ),
     );
   }

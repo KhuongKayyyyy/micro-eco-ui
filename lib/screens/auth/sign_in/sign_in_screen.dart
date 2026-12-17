@@ -35,7 +35,7 @@ class SignInScreen extends BaseScreen<SignInController> {
   }
 
   ///
-  /// 화면 본문
+  /// Screen body
   ///
   @override
   Widget buildBody(BuildContext context) {

@@ -1,0 +1,383 @@
+{
+    "buttonAction": {
+        "save": "Lưu",
+        "cancel": "Hủy",
+        "delete": "Xóa",
+        "edit": "Sửa",
+        "view": "Xem",
+        "add": "Thêm",
+        "submit": "Gửi",
+        "search": "Tìm kiếm",
+        "filter": "Bộ lọc",
+        "sort": "Sắp xếp"
+    },
+    "menu": {
+        "home": "Trang chủ",
+        "search": "Tìm kiếm",
+        "favorite": "Yêu thích",
+        "cart": "Giỏ hàng",
+        "account": "Tài khoản",
+        "cartWithCount": "Giỏ hàng, {count} sản phẩm"
+    },
+    "signIn": {
+        "email": "Email",
+        "password": "Mật khẩu",
+        "login": "Đăng nhập",
+        "signUp": "Đăng ký",
+        "forgotPassword": "Quên mật khẩu",
+        "title": "Đăng nhập vào tài khoản của bạn",
+        "subtitle": "Rất vui được gặp lại bạn!",
+        "or": "Hoặc",
+        "noAccount": "Bạn chưa có tài khoản?",
+        "join": "Tham gia",
+        "googleLogin": "Đăng nhập bằng Google",
+        "facebookLogin": "Đăng nhập bằng Facebook"
+    },
+    "forgetPassword": {
+        "title": "Quên mật khẩu",
+        "subtitle": "Nhập email của bạn để xác minh. Chúng tôi sẽ gửi một mã đến email của bạn.",
+        "sendCode": "Gửi mã",
+        "sendCodeSuccessful": "Đã gửi mã thành công"
+    },
+    "otp": {
+        "title": "Nhập mã 4 chữ số",
+        "subtitle": "Nhập mã 4 chữ số bạn đã nhận được trong email",
+        "emailNotReceived": "Chưa nhận được email?",
+        "resendCode": "Gửi lại mã",
+        "continue": "Tiếp tục"
+    },
+    "resetPassword": {
+        "title": "Đặt lại mật khẩu",
+        "subtitle": "Đặt mật khẩu mới cho tài khoản để bạn có thể đăng nhập và sử dụng đầy đủ tính năng.",
+        "password": "Mật khẩu mới",
+        "passwordHint": "********",
+        "confirmPassword": "Xác nhận mật khẩu",
+        "confirmPasswordHint": "********",
+        "continue": "Tiếp tục"
+    },
+    "passwordChanged": {
+        "title": "Đã đổi mật khẩu!",
+        "subtitle": "Bạn có thể dùng mật khẩu mới để đăng nhập vào tài khoản.",
+        "login": "Đăng nhập"
+    },
+    "notification": {
+        "noNotifications": "Bạn chưa có thông báo nào!",
+        "weWillAlertYou": "Chúng tôi sẽ báo cho bạn khi có điều thú vị."
+    },
+    "home": {
+        "title": "Trang chủ",
+        "viewAll": "Xem tất cả",
+        "noProducts": "Chưa có sản phẩm trong mục này. Hãy thử danh mục khác.",
+        "loadingCategory": "Đang tải danh mục"
+    },
+    "favorite": {
+        "title": "Yêu thích",
+        "noFavoriteProducts": "Bạn chưa lưu sản phẩm nào.\nHãy vào trang chủ và thêm vài sản phẩm.",
+        "noSavedItems": "Chưa có sản phẩm đã lưu. Chạm vào biểu tượng trái tim để lưu sản phẩm."
+    },
+    "account": {
+        "title": "Tài khoản",
+        "myOrders": "Đơn hàng của tôi",
+        "myDetails": "Thông tin của tôi",
+        "addressBook": "Sổ địa chỉ",
+        "myReviews": "Đánh giá của tôi",
+        "paymentMethods": "Phương thức thanh toán",
+        "notifications": "Thông báo",
+        "helpCenter": "Trung tâm trợ giúp",
+        "faqs": "Câu hỏi thường gặp",
+        "language": "Ngôn ngữ",
+        "logout": "Đăng xuất",
+        "fullName": "Họ và tên",
+        "emailAddress": "Địa chỉ email",
+        "dateOfBirth": "Ngày sinh",
+        "gender": "Giới tính",
+        "phoneNumber": "Số điện thoại",
+        "genderMale": "Nam",
+        "genderFemale": "Nữ",
+        "enterCountry": "Nhập quốc gia"
+    },
+    "notificationSetting": {
+        "title": "Thông báo",
+        "generalNotifications": "Thông báo chung",
+        "sound": "Âm thanh",
+        "specialOffer": "Ưu đãi đặc biệt",
+        "vibrate": "Rung",
+        "promoDiscounts": "Khuyến mãi & giảm giá",
+        "payments": "Thanh toán",
+        "cashBack": "Hoàn tiền",
+        "appUpdates": "Cập nhật ứng dụng",
+        "newServiceAvailable": "Có dịch vụ mới",
+        "newTipsAvailable": "Có mẹo mới"
+    },
+    "myOrders": {
+        "title": "Đơn hàng của tôi",
+        "noOrders": "Bạn chưa có đơn hàng nào.\nHãy vào trang chủ và thêm vài sản phẩm.",
+        "noOrdersYet": "Chưa có đơn hàng. Đơn hàng của bạn sẽ hiển thị tại đây.",
+        "returnRefund": "Trả hàng / Hoàn tiền",
+        "buyAgain": "Mua lại",
+        "viewDetails": "Xem chi tiết",
+        "viewCancelDetail": "Xem chi tiết hủy",
+        "contactShop": "Liên hệ cửa hàng",
+        "trackOrder": "Theo dõi đơn hàng",
+        "received": "Đã nhận",
+        "all": "Tất cả",
+        "pending": "Chờ xử lý",
+        "processing": "Đang xử lý",
+        "hide": "Ẩn",
+        "viewMore": "Xem thêm"
+    },
+    "addressBook": {
+        "title": "Sổ địa chỉ",
+        "defaultBadge": "Mặc định",
+        "noAddresses": "Chưa có địa chỉ đã lưu.",
+        "savedAddresses": "Địa chỉ đã lưu",
+        "addAddress": "Thêm địa chỉ",
+        "newAddress": "Địa chỉ mới",
+        "quickPasteTitle": "Dán và nhập nhanh",
+        "quickPasteSubtitle": "Dán nội dung từ tin nhắn hoặc ghi chú — chúng tôi sẽ giúp điền thông tin của bạn.",
+        "pasteHint": "Dán toàn bộ địa chỉ vào đây…",
+        "addressFormSectionTitle": "Địa chỉ (dùng thông tin đã lưu)",
+        "fullNameHint": "Họ và tên",
+        "phoneHint": "Số điện thoại",
+        "locationLabel": "Tỉnh / Thành phố, Quận / Huyện, Phường / Xã",
+        "locationPlaceholder": "Chọn tỉnh, quận và phường",
+        "detailAddressHint": "Đường, tòa nhà, số nhà",
+        "setAsDefault": "Đặt làm địa chỉ mặc định",
+        "addressTypeLabel": "Loại địa chỉ:",
+        "addressTypeOffice": "Văn phòng",
+        "addressTypeHome": "Nhà riêng",
+        "finish": "Hoàn tất"
+    },
+    "paymentMethod": {
+        "savedCards": "Thẻ đã lưu",
+        "noCards": "Chưa có phương thức thanh toán đã lưu.",
+        "addCard": "Thêm thẻ mới",
+        "apply": "Áp dụng",
+        "addCardTitle": "Thêm thẻ ghi nợ hoặc tín dụng",
+        "cardNumberLabel": "Số thẻ",
+        "cardNumberHint": "Nhập số thẻ của bạn",
+        "expiryLabel": "Ngày hết hạn",
+        "expiryHint": "MM/YY",
+        "cvvLabel": "Mã bảo mật",
+        "cvvHint": "CVC",
+        "cardAdded": "Chúc mừng!",
+        "cardAddedSubtitle": "Thẻ của bạn đã được thêm thành công.",
+        "cardAddedButton": "Xong"
+    },
+    "locationPicker": {
+        "searchHint": "Tìm quận, phường…",
+        "useCurrentLocation": "Dùng vị trí hiện tại của tôi",
+        "provinceSection": "Tỉnh / Thành phố",
+        "wardSection": "Phường / Xã",
+        "selectedArea": "Khu vực đã chọn",
+        "reset": "Đặt lại",
+        "done": "Xong",
+        "noResults": "Không có kết quả phù hợp",
+        "findingLocation": "Đang tìm vị trí của bạn…",
+        "locationServiceOff": "Vui lòng bật dịch vụ định vị.",
+        "locationPermissionDenied": "Cần cấp quyền vị trí để dùng vị trí hiện tại của bạn.",
+        "locationNoMatch": "Không thể tự động khớp khu vực này. Vui lòng chọn tỉnh và phường từ danh sách.",
+        "locationError": "Đã xảy ra lỗi khi xác định vị trí. Hãy thử lại hoặc chọn thủ công.",
+        "wardPickManually": "Đã xác định tỉnh — vui lòng chọn phường của bạn.",
+        "nativePluginMissing": "Location services need a full app rebuild. Stop the run, then: flutter clean, cd ios && pod install, then flutter run (not hot reload)."
+    },
+    "customerService": {
+        "title": "Chăm sóc khách hàng",
+        "call": "Gọi hỗ trợ"
+    },
+    "cartScreen": {
+        "title": "Giỏ hàng của tôi",
+        "empty": "Giỏ hàng đang trống. Hãy xem sản phẩm và thêm vào giỏ.",
+        "subtotal": "Tạm tính",
+        "vat": "VAT (%)",
+        "shipping": "Phí vận chuyển",
+        "total": "Tổng cộng",
+        "checkout": "Thanh toán",
+        "similarProduct": "Sản phẩm tương tự",
+        "remove": "Xóa",
+        "decreaseQty": "Giảm số lượng",
+        "increaseQty": "Tăng số lượng",
+        "quantityLabel": "Số lượng: {count}",
+        "showCostDetails": "Xem chi tiết chi phí",
+        "hideCostDetails": "Ẩn chi tiết chi phí"
+    },
+    "searchScreen": {
+        "hintText": "Hôm nay bạn muốn mua gì?",
+        "noCategories": "Chưa có danh mục",
+        "viewAll": "Xem tất cả",
+        "brandSectionTitle": "Thương hiệu điện thoại",
+        "noBrands": "Chưa có thương hiệu"
+    },
+    "productList": {
+        "shopByNeed": "Chọn theo nhu cầu",
+        "viewAll": "Xem tất cả",
+        "selectByBrand": "Chọn theo thương hiệu",
+        "close": "Đóng",
+        "criteriaTitle": "Chọn theo tiêu chí",
+        "criteriaReady": "Sẵn hàng",
+        "criteriaByPrice": "Xem theo giá",
+        "criteriaNewArrival": "Hàng mới về",
+        "filterPopular": "Phổ biến",
+        "filterPromotion": "Khuyến mãi HOT",
+        "filterPrice": "Giá",
+        "filter": "Bộ lọc",
+        "taxLabel": "Thuế 0%",
+        "outOfStock": "Hết hàng",
+        "contactToBuy": "Liên hệ để mua",
+        "studentDiscount": "Sinh viên được giảm thêm {amount}",
+        "title": "Danh sách sản phẩm",
+        "noProducts": "Không tìm thấy sản phẩm. Hãy bỏ bớt bộ lọc hoặc thử từ khoá khác.",
+        "addFavorite": "Thêm vào yêu thích",
+        "removeFavorite": "Bỏ khỏi yêu thích",
+        "relatedNews": "Tin tức liên quan",
+        "faqTitle": "Câu hỏi thường gặp",
+        "faqQ1": "Có nên mua điện thoại trả góp không? Lợi ích và rủi ro?",
+        "faqQ2": "Nên mua iPhone hay điện thoại Android? Ưu nhược điểm của từng loại?",
+        "faqQ3": "Điện thoại nào có pin trâu nhất, dùng được lâu nhất?",
+        "faqAskTitle": "Hãy đặt câu hỏi cho chúng tôi",
+        "faqAskBody": "Chúng tôi sẽ phản hồi sớm nhất có thể. Thông tin có thể thay đổi theo thời gian, hãy đặt câu hỏi để nhận cập nhật mới nhất.",
+        "faqAskButton": "Gửi câu hỏi",
+        "articleTitle": "Bài viết"
+    },
+    "common": {
+        "backToTop": "Lên đầu trang",
+        "retry": "Thử lại",
+        "back": "Quay lại",
+        "notifications": "Thông báo"
+    },
+    "productDetail": {
+        "title": "Chi tiết sản phẩm",
+        "tabDescription": "Mô tả",
+        "tabSpecs": "Thông số",
+        "tabReviews": "Đánh giá",
+        "addToCart": "Thêm vào giỏ",
+        "buyNow": "Mua ngay",
+        "addedToCart": "Đã thêm vào giỏ hàng",
+        "video": "Video",
+        "features": "Tính năng",
+        "storageVariants": "Dung lượng",
+        "colorVariants": "Màu sắc",
+        "technicalInfo": "Thông số kỹ thuật",
+        "viewAllSpecs": "Xem tất cả",
+        "ratingTitle": "Đánh giá sản phẩm",
+        "viewAll": "Xem tất cả",
+        "writeReview": "Viết đánh giá",
+        "ratingTotalReviews": "{count} đánh giá",
+        "ratingCount": "{count} đánh giá",
+        "ratingByExperience": "Đánh giá theo trải nghiệm",
+        "ratingPerformance": "Hiệu năng",
+        "ratingBattery": "Thời lượng pin",
+        "ratingCameraQuality": "Chất lượng camera",
+        "ratingCountWithParens": "({count} đánh giá)",
+        "favorite": "Yêu thích",
+        "qna": "Hỏi & Đáp",
+        "specs": "Thông số",
+        "reviewCount": "({count} đánh giá)",
+        "noticeTitle": "Thông báo",
+        "noVideo": "Sản phẩm này chưa có video.",
+        "invalidYoutubeLink": "Liên kết video không hợp lệ. Hãy dùng liên kết YouTube.",
+        "noData": "Không có thông tin sản phẩm. Hãy thử lại.",
+        "errorMissingId": "Không tìm thấy sản phẩm. Hãy quay lại và chọn lại sản phẩm.",
+        "errorLoad": "Không tải được sản phẩm. Kiểm tra kết nối mạng rồi thử lại.",
+        "errorLoadVariant": "Không tải được phiên bản này. Hãy chọn lại hoặc thử lại sau.",
+        "specGroup": {
+            "display": "Màn hình",
+            "camera": "Camera",
+            "performance": "Hiệu năng",
+            "connectivity": "Kết nối",
+            "battery": "Pin & sạc",
+            "design": "Thiết kế",
+            "os": "Hệ điều hành",
+            "other": "Thông tin khác"
+        }
+    },
+    "filter": {
+        "title": "Bộ lọc",
+        "reset": "Đặt lại",
+        "apply": "Áp dụng",
+        "orEnterRange": "Hoặc nhập khoảng giá",
+        "priceHint": "Chọn mức giá phù hợp với bạn",
+        "close": "Đóng",
+        "viewResults": "Xem kết quả",
+        "section": {
+            "price": "Khoảng giá",
+            "stockStatus": "Tình trạng hàng",
+            "needs": "Nhu cầu sử dụng",
+            "chipset": "Chip xử lý",
+            "phoneType": "Loại điện thoại",
+            "ram": "Dung lượng RAM",
+            "storage": "Bộ nhớ trong",
+            "specialFeatures": "Tính năng đặc biệt",
+            "cameraFeatures": "Tính năng camera",
+            "refreshRate": "Tần số quét",
+            "screenSize": "Kích thước màn hình",
+            "screenType": "Kiểu màn hình",
+            "nfc": "Công nghệ NFC"
+        },
+        "option": {
+            "usageNeeds": {
+                "gaming": "Chơi game",
+                "longBattery": "Pin trâu",
+                "largeStorage": "Dung lượng lớn",
+                "highPerformance": "Cấu hình cao",
+                "slimLight": "Mỏng nhẹ",
+                "greatPhotos": "Chụp ảnh đẹp",
+                "compact": "Nhỏ gọn, dễ cầm nắm"
+            },
+            "operatingSystem": {
+                "basicPhone": "Điện thoại phổ thông"
+            },
+            "ram": {
+                "under3": "Dưới 3 GB",
+                "under4": "Dưới 4 GB",
+                "over12": "12GB trở lên"
+            },
+            "internalStorage": {
+                "under64": "Dưới 64 GB",
+                "under32": "Dưới 32GB",
+                "range32to64": "32GB và 64GB",
+                "range128to256": "128GB và 256GB",
+                "over512": "Trên 512GB"
+            },
+            "specialFeatures": {
+                "wirelessCharging": "Sạc không dây",
+                "fingerprint": "Bảo mật vân tay",
+                "faceRecognition": "Nhận diện khuôn mặt",
+                "waterDustResistant": "Kháng nước, kháng bụi",
+                "support5g": "Hỗ trợ 5G",
+                "aiPhone": "Điện thoại AI",
+                "stylus": "Đi kèm bút cảm ứng",
+                "hugeBattery": "Pin khủng",
+                "readingMode": "Chế độ đọc sách",
+                "kidsMode": "Chế độ cho trẻ em"
+            },
+            "cameraFeatures": {
+                "portraitBlur": "Chụp xóa phông",
+                "wideAngle": "Chụp góc rộng",
+                "telephoto": "Chụp Zoom xa",
+                "macro": "Chụp macro",
+                "stabilization": "Chống rung",
+                "motionPhoto": "Chụp ảnh chuyển động",
+                "nightMode": "Chụp đêm"
+            },
+            "refreshRate": {
+                "over144": "Từ 144Hz trở lên"
+            },
+            "screenSize": {
+                "over6": "Trên 6 inch",
+                "under6": "Dưới 6 inch"
+            },
+            "screenType": {
+                "notch": "Tai thỏ",
+                "fullScreen": "Tràn viền (Không khiếm khuyết)",
+                "foldable": "Màn hình gập",
+                "waterdrop": "Giọt nước",
+                "punchHole": "Đục lỗ (Nốt ruồi)"
+            },
+            "nfc": {
+                "yes": "Có",
+                "no": "Không"
+            }
+        }
+    }
+}

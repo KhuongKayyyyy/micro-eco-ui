@@ -6,18 +6,23 @@ import 'package:ecommerce_app/model/product/product_catergory.dart';
 import 'package:ecommerce_app/model/product/product_model.dart';
 
 class HomeScreenController extends GetxController {
+  static const int railPageSize = 10;
+
   final isLoadingCategories = true.obs;
   final categories = <ProductCategory>[].obs;
-  final selectedCategoryIndex = 0.obs; // 0 = "All"
 
-  final isLoadingProducts = true.obs;
-  final products = <ProductModel>[].obs;
+  /// Products per root category id. A missing key means "still loading".
+  final railProducts = <String, List<ProductModel>>{}.obs;
 
   @override
   void onInit() {
     super.onInit();
-    fetchProductCategories();
-    fetchProducts('all');
+    loadHome();
+  }
+
+  Future<void> loadHome() async {
+    await fetchProductCategories();
+    await fetchRails();
   }
 
   Future<void> fetchProductCategories() async {
@@ -25,33 +30,38 @@ class HomeScreenController extends GetxController {
     try {
       final result = await ProductService.getProductCategories();
       categories.assignAll(result);
-      selectedCategoryIndex.value = 0;
+    } catch (_) {
+      categories.clear();
     } finally {
       isLoadingCategories.value = false;
     }
   }
 
-  void onProductCategorySelected(int index) {
-    selectedCategoryIndex.value = index;
-    final categoryId = _categoryIdFromIndex(index);
-    fetchProducts(categoryId);
+  Future<void> fetchRails() async {
+    railProducts.clear();
+    await Future.wait(categories.map(_fetchRail));
   }
 
-  String _categoryIdFromIndex(int index) {
-    if (index <= 0) return 'all';
-    final i = index - 1;
-    if (i < 0 || i >= categories.length) return 'all';
-    return categories[i].id;
-  }
-
-  Future<void> fetchProducts(String categoryId) async {
-    isLoadingProducts.value = true;
+  Future<void> _fetchRail(ProductCategory category) async {
+    List<ProductModel> items;
     try {
-      final list = await ProductService.getProducts(categoryId);
-      products.assignAll(list);
-    } finally {
-      isLoadingProducts.value = false;
+      final result = await ProductService.searchProduct(
+        categoryId: category.id,
+        page: 0,
+        size: railPageSize,
+      );
+      items = result.items;
+    } catch (_) {
+      items = ProductModel.mockProducts.toList();
     }
+    railProducts[category.id] = items;
+  }
+
+  bool isRailLoading(String categoryId) =>
+      !railProducts.containsKey(categoryId);
+
+  void goToProductDetail(String productId) {
+    Get.toNamed(AppRoutes.productDetail, parameters: {'productId': productId});
   }
 
   void navigateToNotificationScreen() {

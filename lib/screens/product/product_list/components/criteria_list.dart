@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
 import 'package:ecommerce_app/constants/app_color.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:flutter/material.dart';
 
 class CriteriaList extends StatelessWidget {
@@ -24,9 +26,9 @@ class CriteriaList extends StatelessWidget {
       children: [
         AppText(
           text: context.tr('productList.criteriaTitle'),
-          fontSize: 14,
+          style: context.appText.bodyMedium,
           fontWeight: FontWeight.w700,
-          color: AppColors.gray900,
+          color: context.appColors.textPrimary,
         ),
         const SizedBox(height: 10),
         Row(
@@ -79,15 +81,15 @@ class _CriteriaItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: AppRadii.mdAll,
       child: Container(
         height: 45,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
           color: isActive
               ? AppColors.sub.withValues(alpha: 0.18)
-              : AppColors.gray200.withValues(alpha: 0.45),
-          borderRadius: BorderRadius.circular(12),
+              : context.appColors.border.withValues(alpha: 0.45),
+          borderRadius: AppRadii.mdAll,
           border: Border.all(
             color: isActive ? AppColors.sub : Colors.transparent,
             width: isActive ? 1 : 0,
@@ -99,15 +101,15 @@ class _CriteriaItem extends StatelessWidget {
             Icon(
               icon,
               size: 20,
-              color: isActive ? AppColors.sub : AppColors.gray900,
+              color: isActive ? AppColors.sub : context.appColors.textPrimary,
             ),
             const SizedBox(width: 6),
             Flexible(
               child: AppText(
                 text: label,
-                fontSize: 14,
+                style: context.appText.bodyMedium,
                 fontWeight: FontWeight.w600,
-                color: isActive ? AppColors.sub : AppColors.gray900,
+                color: isActive ? AppColors.sub : context.appColors.textPrimary,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

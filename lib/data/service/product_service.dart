@@ -3,6 +3,7 @@ import 'package:ecommerce_app/constants/app_env.dart';
 import 'package:ecommerce_app/data/dio/dio_service.dart';
 import 'package:ecommerce_app/model/product/favorite_product.dart';
 import 'package:ecommerce_app/data/service/product_category_service.dart';
+import 'package:ecommerce_app/model/product/product_detail_model.dart';
 import 'package:ecommerce_app/model/product/product_catergory.dart';
 import 'package:ecommerce_app/model/product/product_model.dart';
 import 'package:decimal/decimal.dart';
@@ -57,7 +58,8 @@ class ProductService {
     final params = <String, dynamic>{
       if (categoryId != null && categoryId.trim().isNotEmpty)
         'categoryId': categoryId.trim(),
-      if (brandId != null && brandId.trim().isNotEmpty) 'brandId': brandId.trim(),
+      if (brandId != null && brandId.trim().isNotEmpty)
+        'brandId': brandId.trim(),
       if (minPrice != null) 'minPrice': minPrice.toString(),
       if (maxPrice != null) 'maxPrice': maxPrice.toString(),
       if (available != null) 'available': available,
@@ -86,9 +88,9 @@ class ProductService {
     final content = response['content'];
     final items = content is List
         ? content
-        .whereType<Map<String, dynamic>>()
-        .map(ProductModel.fromJson)
-        .toList()
+              .whereType<Map<String, dynamic>>()
+              .map(ProductModel.fromJson)
+              .toList()
         : <ProductModel>[];
 
     final total = response['totalElements'];
@@ -126,11 +128,7 @@ class ProductService {
     if (response == null) return 0;
     if (response is num) return response.toDouble();
     if (response is Map) {
-      final candidates = const [
-        'maxPrice',
-        'highestPrice',
-        'value',
-      ];
+      final candidates = const ['maxPrice', 'highestPrice', 'value'];
       for (final key in candidates) {
         final v = response[key];
         if (v is num) return v.toDouble();
@@ -139,5 +137,37 @@ class ProductService {
     }
 
     return 0;
+  }
+
+  static Future<ProductDetailModel> getProductDetailById(String id) async {
+    final safeId = id.trim();
+    if (safeId.isEmpty) {
+      throw Exception('Product id is empty');
+    }
+
+    final response = await Get.find<DioService>().get<Map<String, dynamic>>(
+      baseUrl: AppEnv.productServiceBaseUrl,
+      path: ApiPath.productDetailById.replaceAll('{id}', safeId),
+    );
+
+    return ProductDetailModel.fromJson(response);
+  }
+
+  static Future<List<ProductDetailModel>> getStorageVariantsByName(
+    String productName,
+  ) async {
+    final safeName = productName.trim();
+    if (safeName.isEmpty) return const [];
+
+    final response = await Get.find<DioService>().get<List<dynamic>>(
+      baseUrl: AppEnv.productServiceBaseUrl,
+      path: ApiPath.productStorageVariants,
+      parameters: {'name': safeName},
+    );
+
+    return response
+        .whereType<Map<String, dynamic>>()
+        .map(ProductDetailModel.fromJson)
+        .toList();
   }
 }

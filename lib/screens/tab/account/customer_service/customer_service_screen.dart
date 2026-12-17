@@ -49,6 +49,7 @@ class CustomerServiceScreen
       ),
       actions: [
         IconButton(
+          tooltip: tr('customerService.call'),
           onPressed: () {},
           icon: const Icon(Icons.phone_outlined, color: Colors.black),
         ),
@@ -74,7 +75,7 @@ class CustomerServiceScreen
           backgroundColor: Colors.white,
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
           gap: 10,
-          hintText: 'Write your message…',
+          hintText: 'Write your message...',
           hintColor: AppColors.gray400,
           textColor: AppColors.gray900,
           inputFillColor: AppColors.white,

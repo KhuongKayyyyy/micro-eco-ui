@@ -10,7 +10,7 @@ import 'package:ecommerce_app/common/routes/app_pages.dart';
 enum TabType { home, hashtags, debate, badges, mentors }
 
 class TabScreenController extends GetxController {
-  /// 🔥 Root pages (ONE per tab)
+  /// Root pages (ONE per tab)
   final List<Widget> pages = const [
     HomeScreen(),
     SearchScreen(),
@@ -19,7 +19,7 @@ class TabScreenController extends GetxController {
     AccountScreen(),
   ];
 
-  /// 🔥 Cached navigators (IMPORTANT)
+  /// Cached navigators (IMPORTANT)
   late final List<Widget> tabNavigators;
   late final List<int> tabNavigatorIds;
   late final Map<String, GetPage> _routeMap;
@@ -38,7 +38,7 @@ class TabScreenController extends GetxController {
       (index) => (instanceId * 10) + index,
     );
 
-    /// ✅ CREATE NAVIGATORS ONLY ONCE (fix duplicate key)
+    /// CREATE NAVIGATORS ONLY ONCE (fix duplicate key)
     tabNavigators = List.generate(pages.length, (index) {
       return Navigator(
         key: Get.nestedKey(tabNavigatorIds[index]),
@@ -86,6 +86,21 @@ class TabScreenController extends GetxController {
 
     final uri = Uri.tryParse(name);
     if (uri == null) return null;
-    return _routeMap[uri.path];
+    final path = uri.path;
+    final exactByPath = _routeMap[path];
+    if (exactByPath != null) return exactByPath;
+
+    // Support dynamic template routes like `/productDetail/{productId}`.
+    for (final entry in _routeMap.entries) {
+      final template = entry.key;
+      if (!template.contains('{')) continue;
+      final pattern =
+          '^${RegExp.escape(template).replaceAll(RegExp(r'\\\{[^/]+\\\}'), '[^/]+')}\$';
+      if (RegExp(pattern).hasMatch(path)) {
+        return entry.value;
+      }
+    }
+
+    return null;
   }
 }

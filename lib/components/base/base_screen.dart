@@ -10,13 +10,13 @@ abstract class BaseScreen<T extends GetxController> extends GetView<T> {
   Widget build(BuildContext context) {
     return HookBuilder(
       builder: (context) {
-        /// 화면 라이프사이클
+        /// Screen lifecycle
         useEffect(() {
           onInit(context);
           return () => onDispose(context);
         }, []);
 
-        // 웹 환경에서 화면 너비 제한
+        // Limit the screen width on web
         return ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 770),
           child: Scaffold(
@@ -42,72 +42,72 @@ abstract class BaseScreen<T extends GetxController> extends GetView<T> {
     );
   }
 
-  /// 앱바 구성
+  /// App bar configuration
   @protected
   PreferredSizeWidget? buildAppBar(BuildContext context) => null;
 
-  /// Body 구성
+  /// Body configuration
   @protected
   Widget buildBody(BuildContext context);
 
-  /// 하단 네비게이션 바 구성
+  /// Bottom navigation bar configuration
   @protected
   Widget? buildBottomNavigationBar(BuildContext context) => null;
 
-  /// 플로팅 액션 버튼 위치 설정
+  /// Floating action button location
   @protected
   FloatingActionButtonLocation? get floatingActionButtonLocation => null;
 
-  /// 플로팅 액션 버튼 구성
+  /// Floating action button configuration
   @protected
   Widget? get buildFloatingActionButton => null;
 
-  /// 화면의 배경색 설정
+  /// Screen background colour
   @protected
   Color? get backgroundColor => null;
 
-  /// 키보드가 나타날 때 화면 크기 조정 설정
+  /// Resize the screen when the keyboard appears
   @protected
   bool get resizeToAvoidBottomInset => true;
 
-  /// 바디 확장 설정
+  /// Extend body setting
   @protected
   bool get extendBody => false;
 
-  /// 앱바 뒤로 바디가 확장될 수 있는지 설정
+  /// Whether the body can extend behind the app bar
   @protected
   bool get extendBodyBehindAppBar => false;
 
-  /// SafeArea 사용 여부
+  /// Whether to use SafeArea
   @protected
   bool get wrapWithSafeArea => true;
 
-  /// SafeArea 상단 설정
+  /// SafeArea top setting
   @protected
   bool get setTopSafeArea => true;
 
-  /// SafeArea 하단 설정
+  /// SafeArea bottom setting
   @protected
   bool get setBottomSafeArea => true;
 
-  /// 뷰모델
+  /// View model
   @protected
   T get viewModel => controller;
 
-  /// 화면이 생성될 때 호출
+  /// Called when the screen is created
   @protected
   void onInit(BuildContext context) {}
 
-  /// 화면이 사라질 때 호출
+  /// Called when the screen is disposed
   @protected
   void onDispose(BuildContext context) {}
 
-  /// 컨트롤러 초기화 체크
+  /// Check that the controller is initialized
   @protected
   void checkControllerReady() {
     assert(
       Get.isRegistered<T>(),
-      'GetX: $T 컨트롤러가 초기화되지 않았습니다. $runtimeType 화면을 표시하기 전에 먼저 Get.put<$T>()을 호출하세요.',
+      'GetX: controller $T is not initialized. Call Get.put<$T>() before showing $runtimeType.',
     );
   }
 }

@@ -139,8 +139,6 @@ class SearchScreen extends BaseScreen<SearchScreenController> {
                                           'categoryName': selected.name,
                                         },
                                       );
-                                      print("view all clicked");
-                                      print(selected.id);
                                     },
                                     borderRadius: BorderRadius.circular(6),
                                     child: Padding(
@@ -280,6 +278,7 @@ class _BrandGridSection extends GetView<SearchScreenController> {
                     )
                     ?.name,
                 'brandId': b.id,
+                'brandName': b.name,
               },
             ),
           ),

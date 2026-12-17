@@ -3,6 +3,7 @@
 import 'package:ecommerce_app/common/theme/theme_service.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
 import 'package:ecommerce_app/constants/app_color.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
 import 'package:ecommerce_app/constants/string_constant.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -177,7 +178,7 @@ class AppTextField extends StatelessWidget {
             errorStyle: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              color: AppColors.statusError,
+              color: context.appColors.danger,
             ),
             counterText: '',
             enabledBorder:

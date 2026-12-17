@@ -33,7 +33,8 @@ class CustomerServiceScreenController extends GetxController {
           id: 'm2',
           authorId: _supportId,
           createdAt: DateTime.now().subtract(const Duration(minutes: 19)),
-          text: 'I am a Customer Service, is there anything I can help you with?',
+          text:
+              'I am a Customer Service, is there anything I can help you with?',
         ),
         Message.text(
           id: 'm3',
@@ -51,7 +52,7 @@ class CustomerServiceScreenController extends GetxController {
           id: 'm5',
           authorId: _supportId,
           createdAt: DateTime.now().subtract(const Duration(minutes: 8)),
-          text: 'Of course…',
+          text: 'Of course...',
         ),
         Message.text(
           id: 'm6',
