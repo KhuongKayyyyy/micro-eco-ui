@@ -15,7 +15,8 @@ abstract class SnackBarService {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: AppColors.primary,
-          duration: const Duration(milliseconds: 800),
+          // Long enough to read an error message (WCAG timing guidance).
+          duration: const Duration(seconds: 4),
           content: AppText(
             text: text,
             fontSize: 14,

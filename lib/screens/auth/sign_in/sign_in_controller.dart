@@ -90,6 +90,10 @@ class SignInController extends GetxController {
       log('Email sign-in failed: ${error.code}');
       emailError.value = error.fieldErrors['email'];
       passwordError.value = error.fieldErrors['password'];
+      // Wrong credentials / inactive account: keep the message visible inline.
+      if (error.status == 401 || error.status == 403) {
+        passwordError.value = error.message;
+      }
       SnackBarService.showSnackBar(error.message);
     } finally {
       isLoading.value = false;
