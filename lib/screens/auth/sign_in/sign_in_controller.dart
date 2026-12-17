@@ -5,6 +5,7 @@ import 'package:ecommerce_app/common/utils/auth_guard.dart';
 import 'package:ecommerce_app/constants/app_routes.dart';
 import 'package:ecommerce_app/data/dio/error/api_exception.dart';
 import 'package:ecommerce_app/data/service/auth_service.dart';
+import 'package:ecommerce_app/data/service/cart_merge_helper.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -79,11 +80,12 @@ class SignInController extends GetxController {
 
     isLoading.value = true;
     try {
-      await _authService.login(
-        email: email,
-        password: passwordController.text,
+      await CartMergeHelper.runWithMerge(
+        () => _authService.login(
+          email: email,
+          password: passwordController.text,
+        ),
       );
-      // TODO(phase-2): merge the guest cart into the user cart here.
       completeAuthFlow(fromGuard: fromGuard);
     } catch (e) {
       final error = AppException.from(e);

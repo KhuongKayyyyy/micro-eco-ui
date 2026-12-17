@@ -163,11 +163,13 @@ class ProductDetailVariant {
   final String name;
   final String? value;
   final String image;
+  final String sku;
 
   const ProductDetailVariant({
     required this.name,
     required this.value,
     required this.image,
+    this.sku = '',
   });
 
   factory ProductDetailVariant.fromJson(Map<String, dynamic> json) {
@@ -179,6 +181,7 @@ class ProductDetailVariant {
       name: (json['name'] ?? json['color'])?.toString() ?? '',
       value: legacyValue ?? (price is num ? price.round().toString() : null),
       image: json['image']?.toString() ?? '',
+      sku: json['sku']?.toString() ?? '',
     );
   }
 }

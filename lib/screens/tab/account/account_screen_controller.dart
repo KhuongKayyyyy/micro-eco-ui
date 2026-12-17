@@ -9,6 +9,7 @@ import 'package:ecommerce_app/data/auth/auth_session.dart';
 import 'package:ecommerce_app/data/dio/error/api_exception.dart';
 import 'package:ecommerce_app/data/service/auth_service.dart';
 import 'package:ecommerce_app/model/auth/user_profile_model.dart';
+import 'package:ecommerce_app/screens/tab/cart/cart_screen_controller.dart';
 import 'package:ecommerce_app/screens/tab/tab_controller.dart';
 import 'package:get/get.dart';
 
@@ -84,6 +85,10 @@ class AccountScreenController extends GetxController {
         await session.ensureSession();
       } catch (_) {
         // Offline: the interceptor requests a guest token on the next call.
+      }
+      if (Get.isRegistered<CartScreenController>()) {
+        // The new guest session starts with an empty cart.
+        Get.find<CartScreenController>().fetchCart();
       }
       if (Get.isRegistered<TabScreenController>()) {
         Get.find<TabScreenController>().updatePage(0);

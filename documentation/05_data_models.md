@@ -34,7 +34,7 @@ Lists the JSON keys the client reads — this is the **contract with the backend
 - `AddressModel` — `id, name, phone, address, addressType ('home'|'office'), isDefault` (no fromJson; `mockAddresses` has 5 records).
 
 ## Cart / Orders
-- `CartModel` — `id, name, image, description, price(double), quantity(int)`; `totalPrice`. `mockData` has 5 items.
+- `CartModel` — from `CartResponse`: `cartId, items[CartItemModel], totalItems, subtotal, voucherCode, voucherDiscount, total, locked`. `CartItemModel` — `itemId, productId, sku, name (productName), thumbnail, unitPrice, quantity, lineTotal, selected`; `soldOut` = `unitPrice <= 0` (BE `inStock` is ignored). Amounts are `num` VND.
 - `Order` — `id, createdAt (ISO), items [OrderItem], shopName, status`; `totalAmount`.
 - `OrderItem` — `productId, productName, productImage, productDescription, quantity, price`; `total`. `demoItems` has 10 items.
 - `OrderStatusEnum` (string constants): `pending, processing, shipping, delivered, returned, cancelled`.

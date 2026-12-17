@@ -49,7 +49,7 @@ All rules from 06 apply: ASCII-only Dart, `tr()` keys in en.json + vi.json, toke
 - Remove mock fallbacks that hide errors on product/category/brand (keep mock only behind a `kUseMockData` debug flag).
 
 ### Phase 1 - Authentication (real)
-**Status: DONE (code written, not yet built/tested by the agent).** See `04_features_screens.md` (Startup & Auth, Account). BE mapping: login 401 `UNAUTHORIZED` ("Invalid credentials" / "Account is not active"), register 409 `CONFLICT`, OTP errors 400 `VALIDATION_ERROR` ("OTP is invalid" / "OTP has expired"), forgot-password unknown email 404. The guest cart merge on login stays a `TODO(phase-2)`.
+**Status: DONE (code written, not yet built/tested by the agent).** See `04_features_screens.md` (Startup & Auth, Account). BE mapping: login 401 `UNAUTHORIZED` ("Invalid credentials" / "Account is not active"), register 409 `CONFLICT`, OTP errors 400 `VALIDATION_ERROR` ("OTP is invalid" / "OTP has expired"), forgot-password unknown email 404. The guest cart merge on login is done in Phase 2 (`CartMergeHelper`).
 - SignIn -> `POST auth/login`; then `POST guest-cart/merge-to-user` if a guest cart exists (verify in cartService how a GUEST-JWT cart is merged - open question Q3).
 - **SignUp screen (new UI)**: full name, email, phone, password + confirm, terms checkbox, strength hint; `POST auth/register` -> auto login.
 - Forgot password -> `auth/forgot-password`; OTP -> `auth/verify-otp` (check OTP length in BE; UI has 4 boxes); reset -> `auth/reset-password`.
@@ -58,9 +58,17 @@ All rules from 06 apply: ASCII-only Dart, `tr()` keys in en.json + vi.json, toke
 - Account tab header: guest state "Dang nhap / Dang ky" banner (Smember style) vs user card (avatar, name, phone).
 
 ### Phase 2 - Cart (real, CellphoneS layout)
+**Status: DONE (code written, not yet built/tested by the agent).** See `04_features_screens.md` (Cart). Guest cart merge (Q3) is implemented client side in `CartMergeHelper`. BE findings (verified in cartService):
+- `PUT items/{id}` requires `quantity` (`@NotNull @Min(1)`) even when only toggling `selected`; the client always sends both.
+- `subtotal` counts only **selected** items; `total = subtotal - voucherDiscount`. `voucherDiscount` is stored when the voucher is applied and is NOT recomputed on selection/quantity changes, so the client re-applies the voucher after each write and clamps `total >= 0`.
+- `inStock = selected && unitPrice != null` (not real stock), so the UI ignores it and treats `unitPrice <= 0` as sold out. `totalItems` = number of lines, not units.
+- Vouchers: code starting `SAVE` = 10% of selected subtotal, starting `WELCOME` = flat 50000 VND (case-sensitive); anything else / blank -> 400 "Voucher code is required/invalid".
+- The global exception handler turns `ResponseStatusException`, locked cart, item/cart not found into **500 INTERNAL_ERROR**, so the client maps 400/500 on apply-voucher to `cart.voucherInvalid`. Unknown SKU on add -> 404 NOT_FOUND; SKU not belonging to productId -> 400; product-service failure -> 502.
+- Add merges by SKU (increments quantity), new lines are `selected=true`. `DELETE` item/items/voucher return 204, so the client re-GETs the cart.
+- The guest cart stays orphaned in the BE after login (cannot be deleted with the guest token).
 - `CartService` -> `GET/POST/PUT/DELETE api/v1/cart...`; new `CartModel`/`CartItemModel` from `CartResponse` (`itemId, productId, sku, productName, thumbnail, unitPrice, quantity, lineTotal, selected, inStock`), totals from server (`subtotal, voucherDiscount, total`).
-- UI: select-all + per-item checkbox (`PUT items/{id} {selected}`), qty stepper with optimistic update + rollback, swipe/delete with undo snackbar, out-of-stock row greyed with label, voucher field (`apply-voucher` / remove), empty state (illustration + "Xem them san pham" -> Home), sticky footer "Tam tinh" + "Mua ngay (n)".
-- PDP `addToCart` / `buyNow` send `{productId, sku, quantity}`; cart badge = `totalItems`.
+- UI: select-all + per-item checkbox (`PUT items/{id} {quantity, selected}`), qty stepper with optimistic update + rollback, swipe/delete with undo snackbar, out-of-stock row greyed with label, voucher field (`apply-voucher` / remove), empty state (illustration + "Xem them san pham" -> Home), sticky footer "Tam tinh" + "Mua ngay (n)" (shows a "coming soon" snackbar until Phase 3).
+- PDP `addToCart` / `buyNow` send `{productId, sku}` of the selected colour variant; cart badge = `totalItems`.
 - VND everywhere through `formatPrice` (fixes `$` leftover).
 
 ### Phase 3 - Checkout (new screens)

@@ -3,6 +3,7 @@ import 'package:ecommerce_app/common/services/snack_bar_service.dart';
 import 'package:ecommerce_app/common/utils/auth_guard.dart';
 import 'package:ecommerce_app/data/dio/error/api_exception.dart';
 import 'package:ecommerce_app/data/service/auth_service.dart';
+import 'package:ecommerce_app/data/service/cart_merge_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -124,13 +125,14 @@ class SignUpScreenController extends GetxController {
     if (isLoading.value || !_validate()) return;
     isLoading.value = true;
     try {
-      await _authService.register(
-        fullName: nameController.text,
-        email: emailController.text,
-        phone: _normalizedPhone,
-        password: passwordController.text,
+      await CartMergeHelper.runWithMerge(
+        () => _authService.register(
+          fullName: nameController.text,
+          email: emailController.text,
+          phone: _normalizedPhone,
+          password: passwordController.text,
+        ),
       );
-      // TODO(phase-2): merge the guest cart into the user cart here.
       SnackBarService.showSnackBar(tr('auth.signUp.success'));
       completeAuthFlow(fromGuard: fromGuard);
     } catch (e) {

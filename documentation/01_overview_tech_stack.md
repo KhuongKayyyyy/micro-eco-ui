@@ -8,7 +8,7 @@ It is called "micro" because the UI talks to backend **microservices** (the prod
 
 ## Current status
 - **Wired to real APIs**: root categories, category by id, brands by category, product search (paging + filters), highest price, product detail, storage variants, articles by category, provinces/wards (open-api.vn).
-- **Still mock / simulated delay**: sign-in (no API call, tapping goes straight to tabs), sign-up (empty screen), OTP/reset password, cart, orders (101 generated orders), FAQ, notifications, payment cards, user details, address book, Home products (`ProductService.getProducts` returns mock data), favorites, customer-service chat (in-memory).
+- **Still mock / simulated delay**: orders (101 generated orders), FAQ, notifications, payment cards, user details, address book, Home products (`ProductService.getProducts` returns mock data), favorites, customer-service chat (in-memory).
 - When the product API fails, many places **fall back to mock data** (category, brand, product list) so the UI keeps working.
 
 ## Tech stack (pubspec.yaml)

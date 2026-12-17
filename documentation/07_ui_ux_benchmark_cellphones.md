@@ -107,7 +107,7 @@ Top to bottom:
 6. [DONE] **"Chọn theo nhu cầu" cards** — surface the `usageNeeds` options (`Chơi game`, `Pin trâu`, `Chụp ảnh đẹp`…) as tappable image cards that call `applyFilterSheet` with `{usageNeeds: [x]}`. No backend change needed.
 7. [DONE] **PDP jump tabs** (Mô tả / Thông số / Đánh giá) using `Scrollable.ensureVisible` on section keys; move rating summary (stars + count) right under the product name.
 8. [DONE] **Colour tiles show price + selected check mark** in `ProductVariantSection` to match the familiar pattern.
-9. [DONE] **Cart badge** on the Cart tab icon (count from `CartScreenController.carts`).
+9. [DONE] **Cart badge** on the Cart tab icon (count from `CartScreenController.itemCount`).
 
 ### P3 — nice to have
 10. [DONE] Floating **back-to-top** button on ProductList/PDP after scrolling > 1.5 screens.

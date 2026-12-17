@@ -48,7 +48,7 @@ Backend errors use `ApiResponse{success:false, error: ApiError{code, message, st
 Mapping: timeouts → `error.timeout`; connection errors → `error.network`; 401 → `error.unauthorized`; 403 → `error.forbidden`; 404 → `error.notFound`; 409 / `INSUFFICIENT_STOCK` → `error.insufficientStock`; 400/422 → `error.validation`; 5xx → `error.server`; otherwise `error.unknown`. Helpers: `isNetwork`, `isUnauthorized`, `isForbidden`, `isNotFound`, `isInsufficientStock`. Legacy classes in `error_exception_type.dart` remain only for `TokenMissingException`.
 
 ## Mock data policy
-`kUseMockData` (`lib/constants/app_config.dart`, default `false`). Catalog services (product, category, brand, article) no longer return mock data on errors. Controllers expose a localized error (`loadError` / `categoriesError` / `railErrors` / `errorMessage`) and the screens show `ProductMessageState` with a "Try again" action. Set the flag to `true` only for offline UI work. Services with no backend yet (favorites, notifications, FAQ, payment cards, cart, user, orders, `getAddresses`) are still mocks.
+`kUseMockData` (`lib/constants/app_config.dart`, default `false`). Catalog services (product, category, brand, article) no longer return mock data on errors. Controllers expose a localized error (`loadError` / `categoriesError` / `railErrors` / `errorMessage`) and the screens show `ProductMessageState` with a "Try again" action. Set the flag to `true` only for offline UI work. Services with no backend yet (favorites, notifications, FAQ, payment cards, user, orders, `getAddresses`) are still mocks.
 
 ## Idempotency key (`lib/common/utils/idempotency_key.dart`)
 `generateIdempotencyKey()` → 32 hex chars (128 bits from `Random.secure()`), for the `Idempotency-Key` header of checkout / payment calls.
@@ -68,7 +68,7 @@ Base = gateway unless stated. Implemented in the UI today are the catalog rows; 
 | `articleByCategory` | GET `articles/by-category/{categoryId}` | `ArticleService` |
 | `auth*` | `api/v1/auth/register|login|refresh-token|guest-token|logout|forgot-password|verify-otp|reset-password` | `AuthSession` (guest-token, refresh-token); rest planned |
 | `userMe*` | `api/v1/users/me[/avatar|/password|/addresses[/{addressId}]]` | planned |
-| `cart*` | `api/v1/cart[/items[/{itemId}]|/apply-voucher|/voucher|/select-shipping-address|/preview-checkout]` | planned |
+| `cart*` | `api/v1/cart[/items[/{itemId}]|/apply-voucher|/voucher|/select-shipping-address|/preview-checkout]` | cart/items/voucher in use (Phase 2); shipping address + preview planned (Phase 3) |
 | `order*` | `api/v1/orders[/checkout|/{orderId}[/cancel|/confirm-received|/timeline]]` | planned |
 | `shipping*`, `payment*`, `productReviews` | `api/v1/shipping/...`, `api/v1/payments/...`, `api/v1/products/{productId}/reviews` | planned |
 | `getAllProvinces`, `provinceByCode` | `{BaseURL.address}/p`, `/p/{code}` | `AddressService` |

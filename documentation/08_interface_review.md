@@ -80,7 +80,7 @@ replacement.
 - Hard-coded copy moved to translation keys (filter sheet, FAQ, article list, product detail errors, empty states).
 - Icon-only buttons in the touched screens have tooltips; favourite and "View all" have 48px targets.
 - Resolved (follow-up round): cart quantity stepper and cost expander are `IconButton` controls (48dp, tooltips, live-region semantics, animated change, decrease disabled at 1); filter/usage-need option labels translated via `filterOptionLabel` (backend values unchanged); FAQ and customer-service dead taps wired or removed; status colours used as text now use `dangerText`/`successText`/`warningText`/`info` (measured >= 4.5:1 light and dark, including 12% tints); filter sheets use `AppMotion` enter/exit durations; colour/storage tiles animate border and check badge; header image cross-fades (all respect reduced motion).
-- Still open: dark theme and rendered output not visually verified; cart prices still use mock `\$` formatting.
+- Still open: dark theme and rendered output not visually verified. Cart prices now use `formatPrice` (VND).
 
 ## Verdict
 

@@ -6,7 +6,13 @@ import 'package:get/get.dart';
 abstract class SnackBarService {
   SnackBarService._();
 
-  static void showSnackBar(String text) {
+  /// Shows a snackbar. When [actionLabel] and [onAction] are given, the bar
+  /// shows an action button (e.g. "Undo").
+  static void showSnackBar(
+    String text, {
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
     final context = Get.context;
 
     if (context != null) {
@@ -17,6 +23,13 @@ abstract class SnackBarService {
           backgroundColor: AppColors.primary,
           // Long enough to read an error message (WCAG timing guidance).
           duration: const Duration(seconds: 4),
+          action: (actionLabel != null && onAction != null)
+              ? SnackBarAction(
+                  label: actionLabel,
+                  textColor: Colors.white,
+                  onPressed: onAction,
+                )
+              : null,
           content: AppText(
             text: text,
             fontSize: 14,

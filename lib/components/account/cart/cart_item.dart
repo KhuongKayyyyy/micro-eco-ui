@@ -1,5 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:ecommerce_app/common/utils/price_format.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
+import 'package:ecommerce_app/components/general/quantity_stepper.dart';
 import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:ecommerce_app/constants/app_semantic_colors.dart';
 import 'package:ecommerce_app/model/cart/cart_model.dart';
@@ -7,51 +9,37 @@ import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
 class CartItemComponent extends StatelessWidget {
-  final CartModel cart;
+  final CartItemModel item;
   final VoidCallback? onDelete;
-  final VoidCallback? onSimilarProduct;
+  final VoidCallback? onToggleSelect;
   final VoidCallback? onIncreaseQty;
   final VoidCallback? onDecreaseQty;
 
   const CartItemComponent({
     super.key,
-    required this.cart,
+    required this.item,
     this.onDelete,
-    this.onSimilarProduct,
+    this.onToggleSelect,
     this.onIncreaseQty,
     this.onDecreaseQty,
   });
 
-  String _formatPrice(double price) {
-    return '\$ ${NumberFormat('#,###').format(price)}';
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final hasSimilar = onSimilarProduct != null;
+    final soldOut = item.soldOut;
     return Slidable(
-      key: ValueKey(cart.id),
+      key: ValueKey(item.itemId),
       endActionPane: ActionPane(
         motion: const DrawerMotion(),
-        extentRatio: hasSimilar ? 0.45 : 0.25,
+        extentRatio: 0.25,
         children: [
-          if (hasSimilar)
-            SlidableAction(
-              onPressed: (_) => onSimilarProduct?.call(),
-              backgroundColor: colors.info,
-              foregroundColor: colors.onAccent,
-              label: tr('cartScreen.similarProduct'),
-              borderRadius: const BorderRadius.horizontal(
-                left: Radius.circular(AppRadii.lg),
-              ),
-            ),
           SlidableAction(
             onPressed: (_) => onDelete?.call(),
             backgroundColor: colors.danger,
             foregroundColor: colors.onBadgeDiscount,
             icon: Icons.delete_outline_rounded,
-            label: tr('cartScreen.remove'),
+            label: tr('cart.remove'),
             borderRadius: const BorderRadius.horizontal(
               right: Radius.circular(AppRadii.lg),
             ),
@@ -59,7 +47,7 @@ class CartItemComponent extends StatelessWidget {
         ],
       ),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.fromLTRB(4, 10, 8, 10),
         decoration: BoxDecoration(
           color: colors.surface,
           borderRadius: AppRadii.lgAll,
@@ -68,28 +56,71 @@ class CartItemComponent extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: AppRadii.mdAll,
-              child: _CartImage(imagePath: cart.image),
+            SizedBox(
+              width: AppSizes.minTouchTarget,
+              height: AppSizes.minTouchTarget,
+              child: Tooltip(
+                message: tr('cart.select'),
+                child: Checkbox(
+                  value: soldOut ? false : item.selected,
+                  onChanged: soldOut ? null : (_) => onToggleSelect?.call(),
+                  activeColor: colors.accent,
+                  checkColor: colors.onAccent,
+                ),
+              ),
             ),
-            const SizedBox(width: 12),
+            Opacity(
+              opacity: soldOut ? 0.5 : 1,
+              child: ClipRRect(
+                borderRadius: AppRadii.mdAll,
+                child: _CartImage(url: item.thumbnail),
+              ),
+            ),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  AppText(
+                    text: item.name,
+                    style: context.appText.titleMedium,
+                    color: soldOut ? colors.textMuted : colors.textPrimary,
+                    maxLines: 2,
+                  ),
+                  const SizedBox(height: 4),
+                  if (soldOut)
+                    AppText(
+                      text: tr('cart.soldOut'),
+                      style: context.appText.bodyMedium,
+                      fontWeight: FontWeight.w700,
+                      color: colors.dangerText,
+                    )
+                  else ...[
+                    AppText(
+                      text: formatPrice(item.unitPrice),
+                      style: context.appText.titleMedium,
+                      fontWeight: FontWeight.w800,
+                      color: colors.price,
+                    ),
+                    if (item.quantity > 1)
+                      AppText(
+                        text: formatPrice(item.lineTotal),
+                        style: context.appText.bodyMedium,
+                        color: colors.textMuted,
+                      ),
+                  ],
                   Row(
                     children: [
-                      Expanded(
-                        child: AppText(
-                          text: cart.name,
-                          style: context.appText.titleMedium,
-                          color: colors.textPrimary,
-                          maxLines: 1,
+                      if (!soldOut)
+                        QuantityStepper(
+                          quantity: item.quantity,
+                          onIncrease: onIncreaseQty,
+                          onDecrease: onDecreaseQty,
                         ),
-                      ),
+                      const Spacer(),
                       IconButton(
                         onPressed: onDelete,
-                        tooltip: tr('cartScreen.remove'),
+                        tooltip: tr('cart.remove'),
                         constraints: const BoxConstraints(
                           minWidth: AppSizes.minTouchTarget,
                           minHeight: AppSizes.minTouchTarget,
@@ -103,28 +134,6 @@ class CartItemComponent extends StatelessWidget {
                       ),
                     ],
                   ),
-                  AppText(
-                    text: cart.description,
-                    style: context.appText.bodyMedium,
-                    color: colors.textMuted,
-                    maxLines: 1,
-                  ),
-                  const SizedBox(height: 8),
-                  AppText(
-                    text: _formatPrice(cart.price),
-                    style: context.appText.headlineMedium,
-                    fontWeight: FontWeight.w800,
-                    color: colors.textPrimary,
-                  ),
-                  const SizedBox(height: 4),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: _QuantityStepper(
-                      quantity: cart.quantity,
-                      onIncrease: onIncreaseQty,
-                      onDecrease: onDecreaseQty,
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -135,121 +144,32 @@ class CartItemComponent extends StatelessWidget {
   }
 }
 
-/// Decrease / quantity / increase controls. Each button has a 48dp hit area,
-/// a tooltip, and the decrease button is disabled at quantity 1 (use the
-/// delete action to remove an item).
-class _QuantityStepper extends StatelessWidget {
-  const _QuantityStepper({
-    required this.quantity,
-    this.onIncrease,
-    this.onDecrease,
-  });
-
-  final int quantity;
-  final VoidCallback? onIncrease;
-  final VoidCallback? onDecrease;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _QtyButton(
-          icon: Icons.remove_rounded,
-          tooltip: tr('cartScreen.decreaseQty'),
-          onTap: quantity > 1 ? onDecrease : null,
-        ),
-        Semantics(
-          liveRegion: true,
-          label: tr(
-            'cartScreen.quantityLabel',
-            namedArgs: {'count': '$quantity'},
-          ),
-          excludeSemantics: true,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 36),
-            child: AnimatedSwitcher(
-              duration: AppMotion.duration(context, AppMotion.fast),
-              switchInCurve: AppMotion.curve,
-              transitionBuilder: (child, animation) => FadeTransition(
-                opacity: animation,
-                child: ScaleTransition(
-                  scale: Tween<double>(begin: 0.8, end: 1).animate(animation),
-                  child: child,
-                ),
-              ),
-              child: AppText(
-                key: ValueKey(quantity),
-                text: '$quantity',
-                textAlign: TextAlign.center,
-                style: context.appText.headlineMedium,
-                fontWeight: FontWeight.w600,
-                color: colors.textPrimary,
-              ),
-            ),
-          ),
-        ),
-        _QtyButton(
-          icon: Icons.add_rounded,
-          tooltip: tr('cartScreen.increaseQty'),
-          onTap: onIncrease,
-        ),
-      ],
-    );
-  }
-}
-
-class _QtyButton extends StatelessWidget {
-  const _QtyButton({required this.icon, required this.tooltip, this.onTap});
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final enabled = onTap != null;
-    return IconButton(
-      onPressed: onTap,
-      tooltip: tooltip,
-      constraints: const BoxConstraints(
-        minWidth: AppSizes.minTouchTarget,
-        minHeight: AppSizes.minTouchTarget,
-      ),
-      padding: EdgeInsets.zero,
-      icon: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          borderRadius: AppRadii.smAll,
-          border: Border.all(color: colors.borderStrong),
-          color: colors.surface,
-        ),
-        child: Icon(
-          icon,
-          color: enabled ? colors.textPrimary : colors.borderStrong,
-          size: AppSizes.iconMd,
-        ),
-      ),
-    );
-  }
-}
-
 class _CartImage extends StatelessWidget {
-  const _CartImage({required this.imagePath});
+  const _CartImage({required this.url});
 
-  final String imagePath;
+  final String url;
 
   @override
   Widget build(BuildContext context) {
-    final isRemote =
-        imagePath.startsWith('http://') || imagePath.startsWith('https://');
-    final imageWidget = isRemote
-        ? Image.network(imagePath, fit: BoxFit.cover)
-        : Image.asset(imagePath, fit: BoxFit.cover);
-
-    return SizedBox(width: 96, height: 96, child: imageWidget);
+    final colors = context.appColors;
+    final placeholder = ColoredBox(
+      color: colors.surfaceMuted,
+      child: Icon(
+        Icons.image_not_supported_outlined,
+        color: colors.textMuted,
+        size: AppSizes.iconMd,
+      ),
+    );
+    return SizedBox(
+      width: 80,
+      height: 80,
+      child: url.isEmpty
+          ? placeholder
+          : Image.network(
+              url,
+              fit: BoxFit.cover,
+              errorBuilder: (c, e, s) => placeholder,
+            ),
+    );
   }
 }

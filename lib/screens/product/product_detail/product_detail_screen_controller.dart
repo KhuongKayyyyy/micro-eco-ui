@@ -181,29 +181,39 @@ class ProductDetailScreenController extends GetxController {
     return d.price > displayPrice ? d.price : null;
   }
 
-  bool _addCurrentToCart() {
+  /// SKU of the selected colour variant (first variant as fallback).
+  String get _selectedSku {
+    final d = detail.value;
+    if (d == null || d.variants.isEmpty) return '';
+    final i = selectedColorIndex.value;
+    final variant = (i >= 0 && i < d.variants.length)
+        ? d.variants[i]
+        : d.variants.first;
+    return variant.sku;
+  }
+
+  Future<bool> _addCurrentToCart() async {
     final d = detail.value;
     if (d == null || !Get.isRegistered<CartScreenController>()) return false;
-    final colorImage = selectedColorImage.value;
-    Get.find<CartScreenController>().addToCart(
-      id: d.id,
-      name: d.name,
-      image: colorImage ?? (d.images.isNotEmpty ? d.images.first : ''),
-      price: displayPrice,
-      description: d.description,
+    final error = await Get.find<CartScreenController>().addToCart(
+      productId: d.id,
+      sku: _selectedSku,
     );
+    if (error != null) {
+      SnackBarService.showSnackBar(error.message);
+      return false;
+    }
     return true;
   }
 
-  void addToCart() {
-    if (_addCurrentToCart()) {
+  Future<void> addToCart() async {
+    if (await _addCurrentToCart()) {
       SnackBarService.showSnackBar('productDetail.addedToCart'.tr());
     }
   }
 
-  void buyNow() {
-    if (!_addCurrentToCart()) return;
-    SnackBarService.showSnackBar('productDetail.addedToCart'.tr());
+  Future<void> buyNow() async {
+    if (!await _addCurrentToCart()) return;
     if (Get.isRegistered<TabScreenController>()) {
       Get.find<TabScreenController>().updatePage(3);
     }

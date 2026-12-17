@@ -1,5 +1,6 @@
 import 'package:ecommerce_app/screens/tab/account/account_screen.dart';
 import 'package:ecommerce_app/screens/tab/cart/cart_screen.dart';
+import 'package:ecommerce_app/screens/tab/cart/cart_screen_controller.dart';
 import 'package:ecommerce_app/screens/tab/favorite/favorite_screen.dart';
 import 'package:ecommerce_app/screens/tab/home/home_screen.dart';
 import 'package:ecommerce_app/screens/tab/search/search_screen.dart';
@@ -69,8 +70,13 @@ class TabScreenController extends GetxController {
     _routeMap = {for (final page in AppPages.pages) page.name: page};
   }
 
+  static const int _cartTabIndex = 3;
+
   void updatePage(int page) {
     currentIndex.value = page;
+    if (page == _cartTabIndex && Get.isRegistered<CartScreenController>()) {
+      Get.find<CartScreenController>().refreshOnTabOpen();
+    }
   }
 
   void moveToTabByType(TabType type) {
