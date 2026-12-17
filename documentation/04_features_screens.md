@@ -26,9 +26,25 @@ Bottom bar with 5 tabs, `IndexedStack` keeps each tab's state. See 02 for nested
 - `navigateToNotificationScreen()` → `/notification` inside the Home tab navigator.
 
 ### Search (index 1) — `SearchScreen` / `SearchScreenController`
+- The search bar at the top is read-only: a tap opens the search overlay (`/search`, root navigator).
 - Left side: root categories (`rootCategories`); selecting one → `fetchBrandsByCategory(id)` → brand grid.
 - Tapping a category/brand → `AppNavigatorUtils.goToScreen(context, AppRoutes.productList, parameters: {categoryId, categoryName, brandId?})` (opens inside the Search tab).
 - API failure → empty lists (no mock).
+
+### Search overlay (`/search`) — `SearchOverlayScreen` / `SearchOverlayController` (Phase 6)
+- Opened with `Get.toNamed(AppRoutes.search)` from the Home and Search tab search bars (`GlobalSearchBar(onTap: ...)`), on the root navigator so it covers the tab bar (fade-in). Optional `arguments` = initial keyword.
+- Header (accent colour): back, autofocused text field (hint `home.searchHint`, keyboard action = search), clear (x) button when there is text.
+- Empty input: recent searches (`RecentSearchStore`, shared_preferences, max 10, newest first, case-insensitive de-dupe, per-chip remove + "Clear all"), trending keywords (`search/trending-keywords`, hidden when empty or failing), root category 2-column tiles (`SearchCategoryTile`) -> ProductList with `categoryId`/`categoryName`.
+- Typing (300 ms debounce, stale responses dropped by a request counter): "Search for X" row, "Did you mean" chips (`search/suggest` merged with product suggestion names, max 8), suggested categories (client-side accent-insensitive match with `matchesVietnameseSearch` over `GET product-categories`, max 6), suggested products (`products/suggest`, max 10, `SuggestProductRow`: thumbnail, 2-line name, red price from the `GET products` catalog; tap -> PDP). Skeletons per block, error row with Retry for product suggestions, "No suggestions for X" when everything is empty.
+- Submit / chip tap -> saves to recent -> `/searchResults` with the keyword as `arguments`.
+
+### Search results (`/searchResults`) — `SearchResultsScreen` / `SearchResultsController` (Phase 6)
+- App bar: back + keyword box (tap = back to the overlay to edit).
+- Sort chips: Popular / Price low-high / Price high-low / Newest (`SearchSort`). Result count line ("N results for X").
+- Grid = `ProductItem` with `ProductListPage.productGridDelegate`; skeleton grid while loading; page-based "See N more products" (size 20) with retry label on failure.
+- Data: `SearchService.searchProducts` -> `search/products` first, fallback to client-side match on `GET products` when the index returns nothing (see 03 / 09).
+- Empty: recent keyword chips ("Try these searches") + `EmptyState` "No results for X" with "Edit search". Error: `EmptyState` with Retry.
+- Not included: ProductList filter bar / facets (BE `products/search` has no keyword filter).
 
 ### Favorite (index 2) — `FavoriteScreen` / `FavoriteScreenController`
 - `favoriteProducts = ProductService.getFavoriteProducts()` (mock, synchronous).

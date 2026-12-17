@@ -106,11 +106,19 @@ All rules from 06 apply: ASCII-only Dart, `tr()` keys in en.json + vi.json, toke
 - **ChangePasswordScreen (new)**: current / new / confirm, `PATCH users/me/password`.
 - AddressBook + AddAddress: real CRUD; map picker result province -> `city`, ward -> `ward`, `district` = "" ; `defaultAddress`; edit (currently empty) + delete with confirm.
 
-### Phase 6 - Search (CellphoneS overlay)
+### Phase 6 - Search (CellphoneS overlay) (DONE 2026-12-18)
 - Home/Search search bar opens `SearchOverlayScreen` (new route `/search`): input with 300 ms debounce;
   - empty input: recent searches (local, max 10, clear all) + trending keywords chips (`search/trending-keywords`).
   - typing: "Co phai ban muon tim" chips (`search/suggest`), "Danh muc goi y" tiles (root/sub categories matching keyword, client side), "San pham goi y" rows (`products/suggest`, max 10, tap -> PDP).
 - Submit -> `SearchResultsScreen` (new): reuse ProductList grid + sticky filter bar; data from `products/search?keyword=` (verify param name in `ProductFilterRequest`) or `search/products`; facets from `search/filter-metadata`; empty-result state with suggestions.
+- Done: `SearchOverlayScreen`/`SearchOverlayController` (`/search`, root navigator, fade-in), `SearchResultsScreen`/`SearchResultsController` (`/searchResults`, argument = keyword), `SearchService` (`lib/data/service/search_service.dart`), `RecentSearchStore` (shared_preferences key `RECENT_SEARCHES`), shared `KeywordChip`, `SearchCategoryTile`, `SuggestProductRow` (`lib/components/search/search_widgets.dart`). `GlobalSearchBar` got a read-only `onTap` mode used by Home and the Search tab. `ProductListPage.productGridDelegate` is now public and reused by the results grid. Keys under `search.*`.
+- BE findings (verified in code 2026-12-18):
+  - `GET api/v1/products/search` (`ProductFilterRequest`) has **no keyword/name parameter** (only categoryId, brandId, available, attribute filters, minPrice/maxPrice, page, size 1..100, sortBy in id|name|price, sortDirection asc|desc). It cannot serve keyword results.
+  - `GET api/v1/products/suggest?keyword=` -> `{suggestions: [{type: "PRODUCT", id, text, thumbnail}]}`, max 10, case-insensitive regex on name, **no price**. The overlay fills prices from `GET api/v1/products` (summary list, cached 5 min).
+  - searchService (`search/products`, `search/suggest`, `search/trending-keywords`, `search/filter-metadata`) reads `search_documents`, which is only filled by the internal `POST /internal/v1/search/index/products` (nothing in productService calls it; `reindex/full` only counts). Expect empty results until indexing exists. `search/products` takes `keyword, brandId, categoryId, minPrice, maxPrice, sortBy (price|name, default updatedAt), sortDirection, page, size` and returns `{items:[{productId,name,brandName,categoryName,thumbnail,price}], total, page, size}`; it also increments `keyword_hits` (trending) on each search.
+  - App behaviour: results use `search/products` first; when page 0 has no hit (or the service is down) they fall back to an accent-insensitive token match on `GET api/v1/products`, sorted/paged on the client (Newest = ObjectId desc). "Did you mean" = `search/suggest` merged with product-suggest names. Trending block hides when empty. Filter metadata not used yet.
+  - Could not confirm the live index content (Mongo connector timed out); verify on the emulator.
+- Not done: ProductList filter bar/facets on results (BE has no keyword filter on `products/search`).
 
 ### Phase 7 - Reviews
 - PDP `ProductRatingSection` real: average + star histogram + 2-3 latest reviews + "Xem tat ca danh gia".

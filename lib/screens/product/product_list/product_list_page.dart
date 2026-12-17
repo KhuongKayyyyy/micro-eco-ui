@@ -162,7 +162,7 @@ class ProductListPage extends BaseScreen<ProductListPageController> {
                 sliver: Skeletonizer.sliver(
                   enabled: true,
                   child: SliverGrid(
-                    gridDelegate: _productGridDelegate(context),
+                    gridDelegate: productGridDelegate(context),
                     delegate: SliverChildBuilderDelegate((context, index) {
                       final product =
                           ProductModel.mockProducts[index %
@@ -196,7 +196,7 @@ class ProductListPage extends BaseScreen<ProductListPageController> {
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                 sliver: SliverGrid(
-                  gridDelegate: _productGridDelegate(context),
+                  gridDelegate: productGridDelegate(context),
                   delegate: SliverChildBuilderDelegate((context, index) {
                     final product = controller.products[index];
                     return ProductItem(
@@ -299,7 +299,8 @@ class ProductListPage extends BaseScreen<ProductListPageController> {
   static const double _filterBarHeight = 47;
 
   // Fixed card height that grows with the text scale to avoid overflow.
-  static SliverGridDelegate _productGridDelegate(BuildContext context) {
+  // Shared with SearchResultsScreen.
+  static SliverGridDelegate productGridDelegate(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final itemWidth = (width - 32 - 12) / 2;

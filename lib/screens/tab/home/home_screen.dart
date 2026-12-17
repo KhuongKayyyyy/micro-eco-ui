@@ -67,7 +67,11 @@ class HomeScreen extends BaseScreen<HomeScreenController> {
       child: Row(
         children: [
           Expanded(
-            child: GlobalSearchBar(hintText: context.tr('home.searchHint')),
+            child: GlobalSearchBar(
+              hintText: context.tr('home.searchHint'),
+              // Root navigator: the overlay covers the bottom tab bar.
+              onTap: () => Get.toNamed(AppRoutes.search),
+            ),
           ),
           Container(
             width: 50,

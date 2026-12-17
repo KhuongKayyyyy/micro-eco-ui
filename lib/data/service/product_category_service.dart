@@ -16,6 +16,18 @@ class ProductCategoryService {
         .toList();
   }
 
+  /// All categories (roots and sub-categories, with `parentId`).
+  static Future<List<ProductCategory>> getAllProductCategories() async {
+    final response = await Get.find<DioService>().get<List<dynamic>>(
+      baseUrl: AppEnv.apiBaseUrl,
+      path: ApiPath.productCategories,
+    );
+    return response
+        .whereType<Map>()
+        .map((e) => ProductCategory.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+  }
+
   static Future<ProductCategory?> getCategoryById(String id) async {
     final normalizedId = id.trim();
     if (normalizedId.isEmpty) return null;

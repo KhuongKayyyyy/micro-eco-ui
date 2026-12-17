@@ -11,7 +11,11 @@ class AppRoutes {
   //tab routes
   static const String tabScreen = '/tabScreen';
   static const String home = '/home';
+
+  /// Full-screen search overlay (root navigator). The Search tab itself has no
+  /// named route, so this name is reused for the overlay.
   static const String search = '/search';
+  static const String searchResults = '/searchResults';
   static const String favorite = '/favorite';
   static const String cart = '/cart';
   static const String account = '/account';

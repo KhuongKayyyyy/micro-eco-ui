@@ -18,7 +18,10 @@ class SearchScreen extends BaseScreen<SearchScreenController> {
   PreferredSizeWidget? buildAppBar(BuildContext context) {
     return PreferredSize(
       preferredSize: const Size.fromHeight(56),
-      child: GlobalSearchBar(hintText: context.tr("searchScreen.hintText")),
+      child: GlobalSearchBar(
+        hintText: context.tr("searchScreen.hintText"),
+        onTap: () => Get.toNamed(AppRoutes.search),
+      ),
     );
   }
 

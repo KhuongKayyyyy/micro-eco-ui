@@ -33,6 +33,19 @@ class ApiPath {
   /// Optional query params: `categoryId`, `brandId`
   static const String productHighestPrice = 'api/v1/products/highest-price';
 
+  // search (searchService). Its index (`search_documents`) is only filled by
+  // internal index endpoints, so results can be empty; see SearchService.
+  /// Query: keyword, brandId, categoryId, minPrice, maxPrice, sortBy
+  /// (price | name, default updatedAt), sortDirection, page, size.
+  static const String searchProducts = 'api/v1/search/products';
+
+  /// Query: keyword. Returns `{suggestions: [String]}`.
+  static const String searchSuggest = 'api/v1/search/suggest';
+
+  /// Returns `{items: [{keyword, hits}]}` (top 10).
+  static const String searchTrendingKeywords = 'api/v1/search/trending-keywords';
+  static const String searchFilterMetadata = 'api/v1/search/filter-metadata';
+
   // catalog: brands
   static const String brands = 'brand';
   static const String brandById = 'brand/{id}';

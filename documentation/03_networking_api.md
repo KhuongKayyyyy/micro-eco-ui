@@ -62,7 +62,12 @@ Base = gateway unless stated. Implemented in the UI today are the catalog rows; 
 | `productHighestPrice` | GET `api/v1/products/highest-price` | `ProductService.getHighestPrice` (bare number) |
 | `productDetailById` | GET `api/v1/products/{id}/detail` | `ProductService.getProductDetailById` |
 | `productStorageVariants` | GET `api/v1/products/storage-variants?name=` | `ProductService.getStorageVariantsByName` |
-| `productById`, `productConfigs`, `productSuggest`, `productCompare`, `products` | `api/v1/products...` | planned |
+| `productSuggest` | GET `api/v1/products/suggest?keyword=` -> `{suggestions: [{type: PRODUCT, id, text, thumbnail}]}` (max 10, name regex, no price) | `SearchService.suggestProducts` |
+| `products` | GET `api/v1/products` -> `List<ProductSummaryResponse>` (not paginated) | `SearchService.loadCatalog` (5 min cache: suggestion prices + keyword fallback) |
+| `searchProducts` | GET `api/v1/search/products?keyword&brandId&categoryId&minPrice&maxPrice&sortBy(price|name)&sortDirection&page&size` -> `{items[{productId,name,brandName,categoryName,thumbnail,price}], total, page, size}` | `SearchService.searchProducts` (falls back to the catalog when empty) |
+| `searchSuggest` / `searchTrendingKeywords` | GET `api/v1/search/suggest?keyword=` -> `{suggestions: [String]}`; GET `api/v1/search/trending-keywords` -> `{items[{keyword, hits}]}` | `SearchService.suggestKeywords` / `trendingKeywords` |
+| `searchFilterMetadata` | GET `api/v1/search/filter-metadata` -> `{brands, categories, minPrice, maxPrice}` (names only) | defined, not used |
+| `productById`, `productConfigs`, `productCompare` | `api/v1/products...` | planned |
 | `brands` / `brandById` / `brandByCategory` | GET `brand`, `brand/{id}`, `brand/by-category/{categoryId}` | `BrandService` |
 | `rootProductCategories` / `productCategoryById` / `productCategories` / `productCategoriesByParent` | GET `product-categories/rootCategory`, `product-categories/{id}`, `product-categories`, `product-categories/byParent/{parentId}` | `ProductCategoryService` |
 | `articleByCategory` | GET `articles/by-category/{categoryId}` | `ArticleService` |
@@ -82,6 +87,8 @@ Base = gateway unless stated. Implemented in the UI today are the catalog rows; 
 - `docs/ai-context/02-endpoints.md` lists `/api/v1/brands/**` as public, but the controller path is `/brand`.
 - `ProductSummaryResponse` is `{id, image, name, price, description}`: no rating, discount or brand, so product cards show no rating and no discount badge for real data.
 - Search `size` is capped at 100; the list screen stops "load more" at 100 items (a real `page` parameter is needed for more).
+- `products/search` has **no keyword parameter**, so keyword search cannot use it.
+- searchService reads `search_documents`, filled only by the internal `POST /internal/v1/search/index/products` (no caller in productService), so `search/*` may return empty data. The UI falls back to productService (`products/suggest`, `GET products`).
 
 ### `products/search` conventions
 - Spring-style, pages start at 0. **The UI always sends `page=0` and grows `size`** for "load more" (10 initially, +20 each time, max 100).

@@ -19,6 +19,10 @@ import 'package:ecommerce_app/screens/product/product_detail/product_detail_scre
 import 'package:ecommerce_app/screens/product/product_detail/product_detail_screen_controller.dart';
 import 'package:ecommerce_app/screens/product/product_list/product_list_page.dart';
 import 'package:ecommerce_app/screens/product/product_list/product_list_page_controller.dart';
+import 'package:ecommerce_app/screens/search/search_overlay_controller.dart';
+import 'package:ecommerce_app/screens/search/search_overlay_screen.dart';
+import 'package:ecommerce_app/screens/search/search_results_controller.dart';
+import 'package:ecommerce_app/screens/search/search_results_screen.dart';
 import 'package:ecommerce_app/screens/splash_screen.dart';
 import 'package:ecommerce_app/screens/tab/account/address_book/add_address_screen.dart';
 import 'package:ecommerce_app/screens/tab/account/address_book/add_address_screen_controller.dart';
@@ -204,6 +208,23 @@ class AppPages {
       page: () => const ProductDetailScreen(),
       binding: BindingsBuilder(() {
         Get.lazyPut(() => ProductDetailScreenController(), fenix: true);
+      }),
+    ),
+
+    //search pages (root navigator, full screen)
+    GetPage(
+      name: AppRoutes.search,
+      page: () => const SearchOverlayScreen(),
+      transition: Transition.fadeIn,
+      binding: BindingsBuilder(() {
+        Get.lazyPut(() => SearchOverlayController());
+      }),
+    ),
+    GetPage(
+      name: AppRoutes.searchResults,
+      page: () => const SearchResultsScreen(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut(() => SearchResultsController());
       }),
     ),
 
