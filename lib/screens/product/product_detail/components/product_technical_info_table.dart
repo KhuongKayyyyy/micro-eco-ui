@@ -1,9 +1,11 @@
 import 'dart:collection';
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:ecommerce_app/common/utils/vietnamese_search_normalize.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
 import 'package:ecommerce_app/model/product/product_detail_model.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:flutter/material.dart';
 
 class ProductTechnicalInfoTable extends StatelessWidget {
@@ -25,9 +27,9 @@ class ProductTechnicalInfoTable extends StatelessWidget {
       children: [
         AppText(
           text: context.tr('productDetail.technicalInfo'),
-          fontSize: 18,
+          style: context.appText.titleLarge,
           fontWeight: FontWeight.w800,
-          color: AppColors.gray900,
+          color: context.appColors.textPrimary,
         ),
         const SizedBox(height: 10),
         _SpecsTable(rows: previewRows),
@@ -37,9 +39,9 @@ class ProductTechnicalInfoTable extends StatelessWidget {
             onPressed: () => _showAllSpecs(context, grouped),
             child: AppText(
               text: context.tr('productDetail.viewAllSpecs'),
-              fontSize: 15,
+              style: context.appText.bodyMedium,
               fontWeight: FontWeight.w700,
-              color: AppColors.statusInfo,
+              color: context.appColors.info,
             ),
           ),
         ),
@@ -55,7 +57,7 @@ class ProductTechnicalInfoTable extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: AppColors.white,
+      backgroundColor: context.appColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -75,9 +77,9 @@ class ProductTechnicalInfoTable extends StatelessWidget {
                     Expanded(
                       child: AppText(
                         text: context.tr('productDetail.technicalInfo'),
-                        fontSize: 21,
+                        style: context.appText.headlineMedium,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.gray900,
+                        color: context.appColors.textPrimary,
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -91,10 +93,10 @@ class ProductTechnicalInfoTable extends StatelessWidget {
                   children: [
                     for (final entry in grouped.entries) ...[
                       AppText(
-                        text: entry.key,
-                        fontSize: 20,
+                        text: _groupLabel(entry.key),
+                        style: context.appText.headlineMedium,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.gray900,
+                        color: context.appColors.textPrimary,
                       ),
                       const SizedBox(height: 8),
                       _SpecsTable(rows: entry.value),
@@ -128,9 +130,13 @@ class ProductTechnicalInfoTable extends StatelessWidget {
     final fromApi = attribute.group.trim();
     if (fromApi.isNotEmpty) return fromApi;
 
-    final key = _normalize(attribute.name);
-    if (_containsAny(key, ['man hinh', 'display', 'screen'])) return 'Màn hình';
-    if (_containsAny(key, ['camera', 'quay video'])) return 'Camera';
+    final key = normalizeVietnameseForSearch(attribute.name);
+    if (_containsAny(key, ['man hinh', 'display', 'screen'])) {
+      return '$_groupKeyPrefix.display';
+    }
+    if (_containsAny(key, ['camera', 'quay video'])) {
+      return '$_groupKeyPrefix.camera';
+    }
     if (_containsAny(key, [
       'chip',
       'cpu',
@@ -139,36 +145,29 @@ class ProductTechnicalInfoTable extends StatelessWidget {
       'bo nho',
       'nho trong',
     ])) {
-      return 'Hiệu năng';
+      return '$_groupKeyPrefix.performance';
     }
     if (_containsAny(key, ['sim', 'nfc', 'gps', 'wifi', 'bluetooth', '5g'])) {
-      return 'Kết nối';
+      return '$_groupKeyPrefix.connectivity';
     }
-    if (_containsAny(key, ['pin', 'sac', 'cong sac'])) return 'Pin & sạc';
+    if (_containsAny(key, ['pin', 'sac', 'cong sac'])) {
+      return '$_groupKeyPrefix.battery';
+    }
     if (_containsAny(key, ['kich thuoc', 'trong luong', 'khang nuoc'])) {
-      return 'Thiết kế';
+      return '$_groupKeyPrefix.design';
     }
-    if (_containsAny(key, ['he dieu hanh', 'os'])) return 'Hệ điều hành';
-    return 'Thông tin khác';
+    if (_containsAny(key, ['he dieu hanh', 'os'])) {
+      return '$_groupKeyPrefix.os';
+    }
+    return '$_groupKeyPrefix.other';
   }
 
-  String _normalize(String input) {
-    const withDiacritics =
-        'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễ'
-        'ìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ'
-        'ÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄ'
-        'ÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ';
-    const withoutDiacritics =
-        'aaaaaaaaaaaaaaaaaeeeeeeeeeee'
-        'iiiiiooooooooooooooooouuuuuuuuuuuuyyyyyd'
-        'AAAAAAAAAAAAAAAAAEEEEEEEEEEE'
-        'IIIIIOOOOOOOOOOOOOOOOOUUUUUUUUUUUUYYYYYD';
-    var out = input;
-    for (var i = 0; i < withDiacritics.length; i++) {
-      out = out.replaceAll(withDiacritics[i], withoutDiacritics[i]);
-    }
-    return out.toLowerCase();
-  }
+  // Group titles that start with this prefix are translation keys; anything
+  // else comes straight from the API and is shown as-is.
+  static const String _groupKeyPrefix = 'productDetail.specGroup';
+
+  static String _groupLabel(String group) =>
+      group.startsWith('$_groupKeyPrefix.') ? tr(group) : group;
 
   bool _containsAny(String source, List<String> candidates) {
     for (final candidate in candidates) {
@@ -189,12 +188,12 @@ class _SpecsTable extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.gray200),
+        color: context.appColors.surface,
+        borderRadius: AppRadii.mdAll,
+        border: Border.all(color: context.appColors.border),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadii.mdAll,
         child: Column(
           children: [
             for (int i = 0; i < rows.length; i++)
@@ -225,10 +224,10 @@ class _SpecsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.appColors.surface,
         border: isLast
             ? null
-            : Border(bottom: BorderSide(color: AppColors.gray200)),
+            : Border(bottom: BorderSide(color: context.appColors.border)),
       ),
       child: IntrinsicHeight(
         child: Row(
@@ -238,12 +237,12 @@ class _SpecsRow extends StatelessWidget {
               flex: 36,
               child: Container(
                 padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
-                color: AppColors.gray100,
+                color: context.appColors.surfaceMuted,
                 child: AppText(
                   text: title,
-                  fontSize: 12,
+                  style: context.appText.labelMedium,
                   fontWeight: FontWeight.w500,
-                  color: AppColors.gray900,
+                  color: context.appColors.textPrimary,
                 ),
               ),
             ),
@@ -253,9 +252,9 @@ class _SpecsRow extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
                 child: AppText(
                   text: value,
-                  fontSize: 12,
+                  style: context.appText.labelMedium,
                   fontWeight: FontWeight.w500,
-                  color: AppColors.gray900,
+                  color: context.appColors.textPrimary,
                 ),
               ),
             ),

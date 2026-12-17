@@ -1,4 +1,4 @@
-/// 타임아웃 에러
+/// Timeout error
 class TimeoutException implements Exception {
   final String message;
   TimeoutException(this.message);
@@ -7,7 +7,7 @@ class TimeoutException implements Exception {
   String toString() => message;
 }
 
-/// 서버 에러
+/// Server error
 class ServerException implements Exception {
   final String message;
   final int? statusCode;
@@ -17,7 +17,7 @@ class ServerException implements Exception {
   String toString() => message;
 }
 
-// 토큰 누락 에러
+// Missing token error
 class TokenMissingException implements Exception {
   final String message;
   TokenMissingException(this.message);
@@ -26,7 +26,7 @@ class TokenMissingException implements Exception {
   String toString() => message;
 }
 
-/// 네트워크 에러
+/// Network error
 class NetworkException implements Exception {
   final String message;
   NetworkException(this.message);

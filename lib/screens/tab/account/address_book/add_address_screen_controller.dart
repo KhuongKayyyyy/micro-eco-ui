@@ -42,8 +42,9 @@ class AddAddressScreenController extends GetxController {
   Future<void> goToProvinceSelect() async {
     final result = await Get.toNamed(
       AppRoutes.provinceSelect,
-      arguments:
-          hasLocation ? <String, dynamic>{'address': locationSummary} : null,
+      arguments: hasLocation
+          ? <String, dynamic>{'address': locationSummary}
+          : null,
     );
     if (result is! Map) return;
     final p = result['province'];

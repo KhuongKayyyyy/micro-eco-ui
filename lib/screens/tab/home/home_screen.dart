@@ -6,13 +6,14 @@ import 'package:ecommerce_app/components/general/global_search_bar.dart';
 import 'package:ecommerce_app/components/product/product_category_item.dart';
 import 'package:ecommerce_app/components/product/product_item.dart';
 import 'package:ecommerce_app/common/utils/app_navigator_utils.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
 import 'package:ecommerce_app/constants/app_routes.dart';
 import 'package:ecommerce_app/model/product/product_catergory.dart';
 import 'package:ecommerce_app/model/product/product_model.dart';
 import 'package:ecommerce_app/screens/product/product_list/components/product_banner.dart';
 import 'package:ecommerce_app/screens/tab/home/home_screen_controller.dart';
 import 'package:ecommerce_app/screens/tab/tab_controller.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide Trans;
 import 'package:skeletonizer/skeletonizer.dart';
@@ -22,6 +23,8 @@ class HomeScreen extends BaseScreen<HomeScreenController> {
 
   static const double _railItemWidth = 160;
   static const double _railHeight = 310;
+  // Approximate height of the text area in a card; grows with the text scale.
+  static const double _railTextExtra = 150;
 
   static const List<String> _bannerImages = [
     'https://cdn2.cellphones.com.vn/insecure/rs:fill:595:100/q:100/plain/https://dashboard.cellphones.com.vn/storage/Group2085661017.png',
@@ -70,10 +73,13 @@ class HomeScreen extends BaseScreen<HomeScreenController> {
             height: 50,
             margin: const EdgeInsets.only(left: 10),
             decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(10),
+              color: context.appColors.accent,
+              borderRadius: AppRadii.mdAll,
             ),
-            child: Icon(Icons.filter_list_rounded, color: AppColors.white),
+            child: Icon(
+              Icons.filter_list_rounded,
+              color: context.appColors.onAccent,
+            ),
           ),
         ],
       ),
@@ -165,23 +171,29 @@ class HomeScreen extends BaseScreen<HomeScreenController> {
         children: [
           Expanded(
             child: AppText(
-              text: loading && title.isEmpty ? 'Loading category' : title,
-              fontSize: 18,
+              text: loading && title.isEmpty
+                  ? 'home.loadingCategory'.tr()
+                  : title,
+              style: context.appText.titleLarge,
               fontWeight: FontWeight.w700,
-              color: AppColors.gray900,
+              color: context.appColors.textPrimary,
               maxLines: 1,
             ),
           ),
           if (onSeeAll != null)
             InkWell(
               onTap: onSeeAll,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: AppText(
-                  text: context.tr('home.viewAll'),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  widthFactor: 1,
+                  child: AppText(
+                    text: context.tr('home.viewAll'),
+                    style: context.appText.bodySmall,
+                    fontWeight: FontWeight.w600,
+                    color: context.appColors.accent,
+                  ),
                 ),
               ),
             ),
@@ -191,18 +203,19 @@ class HomeScreen extends BaseScreen<HomeScreenController> {
 
     Widget rail;
     if (loading) {
-      rail = _buildRailList(products: products, onTap: null);
+      rail = _buildRailList(context, products: products, onTap: null);
     } else if (products.isEmpty) {
       rail = Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: AppText(
           text: context.tr('home.noProducts'),
-          fontSize: 14,
-          color: AppColors.gray600,
+          style: context.appText.bodyMedium,
+          color: context.appColors.textSecondary,
         ),
       );
     } else {
       rail = _buildRailList(
+        context,
         products: products,
         onTap: (product) => controller.goToProductDetail(product.id),
       );
@@ -217,12 +230,14 @@ class HomeScreen extends BaseScreen<HomeScreenController> {
     );
   }
 
-  Widget _buildRailList({
+  Widget _buildRailList(
+    BuildContext context, {
     required List<ProductModel> products,
     required ValueChanged<ProductModel>? onTap,
   }) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
     return SizedBox(
-      height: _railHeight,
+      height: _railHeight + _railTextExtra * (textScale - 1),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -255,8 +270,8 @@ class _CategoryChipSkeleton extends StatelessWidget {
       child: Container(
         width: width,
         decoration: BoxDecoration(
-          color: AppColors.gray100,
-          borderRadius: BorderRadius.circular(14),
+          color: context.appColors.surfaceMuted,
+          borderRadius: AppRadii.lgAll,
         ),
       ),
     );

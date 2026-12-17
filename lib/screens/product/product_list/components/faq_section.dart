@@ -1,15 +1,17 @@
 import 'package:ecommerce_app/components/general/app_button.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 class FaqSection extends StatelessWidget {
   const FaqSection({super.key});
 
-  static const List<String> _questions = [
-    'Có nên mua điện thoại trả góp không? Lợi ích và rủi ro?',
-    'Nên mua iPhone hay điện thoại Android? Ưu nhược điểm của từng loại?',
-    'Điện thoại nào có pin "trâu" nhất, dùng được lâu nhất',
+  static const List<String> _questionKeys = [
+    'productList.faqQ1',
+    'productList.faqQ2',
+    'productList.faqQ3',
   ];
 
   @override
@@ -21,23 +23,23 @@ class FaqSection extends StatelessWidget {
           children: [
             Expanded(
               child: AppText(
-                text: 'Câu hỏi thường gặp',
-                fontSize: 24 / 2,
+                text: tr('productList.faqTitle'),
+                style: context.appText.labelMedium,
                 fontWeight: FontWeight.w700,
-                color: AppColors.gray900,
+                color: context.appColors.textPrimary,
               ),
             ),
             TextButton(
               onPressed: () {},
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.statusInfo,
+                foregroundColor: context.appColors.info,
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
               ),
               child: Row(
-                children: const [
-                  Text('Xem tất cả'),
+                children: [
+                  Text(tr('productList.viewAll')),
                   SizedBox(width: 2),
                   Icon(Icons.chevron_right_rounded, size: 18),
                 ],
@@ -46,8 +48,8 @@ class FaqSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        for (final question in _questions) ...[
-          _FaqQuestionCard(question: question),
+        for (final key in _questionKeys) ...[
+          _FaqQuestionCard(question: tr(key)),
           const SizedBox(height: 10),
         ],
         const SizedBox(height: 18),
@@ -55,8 +57,8 @@ class FaqSection extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
           decoration: BoxDecoration(
-            color: AppColors.gray100.withValues(alpha: 0.9),
-            borderRadius: BorderRadius.circular(16),
+            color: context.appColors.surfaceMuted.withValues(alpha: 0.9),
+            borderRadius: AppRadii.lgAll,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,44 +70,43 @@ class FaqSection extends StatelessWidget {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: AppColors.white,
+                      color: context.appColors.surface,
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.gray200),
+                      border: Border.all(color: context.appColors.border),
                     ),
                     child: Icon(
                       Icons.support_agent_rounded,
-                      color: AppColors.statusError,
+                      color: context.appColors.danger,
                       size: 24,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: AppText(
-                      text: 'Hãy đặt câu hỏi cho chúng tôi',
-                      fontSize: 24 / 2,
+                      text: tr('productList.faqAskTitle'),
+                      style: context.appText.labelMedium,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.gray900,
+                      color: context.appColors.textPrimary,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
               AppText(
-                text:
-                    'CellphoneS sẽ phản hồi trong vòng 1 giờ. Nếu Quý khách gửi câu hỏi sau 22h, chúng tôi sẽ trả lời vào sáng hôm sau. Thông tin có thể thay đổi theo thời gian, vui lòng đặt câu hỏi để nhận được cập nhật mới nhất!',
-                fontSize: 31 / 2,
+                text: tr('productList.faqAskBody'),
+                style: context.appText.bodyMedium,
                 fontWeight: FontWeight.w500,
-                color: AppColors.gray700,
+                color: context.appColors.textSecondary,
                 maxLines: 5,
               ),
               const SizedBox(height: 14),
               AppButton(
-                text: 'Gửi câu hỏi',
+                text: tr('productList.faqAskButton'),
                 onTap: () {},
-                color: AppColors.statusError,
+                color: context.appColors.danger,
                 borderRadius: 14,
                 height: 56,
-                fontSize: 18 / 1.05,
+                style: context.appText.titleLarge,
                 fontWeight: FontWeight.w700,
               ),
             ],
@@ -127,29 +128,29 @@ class _FaqQuestionCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: () {},
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: AppRadii.lgAll,
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
           decoration: BoxDecoration(
-            color: AppColors.gray100,
-            borderRadius: BorderRadius.circular(14),
+            color: context.appColors.surfaceMuted,
+            borderRadius: AppRadii.lgAll,
           ),
           child: Row(
             children: [
               Expanded(
                 child: AppText(
                   text: question,
-                  fontSize: 30 / 2,
+                  style: context.appText.bodyMedium,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.gray900,
+                  color: context.appColors.textPrimary,
                   maxLines: 2,
                 ),
               ),
               const SizedBox(width: 8),
               Icon(
                 Icons.chevron_right_rounded,
-                color: AppColors.gray700,
+                color: context.appColors.textSecondary,
                 size: 34,
               ),
             ],

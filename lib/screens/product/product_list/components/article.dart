@@ -1,6 +1,7 @@
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
 import 'package:ecommerce_app/model/article/article_model.dart';
 
 class Article extends StatelessWidget {
@@ -15,11 +16,11 @@ class Article extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadii.mdAll,
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(12),
+            color: context.appColors.surface,
+            borderRadius: AppRadii.mdAll,
             boxShadow: const [
               BoxShadow(
                 color: Color(0x12000000),
@@ -41,10 +42,10 @@ class Article extends StatelessWidget {
                     article.image,
                     fit: BoxFit.cover,
                     errorBuilder: (_, _, _) => Container(
-                      color: AppColors.gray200,
+                      color: context.appColors.border,
                       child: Icon(
                         Icons.image_not_supported_outlined,
-                        color: AppColors.gray500,
+                        color: context.appColors.textMuted,
                       ),
                     ),
                   ),
@@ -55,9 +56,9 @@ class Article extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
                   child: AppText(
                     text: article.name,
-                    fontSize: 15,
+                    style: context.appText.bodyMedium,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.gray900,
+                    color: context.appColors.textPrimary,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),

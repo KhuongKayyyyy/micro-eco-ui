@@ -59,6 +59,15 @@ Overridable: `buildAppBar`, `buildBody` (required), `buildBottomNavigationBar`, 
 | `AppSize` | `statusBarHeight`, `bottomInset`, `screenWidth/Height`, `responsiveBottomInset` (initialized once) |
 | `normalizeVietnameseForSearch` / `matchesVietnameseSearch` | lowercase, strip diacritics, `đ→d`, substring match |
 
+## Design tokens
+
+- **Colours**: `AppColors` (`constants/app_color.dart`) is the raw palette only. Widgets read semantic tokens via `context.appColors` (`AppSemanticColors` ThemeExtension in `constants/app_semantic_colors.dart`, light + dark sets): surface, surfaceMuted, textPrimary/Secondary/Muted, border, accent, danger, price, success, warning, info, badgeDiscount, promoBg/Fg, star. `color4880EE`/`colorCEDFFD` are deprecated aliases of `blue500`/`blue200`.
+- **Typography**: type scale in `constants/app_typography.dart`, wired into `ThemeData.textTheme`; use `context.appText.<slot>` (display/headline/title/body/label) instead of literal font sizes. The font family is unchanged (Pretendard is not bundled).
+- **Shape, size, motion**: `constants/app_design_tokens.dart` - `AppRadii` (8/12/16), `AppShadows` (card/raised/bar), `AppSizes` (icons, 48px touch target), `AppMotion` (fast 150ms, medium 250ms, slow 350ms, easeOutCubic; `AppMotion.duration(context, d)` returns zero when reduced motion is on).
+- **Contrast (WCAG AA)**: text pairs verified >= 4.5:1, e.g. muted `#5F6773` on white 5.72, price `#C62828` on white 5.62, info `#2554B0` on `#EAF1FF` 6.23. The star colour is decorative (the number is shown beside it).
+- **Text scale**: `main.dart` clamps the system text scale to 1.0-1.3; fixed-height cards/rails add height proportional to the scale.
+- **Copy**: user-facing text goes through `tr()`; Vietnamese lives only in `assets/translations/vi.json`; Dart sources stay ASCII (use `\u` escapes for backend-matching literals).
+
 ## Standard UI feedback
 - Full-screen loading: `EasyLoading.show/showSuccess/showError/showToast/dismiss`.
 - List loading: `Skeletonizer` + `_XxxSkeletonCard`.

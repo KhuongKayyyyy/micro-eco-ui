@@ -32,8 +32,6 @@ class FaqService {
   ) async {
     await Future.delayed(const Duration(seconds: 2));
     final filtered = _filterByType(type);
-    return filtered
-        .where((faq) => faq.question.contains(query))
-        .toList();
+    return filtered.where((faq) => faq.question.contains(query)).toList();
   }
 }

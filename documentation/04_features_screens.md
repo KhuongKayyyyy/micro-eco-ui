@@ -93,3 +93,11 @@ The page body is a `CustomScrollView`: header/brands/criteria scroll away, `Filt
 - ProductList: `UsageNeedList` ("Shop by need" cards, shares `kUsageNeedOptions` with the filter sheet; `toggleUsageNeed` refetches), `BrandInCategoryList` shows brand logo tiles + "View all" when no brand is selected. All list components live in `screens/product/product_list/components/` (single copy).
 - ProductDetail: jump tabs (Description / Specifications / Reviews) via `scrollToSection` + `Scrollable.ensureVisible`; colour tiles show thumbnail, name, price and a check badge when selected.
 - `BackToTopScope` (`lib/components/general/back_to_top_scope.dart`): floating back-to-top button after 1.5 viewport heights, used on ProductList and ProductDetail.
+
+## Design round updates
+
+- All screens touched by P1/P2 read colours from `context.appColors`, text styles from `context.appText`, radii/shadows/motion from `app_design_tokens.dart`.
+- Product card: favourite button has a 48px target and tooltip; prices use `formatPrice` (`common/utils/price_format.dart`).
+- ProductDetail: error/no-data states show a message with a Retry action; section tabs, purchase bar buttons and the cart badge animate with `AppMotion` (reduced-motion aware).
+- ProductList: filter sheet and FAQ/article copy come from translation keys (`filter.*`, `productList.faq*`); grid height scales with text scale.
+- Home: rail height scales with text scale.

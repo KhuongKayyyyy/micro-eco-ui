@@ -38,7 +38,7 @@ class PaymentCardComponent extends StatelessWidget {
   final PaymentCardBrand brand;
   final String lastFourDigits;
 
-  /// When true, shows a “Default” chip after the card number.
+  /// When true, shows a "Default" chip after the card number.
   final bool isDefault;
 
   final bool isSelected;

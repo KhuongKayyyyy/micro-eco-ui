@@ -16,7 +16,8 @@
         "search": "Search",
         "favorite": "Favorite",
         "cart": "Cart",
-        "account": "Account"
+        "account": "Account",
+        "cartWithCount": "Cart, {count} items"
     },
     "signIn": {
         "email": "Email",
@@ -62,17 +63,17 @@
     "notification": {
         "noNotifications": "You haven't gotten any notifications yet!",
         "weWillAlertYou": "We'll alert you when something cool happens."
-    }
-    ,
+    },
     "home": {
         "title": "Home",
         "viewAll": "View all",
-        "noProducts": "No products available"
+        "noProducts": "No products in this category yet. Try another category.",
+        "loadingCategory": "Loading category"
     },
     "favorite": {
-        "title": "Favorite",    
+        "title": "Favorite",
         "noFavoriteProducts": "You don’t have any saved items.\nGo to home and add some.",
-        "noSavedItems": "No Saved Items!"
+        "noSavedItems": "No saved items yet. Tap the heart on a product to save it."
     },
     "account": {
         "title": "Account",
@@ -111,7 +112,7 @@
     "myOrders": {
         "title": "My Orders",
         "noOrders": "You don’t have any orders yet.\nGo to home and add some.",
-        "noOrdersYet": "No Orders Yet!",
+        "noOrdersYet": "No orders yet. Your orders will appear here.",
         "returnRefund": "Return / Refund",
         "buyAgain": "Buy again",
         "viewDetails": "View Details",
@@ -123,12 +124,12 @@
         "pending": "Pending",
         "processing": "Processing",
         "hide": "Hide",
-        "viewMore": "View More" 
+        "viewMore": "View More"
     },
     "addressBook": {
         "title": "Address Book",
         "defaultBadge": "Default",
-        "noAddresses": "No saved addresses yet.",   
+        "noAddresses": "No saved addresses yet.",
         "savedAddresses": "Saved Addresses",
         "addAddress": "Add Address",
         "newAddress": "New Address",
@@ -185,7 +186,7 @@
     },
     "cartScreen": {
         "title": "My Cart",
-        "empty": "Your cart is empty.",
+        "empty": "Your cart is empty. Browse products and add something.",
         "subtotal": "Sub-total",
         "vat": "VAT (%)",
         "shipping": "Shipping fee",
@@ -215,9 +216,27 @@
         "taxLabel": "0 % tax",
         "outOfStock": "Out of stock",
         "contactToBuy": "Contact to buy",
-        "studentDiscount": "Student will get more {amount} discount"
+        "studentDiscount": "Student will get more {amount} discount",
+        "title": "Product list",
+        "noProducts": "No products found. Remove some filters or try a different search.",
+        "addFavorite": "Add to favorites",
+        "removeFavorite": "Remove from favorites",
+        "relatedNews": "Related news",
+        "faqTitle": "Frequently asked questions",
+        "faqQ1": "Is buying a phone in installments worth it? Benefits and risks?",
+        "faqQ2": "iPhone or Android: which should you buy? Pros and cons of each?",
+        "faqQ3": "Which phone has the longest battery life?",
+        "faqAskTitle": "Ask us a question",
+        "faqAskBody": "We will reply as soon as we can. Information may change over time, so ask a question to get the latest update.",
+        "faqAskButton": "Send question",
+        "articleTitle": "Article"
     },
-    "common": { "backToTop": "Back to top" },
+    "common": {
+        "backToTop": "Back to top",
+        "retry": "Try again",
+        "back": "Back",
+        "notifications": "Notifications"
+    },
     "productDetail": {
         "title": "Product detail",
         "tabDescription": "Description",
@@ -248,6 +267,44 @@
         "reviewCount": "({count} reviews)",
         "noticeTitle": "Notice",
         "noVideo": "This product has no video yet.",
-        "invalidYoutubeLink": "Video link is not a valid YouTube URL."
+        "invalidYoutubeLink": "The video link is invalid. Use a YouTube link.",
+        "noData": "Product information is unavailable. Please try again.",
+        "errorMissingId": "Product not found. Go back and select the product again.",
+        "errorLoad": "Could not load the product. Check your connection and try again.",
+        "errorLoadVariant": "Could not load this variant. Select another one or try again later.",
+        "specGroup": {
+            "display": "Display",
+            "camera": "Camera",
+            "performance": "Performance",
+            "connectivity": "Connectivity",
+            "battery": "Battery & charging",
+            "design": "Design",
+            "os": "Operating system",
+            "other": "Other info"
+        }
+    },
+    "filter": {
+        "title": "Filter",
+        "reset": "Reset",
+        "apply": "Apply",
+        "orEnterRange": "Or enter a price range",
+        "priceHint": "Choose a price range that suits you",
+        "close": "Close",
+        "viewResults": "View results",
+        "section": {
+            "price": "Price range",
+            "stockStatus": "Availability",
+            "needs": "Usage needs",
+            "chipset": "Chipset",
+            "phoneType": "Phone type",
+            "ram": "RAM",
+            "storage": "Internal storage",
+            "specialFeatures": "Special features",
+            "cameraFeatures": "Camera features",
+            "refreshRate": "Refresh rate",
+            "screenSize": "Screen size",
+            "screenType": "Screen type",
+            "nfc": "NFC"
+        }
     }
 }

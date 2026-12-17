@@ -1,7 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
 import 'package:ecommerce_app/model/product/product_detail_model.dart';
 import 'package:get/get.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
@@ -170,22 +171,22 @@ class _ProductDetailHeaderState extends State<ProductDetailHeader> {
           width: double.infinity,
           height: 189,
           decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(11),
-            border: Border.all(color: AppColors.gray200),
+            color: context.appColors.surface,
+            borderRadius: AppRadii.mdAll,
+            border: Border.all(color: context.appColors.border),
           ),
           child: Stack(
             alignment: Alignment.center,
             children: [
               Positioned.fill(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: AppRadii.mdAll,
                   child: _isVideoSelected && _selectedYoutubeVideoId != null
                       ? YoutubePlayer(
                           key: ValueKey(_selectedYoutubeVideoId),
                           controller: _youtubeController!,
                           showVideoProgressIndicator: true,
-                          progressIndicatorColor: AppColors.primary,
+                          progressIndicatorColor: context.appColors.accent,
                         )
                       : hasImage
                       ? Image.network(
@@ -194,13 +195,13 @@ class _ProductDetailHeaderState extends State<ProductDetailHeader> {
                           errorBuilder: (_, _, _) => Icon(
                             Icons.image_not_supported_outlined,
                             size: 27,
-                            color: AppColors.gray500,
+                            color: context.appColors.textMuted,
                           ),
                         )
                       : Icon(
                           Icons.image_not_supported_outlined,
                           size: 27,
-                          color: AppColors.gray500,
+                          color: context.appColors.textMuted,
                         ),
                 ),
               ),
@@ -263,21 +264,21 @@ class _ProductDetailHeaderState extends State<ProductDetailHeader> {
         const SizedBox(height: 7),
         AppText(
           text: widget.detail.name,
-          fontSize: 13,
+          style: context.appText.bodySmall,
           fontWeight: FontWeight.w800,
-          color: AppColors.gray900,
+          color: context.appColors.textPrimary,
           maxLines: 2,
         ),
         const SizedBox(height: 4),
         Row(
           children: [
-            const Icon(Icons.star_rounded, color: Color(0xFFF4B400), size: 17),
+            Icon(Icons.star_rounded, color: context.appColors.star, size: 17),
             const SizedBox(width: 4),
             AppText(
               text: '5.0',
-              fontSize: 11,
+              style: context.appText.labelSmall,
               fontWeight: FontWeight.w800,
-              color: AppColors.gray900,
+              color: context.appColors.textPrimary,
             ),
             const SizedBox(width: 6),
             AppText(
@@ -285,9 +286,9 @@ class _ProductDetailHeaderState extends State<ProductDetailHeader> {
                 'productDetail.reviewCount',
                 namedArgs: {'count': '$reviewCount'},
               ),
-              fontSize: 10,
+              style: context.appText.labelSmall,
               fontWeight: FontWeight.w500,
-              color: AppColors.gray600,
+              color: context.appColors.textSecondary,
             ),
           ],
         ),
@@ -350,13 +351,13 @@ class _HeaderActionItem extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 17, color: AppColors.statusInfo),
+          Icon(icon, size: 17, color: context.appColors.info),
           const SizedBox(width: 3),
           AppText(
             text: text,
-            fontSize: 10,
+            style: context.appText.labelSmall,
             fontWeight: FontWeight.w500,
-            color: AppColors.statusInfo,
+            color: context.appColors.info,
           ),
         ],
       ),
@@ -369,7 +370,11 @@ class _HeaderActionDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(width: 1, height: 20, color: AppColors.gray300);
+    return Container(
+      width: 1,
+      height: 20,
+      color: context.appColors.borderStrong,
+    );
   }
 }
 
@@ -383,16 +388,16 @@ class _ArrowButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(13),
+      borderRadius: AppRadii.lgAll,
       child: Container(
         width: 22,
         height: 22,
         decoration: BoxDecoration(
-          color: AppColors.white.withValues(alpha: 0.94),
+          color: context.appColors.surface.withValues(alpha: 0.94),
           shape: BoxShape.circle,
-          border: Border.all(color: AppColors.gray200),
+          border: Border.all(color: context.appColors.border),
         ),
-        child: Icon(icon, size: 14, color: AppColors.gray900),
+        child: Icon(icon, size: 14, color: context.appColors.textPrimary),
       ),
     );
   }
@@ -415,28 +420,28 @@ class _OptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: AppRadii.mdAll,
       child: Container(
         width: 43,
         height: 43,
         decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(10),
+          color: context.appColors.surface,
+          borderRadius: AppRadii.mdAll,
           border: Border.all(
-            color: selected ? AppColors.statusInfo : AppColors.gray200,
+            color: selected ? context.appColors.info : context.appColors.border,
             width: selected ? 2 : 1.2,
           ),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 20, color: AppColors.gray900),
+            Icon(icon, size: 20, color: context.appColors.textPrimary),
             const SizedBox(height: 1),
             AppText(
               text: text,
-              fontSize: 8,
+              style: context.appText.labelSmall,
               fontWeight: FontWeight.w600,
-              color: AppColors.gray900,
+              color: context.appColors.textPrimary,
               textAlign: TextAlign.center,
               maxLines: 2,
             ),
@@ -458,28 +463,28 @@ class _ThumbTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: AppRadii.mdAll,
       child: Container(
         width: 43,
         height: 43,
         decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(10),
+          color: context.appColors.surface,
+          borderRadius: AppRadii.mdAll,
           border: Border.all(
-            color: selected ? AppColors.statusInfo : AppColors.gray200,
+            color: selected ? context.appColors.info : context.appColors.border,
             width: selected ? 2 : 1.2,
           ),
         ),
         child: Padding(
           padding: const EdgeInsets.all(3.5),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(7),
+            borderRadius: AppRadii.smAll,
             child: Image.network(
               image,
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => Icon(
                 Icons.image_not_supported_outlined,
-                color: AppColors.gray500,
+                color: context.appColors.textMuted,
               ),
             ),
           ),

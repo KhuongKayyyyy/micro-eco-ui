@@ -1,13 +1,14 @@
 import 'package:diacritic/diacritic.dart';
 
 /// Normalizes Vietnamese (and Latin) text for accent-insensitive substring search.
-/// Example: `"can tho"` matches `"Cần Thơ"`, `"ha noi"` matches `"Hà Nội"`.
+/// Example: accented city names match their unaccented spelling, so
+/// `"can tho"` finds the accented form of that name.
 String normalizeVietnameseForSearch(String input) {
   var s = input.toLowerCase().trim();
   s = s.replaceAll(RegExp(r'\s+'), ' ');
   s = removeDiacritics(s);
-  // Vietnamese đ / Đ are letters, not combining marks — strip stroke for matching "d".
-  s = s.replaceAll(RegExp(r'đ'), 'd');
+  // The d-with-stroke letter is not a combining mark, so map it to "d" explicitly.
+  s = s.replaceAll(RegExp(r'\u0111'), 'd');
   return s;
 }
 

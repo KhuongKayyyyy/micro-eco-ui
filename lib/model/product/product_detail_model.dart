@@ -59,7 +59,10 @@ class ProductDetailModel {
                 .toList()
           : const [],
       images: imagesRaw is List
-          ? imagesRaw.map((e) => e?.toString() ?? '').where((e) => e.isNotEmpty).toList()
+          ? imagesRaw
+                .map((e) => e?.toString() ?? '')
+                .where((e) => e.isNotEmpty)
+                .toList()
           : const [],
     );
   }

@@ -1,9 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/components/general/app_button.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
 import 'package:ecommerce_app/model/brand/brand_model.dart';
 import 'package:ecommerce_app/screens/product/product_list/product_list_page_controller.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -58,7 +59,7 @@ class BrandInCategoryList extends GetView<ProductListPageController> {
           heightFactor: 0.72,
           child: Container(
             decoration: BoxDecoration(
-              color: AppColors.white,
+              color: context.appColors.surface,
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(24),
               ),
@@ -77,14 +78,14 @@ class BrandInCategoryList extends GetView<ProductListPageController> {
                           child: AppText(
                             text: context.tr('productList.selectByBrand'),
                             textAlign: TextAlign.center,
-                            fontSize: 18,
+                            style: context.appText.titleLarge,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         IconButton(
                           onPressed: () => Navigator.of(context).pop(),
                           icon: const Icon(Icons.close_rounded, size: 22),
-                          color: AppColors.gray500,
+                          color: context.appColors.textMuted,
                         ),
                       ],
                     ),
@@ -129,7 +130,7 @@ class BrandInCategoryList extends GetView<ProductListPageController> {
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
                     child: AppButton(
                       text: context.tr('productList.close'),
-                      color: AppColors.primary,
+                      color: context.appColors.accent,
                       borderRadius: 12,
                       onTap: () => Navigator.of(context).pop(),
                     ),
@@ -154,18 +155,22 @@ class _ViewAllPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: AppRadii.mdAll,
       child: Container(
         constraints: const BoxConstraints(minWidth: 96),
         height: 50,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.gray200),
-          color: AppColors.white,
+          borderRadius: AppRadii.mdAll,
+          border: Border.all(color: context.appColors.border),
+          color: context.appColors.surface,
         ),
         alignment: Alignment.center,
-        child: AppText(text: label, fontSize: 16, fontWeight: FontWeight.w700),
+        child: AppText(
+          text: label,
+          style: context.appText.titleMedium,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
@@ -192,15 +197,15 @@ class _BrandPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: AppRadii.mdAll,
       child: Container(
         constraints: BoxConstraints(minWidth: minWidth, maxWidth: maxWidth),
         height: height,
         padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.gray200),
-          color: AppColors.white,
+          borderRadius: AppRadii.mdAll,
+          border: Border.all(color: context.appColors.border),
+          color: context.appColors.surface,
         ),
         alignment: Alignment.center,
         child: _BrandContent(brand: brand),
@@ -247,9 +252,9 @@ class _BrandLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppText(
       text: text,
-      fontSize: 14,
+      style: context.appText.bodyMedium,
       fontWeight: FontWeight.w700,
-      color: AppColors.gray900,
+      color: context.appColors.textPrimary,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.center,

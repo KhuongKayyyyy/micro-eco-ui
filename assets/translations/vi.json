@@ -16,7 +16,8 @@
         "search": "Tìm kiếm",
         "favorite": "Yêu thích",
         "cart": "Giỏ hàng",
-        "account": "Tài khoản"
+        "account": "Tài khoản",
+        "cartWithCount": "Giỏ hàng, {count} sản phẩm"
     },
     "signIn": {
         "email": "Email",
@@ -66,12 +67,13 @@
     "home": {
         "title": "Trang chủ",
         "viewAll": "Xem tất cả",
-        "noProducts": "Chưa có sản phẩm"
+        "noProducts": "Chưa có sản phẩm trong mục này. Hãy thử danh mục khác.",
+        "loadingCategory": "Đang tải danh mục"
     },
     "favorite": {
         "title": "Yêu thích",
         "noFavoriteProducts": "Bạn chưa lưu sản phẩm nào.\nHãy vào trang chủ và thêm vài sản phẩm.",
-        "noSavedItems": "Chưa có sản phẩm đã lưu!"
+        "noSavedItems": "Chưa có sản phẩm đã lưu. Chạm vào biểu tượng trái tim để lưu sản phẩm."
     },
     "account": {
         "title": "Tài khoản",
@@ -110,7 +112,7 @@
     "myOrders": {
         "title": "Đơn hàng của tôi",
         "noOrders": "Bạn chưa có đơn hàng nào.\nHãy vào trang chủ và thêm vài sản phẩm.",
-        "noOrdersYet": "Chưa có đơn hàng!",
+        "noOrdersYet": "Chưa có đơn hàng. Đơn hàng của bạn sẽ hiển thị tại đây.",
         "returnRefund": "Trả hàng / Hoàn tiền",
         "buyAgain": "Mua lại",
         "viewDetails": "Xem chi tiết",
@@ -184,7 +186,7 @@
     },
     "cartScreen": {
         "title": "Giỏ hàng của tôi",
-        "empty": "Giỏ hàng của bạn đang trống.",
+        "empty": "Giỏ hàng đang trống. Hãy xem sản phẩm và thêm vào giỏ.",
         "subtotal": "Tạm tính",
         "vat": "VAT (%)",
         "shipping": "Phí vận chuyển",
@@ -214,9 +216,27 @@
         "taxLabel": "Thuế 0%",
         "outOfStock": "Hết hàng",
         "contactToBuy": "Liên hệ để mua",
-        "studentDiscount": "Sinh viên được giảm thêm {amount}"
+        "studentDiscount": "Sinh viên được giảm thêm {amount}",
+        "title": "Danh sách sản phẩm",
+        "noProducts": "Không tìm thấy sản phẩm. Hãy bỏ bớt bộ lọc hoặc thử từ khoá khác.",
+        "addFavorite": "Thêm vào yêu thích",
+        "removeFavorite": "Bỏ khỏi yêu thích",
+        "relatedNews": "Tin tức liên quan",
+        "faqTitle": "Câu hỏi thường gặp",
+        "faqQ1": "Có nên mua điện thoại trả góp không? Lợi ích và rủi ro?",
+        "faqQ2": "Nên mua iPhone hay điện thoại Android? Ưu nhược điểm của từng loại?",
+        "faqQ3": "Điện thoại nào có pin trâu nhất, dùng được lâu nhất?",
+        "faqAskTitle": "Hãy đặt câu hỏi cho chúng tôi",
+        "faqAskBody": "Chúng tôi sẽ phản hồi sớm nhất có thể. Thông tin có thể thay đổi theo thời gian, hãy đặt câu hỏi để nhận cập nhật mới nhất.",
+        "faqAskButton": "Gửi câu hỏi",
+        "articleTitle": "Bài viết"
     },
-    "common": { "backToTop": "Lên đầu trang" },
+    "common": {
+        "backToTop": "Lên đầu trang",
+        "retry": "Thử lại",
+        "back": "Quay lại",
+        "notifications": "Thông báo"
+    },
     "productDetail": {
         "title": "Chi tiết sản phẩm",
         "tabDescription": "Mô tả",
@@ -247,6 +267,44 @@
         "reviewCount": "({count} đánh giá)",
         "noticeTitle": "Thông báo",
         "noVideo": "Sản phẩm này chưa có video.",
-        "invalidYoutubeLink": "Liên kết video không phải URL YouTube hợp lệ."
+        "invalidYoutubeLink": "Liên kết video không hợp lệ. Hãy dùng liên kết YouTube.",
+        "noData": "Không có thông tin sản phẩm. Hãy thử lại.",
+        "errorMissingId": "Không tìm thấy sản phẩm. Hãy quay lại và chọn lại sản phẩm.",
+        "errorLoad": "Không tải được sản phẩm. Kiểm tra kết nối mạng rồi thử lại.",
+        "errorLoadVariant": "Không tải được phiên bản này. Hãy chọn lại hoặc thử lại sau.",
+        "specGroup": {
+            "display": "Màn hình",
+            "camera": "Camera",
+            "performance": "Hiệu năng",
+            "connectivity": "Kết nối",
+            "battery": "Pin & sạc",
+            "design": "Thiết kế",
+            "os": "Hệ điều hành",
+            "other": "Thông tin khác"
+        }
+    },
+    "filter": {
+        "title": "Bộ lọc",
+        "reset": "Đặt lại",
+        "apply": "Áp dụng",
+        "orEnterRange": "Hoặc nhập khoảng giá",
+        "priceHint": "Chọn mức giá phù hợp với bạn",
+        "close": "Đóng",
+        "viewResults": "Xem kết quả",
+        "section": {
+            "price": "Khoảng giá",
+            "stockStatus": "Tình trạng hàng",
+            "needs": "Nhu cầu sử dụng",
+            "chipset": "Chip xử lý",
+            "phoneType": "Loại điện thoại",
+            "ram": "Dung lượng RAM",
+            "storage": "Bộ nhớ trong",
+            "specialFeatures": "Tính năng đặc biệt",
+            "cameraFeatures": "Tính năng camera",
+            "refreshRate": "Tần số quét",
+            "screenSize": "Kích thước màn hình",
+            "screenType": "Kiểu màn hình",
+            "nfc": "Công nghệ NFC"
+        }
     }
 }

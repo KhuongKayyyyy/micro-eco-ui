@@ -29,6 +29,7 @@ class ProductListPageController extends GetxController {
   final categoryId = RxnString();
   final categoryName = RxnString();
   final brandId = RxnString();
+
   /// Display name of the selected brand (passed via route params or set on selection).
   final brandName = RxnString();
   final selectedFilter = ProductFilterType.popular.obs;
@@ -51,7 +52,7 @@ class ProductListPageController extends GetxController {
   bool get hasSelectedBrand =>
       brandId.value != null && brandId.value!.trim().isNotEmpty;
 
-  /// Header title. Never falls back to raw ids (Mongo ObjectId) — shows an
+  /// Header title. Never falls back to raw ids (Mongo ObjectId) - shows an
   /// empty label while names are still loading instead.
   String get currentHeaderLabel {
     if (hasSelectedBrand) {
@@ -107,10 +108,10 @@ class ProductListPageController extends GetxController {
   void onReady() {
     super.onReady();
 
-    // Apply lần đầu
+    // Apply the initial route parameters
     applyRouteParameters(_currentRouteParameters);
 
-    // Lắng nghe khi route thay đổi
+    // Re-apply when the route changes
     ever(Get.routing.obs, (_) {
       applyRouteParameters(_currentRouteParameters);
     });
@@ -263,7 +264,7 @@ class ProductListPageController extends GetxController {
     fetchProducts(reset: true);
   }
 
-  /// Selects the "Bộ lọc" tab visually without refetching (sheet will apply).
+  /// Selects the "Filter" tab visually without refetching (sheet will apply).
   void selectFilterTabOnly() {
     selectedFilter.value = ProductFilterType.filter;
   }

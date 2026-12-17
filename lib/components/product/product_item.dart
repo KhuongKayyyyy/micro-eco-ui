@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:ecommerce_app/common/utils/price_format.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
 import 'package:ecommerce_app/model/product/product_model.dart';
 import 'package:flutter/material.dart';
 
@@ -30,60 +32,44 @@ class ProductItem extends StatelessWidget {
 
   String get _promoText => (product.promoText ?? '').trim();
 
-  String _formatPrice(double price) {
-    // Keep formatting consistent with `FavoriteProductItem`.
-    final isWhole = price % 1 == 0;
-    final raw = isWhole ? price.toStringAsFixed(0) : price.toStringAsFixed(2);
-    final parts = raw.split('.');
-    final intPart = parts[0].replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (m) => ',',
-    );
-    if (parts.length == 1) return intPart;
-    return '$intPart.${parts[1]}';
-  }
-
-  Widget _buildImage(String path) {
+  Widget _buildImage(BuildContext context, String path) {
+    final placeholder = Container(color: context.appColors.surfaceMuted);
     final isNetwork = path.startsWith('http://') || path.startsWith('https://');
     if (isNetwork) {
       return Image.network(
         path,
         fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) => Container(color: AppColors.gray100),
+        errorBuilder: (_, __, ___) => placeholder,
         loadingBuilder: (context, child, progress) {
           if (progress == null) return child;
-          return Container(color: AppColors.gray100);
+          return placeholder;
         },
       );
     }
     return Image.asset(
       path,
       fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => Container(color: AppColors.gray100),
+      errorBuilder: (_, __, ___) => placeholder,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final text = context.appText;
     final isOutOfStock = product.price == 0;
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: AppRadii.lgAll,
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x14000000),
-              blurRadius: 16,
-              offset: Offset(0, 8),
-            ),
-          ],
+          color: colors.surface,
+          borderRadius: AppRadii.lgAll,
+          boxShadow: AppShadows.raised(colors.shadow),
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+          padding: const EdgeInsets.all(10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -94,103 +80,107 @@ class ProductItem extends StatelessWidget {
                   children: [
                     Positioned.fill(
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: AppRadii.mdAll,
                         child: Container(
-                          color: AppColors.gray100,
+                          color: colors.surfaceMuted,
                           padding: const EdgeInsets.all(10),
-                          child: Center(child: _buildImage(product.image)),
-                        ),
-                      ),
-                    ),
-                  Positioned(
-                    top: 6,
-                    left: 6,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _discountPercent > 0
-                            ? const Color(0xFFE53935)
-                            : const Color(0xFFEAF1FF),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: AppText(
-                        text: _discountPercent > 0
-                            ? '-$_discountPercent%'
-                            : context.tr('productList.taxLabel'),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: _discountPercent > 0
-                            ? AppColors.white
-                            : const Color(0xFF3A6FD7),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: Container(
-                      height: 36,
-                      width: 36,
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x14000000),
-                            blurRadius: 12,
-                            offset: Offset(0, 4),
+                          child: Center(
+                            child: _buildImage(context, product.image),
                           ),
-                        ],
-                      ),
-                      child: IconButton(
-                        padding: EdgeInsets.zero,
-                        iconSize: 18,
-                        onPressed: onFavoriteTap,
-                        icon: Icon(
-                          isFavorite ? Icons.favorite : Icons.favorite_border,
-                          color: const Color(0xFFE53935),
                         ),
                       ),
                     ),
-                  ),
+                    Positioned(
+                      top: 6,
+                      left: 6,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _discountPercent > 0
+                              ? colors.badgeDiscount
+                              : colors.infoBg,
+                          borderRadius: AppRadii.smAll,
+                        ),
+                        child: AppText(
+                          text: _discountPercent > 0
+                              ? '-$_discountPercent%'
+                              : context.tr('productList.taxLabel'),
+                          style: text.labelSmall,
+                          fontWeight: FontWeight.w700,
+                          color: _discountPercent > 0
+                              ? colors.onBadgeDiscount
+                              : colors.info,
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: IconButton(
+                        constraints: const BoxConstraints(
+                          minWidth: AppSizes.minTouchTarget,
+                          minHeight: AppSizes.minTouchTarget,
+                        ),
+                        padding: EdgeInsets.zero,
+                        tooltip: context.tr(
+                          isFavorite
+                              ? 'productList.removeFavorite'
+                              : 'productList.addFavorite',
+                        ),
+                        onPressed: onFavoriteTap,
+                        icon: Container(
+                          height: 32,
+                          width: 32,
+                          decoration: BoxDecoration(
+                            color: colors.surface,
+                            borderRadius: AppRadii.mdAll,
+                            boxShadow: AppShadows.card(colors.shadow),
+                          ),
+                          child: Icon(
+                            isFavorite ? Icons.favorite : Icons.favorite_border,
+                            size: AppSizes.iconSm,
+                            color: colors.danger,
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 8),
               AppText(
                 text: product.name,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppColors.gray900,
+                style: text.titleMedium,
+                color: colors.textPrimary,
                 maxLines: 2,
               ),
               const SizedBox(height: 6),
               if (isOutOfStock)
                 AppText(
                   text: context.tr('productList.outOfStock'),
-                  fontSize: 13,
+                  style: text.bodySmall,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.gray400,
+                  color: colors.textMuted,
                 )
               else if (_hasDiscount)
                 Row(
                   children: [
                     AppText(
-                      text: '${_formatPrice(_displayPrice)}đ',
-                      fontSize: 13,
+                      text: formatPrice(_displayPrice),
+                      style: text.bodySmall,
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFFE53935),
+                      color: colors.price,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: AppText(
-                        text: '${_formatPrice(product.price)}đ',
-                        fontSize: 11,
+                        text: formatPrice(product.price),
+                        style: text.labelSmall,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.gray400,
+                        color: colors.textMuted,
                         textDecoration: TextDecoration.lineThrough,
                         maxLines: 1,
                       ),
@@ -199,28 +189,24 @@ class ProductItem extends StatelessWidget {
                 )
               else
                 AppText(
-                  text: '${_formatPrice(_displayPrice)}đ',
-                  fontSize: 13,
+                  text: formatPrice(_displayPrice),
+                  style: text.bodySmall,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFFE53935),
+                  color: colors.price,
                 ),
               if (product.rating > 0 && product.reviewsCount > 0) ...[
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    const Icon(
-                      Icons.star_rounded,
-                      size: 14,
-                      color: Color(0xFFFFB400),
-                    ),
+                    Icon(Icons.star_rounded, size: 14, color: colors.star),
                     const SizedBox(width: 2),
                     Expanded(
                       child: AppText(
                         text:
                             '${product.rating.toStringAsFixed(1)} (${product.reviewsCount})',
-                        fontSize: 11,
+                        style: text.labelSmall,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.gray600,
+                        color: colors.textSecondary,
                         maxLines: 1,
                       ),
                     ),
@@ -236,16 +222,15 @@ class ProductItem extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1ECFF),
-                    borderRadius: BorderRadius.circular(8),
+                    color: colors.promoBg,
+                    borderRadius: AppRadii.smAll,
                   ),
                   child: AppText(
                     text: isOutOfStock
                         ? context.tr('productList.contactToBuy')
                         : _promoText,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF5B3BC4),
+                    style: text.labelSmall,
+                    color: colors.promoFg,
                     maxLines: 2,
                   ),
                 ),

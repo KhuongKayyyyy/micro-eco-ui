@@ -31,9 +31,9 @@ Change the body of the relevant service (`cart_service`, `order_service`, `user_
 8. **Inconsistent brand paths**: `brands`, `brands/{id}` but `brand/by-category/{category}` (singular) — check against the backend if you get 404s.
 9. The `TabType` enum keeps old template names (`hashtags, debate, badges, mentors`) — only the index matters; tab icons in `ImagePaths` are also template icons (`tab_hashtag`, `tab_debate`…).
 10. `SecureStorageService` logs token values.
-11. `test/widget_test.dart` is the default counter test → `flutter test` will fail.
-12. Font `Pretendard` is not declared in `pubspec.yaml` → falls back to the system font. `assets/html/` is declared in pubspec but the folder does not exist (build may warn). Only `en.json` exists although vi/ko are supported.
-13. `AppColors.black` is `static var black;` (null) but is used in `AppTheme` (`foregroundColor`, text colors) → null colors.
+11. ~~`test/widget_test.dart` default counter test~~ **FIXED** (unit tests for Vietnamese search).
+12. Font `Pretendard` is not declared in `pubspec.yaml` → falls back to the system font. `assets/html/` is declared in pubspec but the folder does not exist (build may warn). `en.json` and `vi.json` exist with key parity (ko is supported but has no file).
+13. ~~`AppColors.black` null~~ **FIXED** (const colour).
 14. Misspelled names to remember when grepping: `product_catergory.dart`, `faq_serivce.dart`, `token_reponse_dto.dart`, `fap_screen_controller.dart`, class `SucessDialog`, field `isCodeFille`.
 15. The `Notification` model shares its name with Flutter's `Notification` (`package:flutter/widgets.dart`) — easy import conflicts.
 

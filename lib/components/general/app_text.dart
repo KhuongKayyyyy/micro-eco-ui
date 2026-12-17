@@ -21,9 +21,14 @@ class AppText extends StatelessWidget {
   double? width;
   double? letterSpacing;
 
+  /// Optional base style (usually a `context.appText` slot). Explicit
+  /// parameters on this widget override the values in [style].
+  TextStyle? style;
+
   AppText({
     super.key,
     required this.text,
+    this.style,
     this.color,
     this.fontFamily,
     this.height,
@@ -43,6 +48,7 @@ class AppText extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color effectiveColor =
         color ??
+        style?.color ??
         Theme.of(context).textTheme.bodyLarge?.color ??
         AppColors.gray900;
     return Text(
@@ -51,14 +57,14 @@ class AppText extends StatelessWidget {
       overflow: overflow,
       maxLines: maxLines,
       style: TextStyle(
-        height: height ?? 1.4,
+        height: height ?? style?.height ?? 1.4,
         decoration: textDecoration ?? TextDecoration.none,
         decorationColor: effectiveColor,
         fontFamily: fontFamily ?? StringConstants.appFont,
-        fontSize: fontSize ?? 14,
-        letterSpacing: letterSpacing ?? -0.48,
+        fontSize: fontSize ?? style?.fontSize ?? 14,
+        letterSpacing: letterSpacing ?? style?.letterSpacing ?? -0.48,
         fontStyle: fontStyle ?? FontStyle.normal,
-        fontWeight: fontWeight ?? FontWeight.w600,
+        fontWeight: fontWeight ?? style?.fontWeight ?? FontWeight.w600,
         color: effectiveColor,
       ),
     );

@@ -115,6 +115,10 @@ Top to bottom:
 12. Search bar in the Home app bar that routes to the Search tab (keeps the current tab structure but gives the CellphoneS "search first" feel).
 13. Promotions box on PDP and installment price ("Trả góp 0% – x đ/tháng") once backend supplies promo/installment data.
 
+### Design round (interface review, tokens, copy, polish) - **DONE**
+
+- Semantic colour tokens, type scale, `AppRadii`/`AppShadows`/`AppMotion`, AA contrast, text scale clamp 1.0-1.3, 48px touch targets and tooltips on touched screens, copy moved to translation keys. See `08_interface_review.md` and `02_architecture.md` (Design tokens).
+
 ### Things we already do well (keep)
 - Criteria chips, filter bottom sheet with attribute groups, price range slider (`PriceFilterPopUp`) — on par with CellphoneS.
 - Skeleton loading everywhere.

@@ -12,7 +12,7 @@ enum SecureStorageKey {
   final String value;
 }
 
-/// 저장소 서비스
+/// Storage service
 class SecureStorageService {
   static final SecureStorageService instance = SecureStorageService._internal();
 
@@ -27,35 +27,35 @@ class SecureStorageService {
     );
   }
 
-  /// 안드로이드 보안 옵션
+  /// Android security options
   AndroidOptions _getAndroidOptions() =>
       const AndroidOptions(encryptedSharedPreferences: true);
 
-  /// iOS 보안 옵션
+  /// iOS security options
   IOSOptions _getIOSOptions() => const IOSOptions(
-    accessibility: KeychainAccessibility.first_unlock, // 첫 번째 잠금 해제 시 접근 가능
+    accessibility: KeychainAccessibility.first_unlock, // Accessible after the first unlock
   );
 
-  /// 저장
+  /// Save
   Future<void> save(SecureStorageKey key, String value) async {
-    log('저장 $key : $value');
+    log('save $key : $value');
     await _storage.write(key: key.value, value: value);
   }
 
-  /// 조회
+  /// Read
   Future<String?> get(SecureStorageKey key) async {
     final result = await _storage.read(key: key.value);
-    log('조회 $key : $result');
+    log('read $key : $result');
     return result;
   }
 
-  /// 삭제
+  /// Delete
   Future<void> delete(SecureStorageKey key) async {
-    log('삭제 $key');
+    log('delete $key');
     await _storage.delete(key: key.value);
   }
 
-  /// 전체 삭제
+  /// Delete all
   Future<void> deleteAll() async {
     await _storage.deleteAll();
   }

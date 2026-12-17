@@ -3,7 +3,6 @@ import 'package:ecommerce_app/components/general/app_button.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
 import 'package:ecommerce_app/components/general/back_to_top_scope.dart';
 import 'package:ecommerce_app/components/product/product_item.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
 import 'package:ecommerce_app/model/product/product_model.dart';
 import 'package:ecommerce_app/screens/product/product_list/components/brand_in_category_list.dart';
 import 'package:ecommerce_app/screens/product/product_list/components/filter_list.dart';
@@ -16,6 +15,9 @@ import 'package:ecommerce_app/screens/product/product_list/components/price_filt
 import 'package:ecommerce_app/screens/product/product_list/components/product_banner.dart';
 import 'package:ecommerce_app/screens/product/product_list/components/usage_need_list.dart';
 import 'package:ecommerce_app/screens/product/product_list/product_list_page_controller.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -27,8 +29,8 @@ class ProductListPage extends BaseScreen<ProductListPageController> {
   PreferredSizeWidget? buildAppBar(BuildContext context) {
     return AppBar(
       title: AppText(
-        text: 'Product list',
-        fontSize: 18,
+        text: tr('productList.title'),
+        style: context.appText.titleLarge,
         fontWeight: FontWeight.w700,
       ),
       centerTitle: true,
@@ -41,222 +43,228 @@ class ProductListPage extends BaseScreen<ProductListPageController> {
       () => BackToTopScope(
         controller: controller.scrollController,
         child: CustomScrollView(
-        controller: controller.scrollController,
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const ProductBanner(
-              imageUrls: [
-                'https://cdn2.cellphones.com.vn/insecure/rs:fill:595:100/q:100/plain/https://dashboard.cellphones.com.vn/storage/Group2085661017.png',
-                'https://cdn2.cellphones.com.vn/insecure/rs:fill:595:100/q:100/plain/https://dashboard.cellphones.com.vn/storage/oppo-find-n6-open-cate.png',
-                'https://cdn2.cellphones.com.vn/insecure/rs:fill:595:100/q:100/plain/https://dashboard.cellphones.com.vn/storage/595x100_iPhone17ProMax_03.2026.png',
-                'https://cdn2.cellphones.com.vn/insecure/rs:fill:595:100/q:100/plain/https://dashboard.cellphones.com.vn/storage/x8d-cate.png',
-                'https://cdn2.cellphones.com.vn/insecure/rs:fill:595:100/q:100/plain/https://dashboard.cellphones.com.vn/storage/595x100_iPhone17ProMax_03.2026.png',
-                'https://cdn2.cellphones.com.vn/insecure/rs:fill:595:100/q:100/plain/https://dashboard.cellphones.com.vn/storage/samsung-galaxy-a37-cate.png',
-                'https://cdn2.cellphones.com.vn/insecure/rs:fill:595:100/q:100/plain/https://dashboard.cellphones.com.vn/storage/595x100_open_iPhone%2017e.png',
-                'https://cdn2.cellphones.com.vn/insecure/rs:fill:595:100/q:100/plain/https://dashboard.cellphones.com.vn/storage/Xiaomi17ultra_cate.png',
-              ],
-            ),
-            AppText(
-              text: controller.currentHeaderLabel,
-              fontSize: 25,
-              fontWeight: FontWeight.w700,
-              color: AppColors.gray900,
-              textAlign: TextAlign.left,
-            ),
-            if (!controller.hasSelectedBrand) const BrandInCategoryList(),
-            const SizedBox(height: 12),
-            UsageNeedList(
-              selected:
-                  controller.appliedAttributes[ProductFilterQueryKeys
-                      .usageNeeds] ??
-                  const [],
-              onToggle: controller.toggleUsageNeed,
-            ),
-            const SizedBox(height: 12),
-            CriteriaList(
-              isByPriceSelected:
-                  controller.minPrice.value != null &&
-                  controller.maxPrice.value != null,
-              isReadySelected: controller.availableOnly.value,
-              onByPriceTap: () async {
-                final range = await Get.bottomSheet<PriceRange>(
-                  PriceFilterPopUp(
-                    categoryId: controller.categoryId.value,
-                    brandId: controller.brandId.value,
-                    initialMinPrice: controller.minPrice.value,
-                    initialMaxPrice: controller.maxPrice.value,
-                  ),
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                );
-
-                if (range != null) {
-                  // Apply only price range here. Keep sort direction as-is.
-                  controller.applyPriceRange(
-                    range,
-                    controller.priceSortState.value,
-                  );
-                }
-              },
-              onReadyTap: controller.toggleAvailableOnly,
-            ),
-          ],
-              ),
-            ),
-          ),
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _PinnedHeaderDelegate(
-              height: _filterBarHeight,
-              child: FilterList(
-              initialValue: controller.selectedFilter.value,
-              hasActiveFilters: controller.showFilterBarBadge,
-              onFilterTap: () async {
-                controller.selectFilterTabOnly();
-                await Get.bottomSheet<void>(
-                  FilterPopUp(
-                    categoryId: controller.categoryId.value,
-                    brandId: controller.brandId.value,
-                    initialMinPrice: controller.minPrice.value,
-                    initialMaxPrice: controller.maxPrice.value,
-                    initialAvailableOnly: controller.availableOnly.value,
-                    initialAttributes: controller.appliedAttributesSnapshot,
-                    onApply: controller.applyFilterSheet,
-                  ),
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                );
-              },
-              onChanged: controller.onSelectFilter,
-              ),
-            ),
-          ),
-          if (controller.isLoading.value)
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              sliver: Skeletonizer.sliver(
-                enabled: true,
-                child: SliverGrid(
-                  gridDelegate: _productGridDelegate,
-                  delegate: SliverChildBuilderDelegate((context, index) {
-                    final product = ProductModel
-                        .mockProducts[index % ProductModel.mockProducts.length];
-                    return ProductItem(product: product);
-                  }, childCount: 6),
-                ),
-              ),
-            )
-          else if (controller.products.isEmpty)
+          controller: controller.scrollController,
+          slivers: [
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               sliver: SliverToBoxAdapter(
-                child: AppText(
-                  text: 'No products',
-                  fontSize: 14,
-                  color: AppColors.gray600,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const ProductBanner(
+                      imageUrls: [
+                        'https://cdn2.cellphones.com.vn/insecure/rs:fill:595:100/q:100/plain/https://dashboard.cellphones.com.vn/storage/Group2085661017.png',
+                        'https://cdn2.cellphones.com.vn/insecure/rs:fill:595:100/q:100/plain/https://dashboard.cellphones.com.vn/storage/oppo-find-n6-open-cate.png',
+                        'https://cdn2.cellphones.com.vn/insecure/rs:fill:595:100/q:100/plain/https://dashboard.cellphones.com.vn/storage/595x100_iPhone17ProMax_03.2026.png',
+                        'https://cdn2.cellphones.com.vn/insecure/rs:fill:595:100/q:100/plain/https://dashboard.cellphones.com.vn/storage/x8d-cate.png',
+                        'https://cdn2.cellphones.com.vn/insecure/rs:fill:595:100/q:100/plain/https://dashboard.cellphones.com.vn/storage/595x100_iPhone17ProMax_03.2026.png',
+                        'https://cdn2.cellphones.com.vn/insecure/rs:fill:595:100/q:100/plain/https://dashboard.cellphones.com.vn/storage/samsung-galaxy-a37-cate.png',
+                        'https://cdn2.cellphones.com.vn/insecure/rs:fill:595:100/q:100/plain/https://dashboard.cellphones.com.vn/storage/595x100_open_iPhone%2017e.png',
+                        'https://cdn2.cellphones.com.vn/insecure/rs:fill:595:100/q:100/plain/https://dashboard.cellphones.com.vn/storage/Xiaomi17ultra_cate.png',
+                      ],
+                    ),
+                    AppText(
+                      text: controller.currentHeaderLabel,
+                      style: context.appText.displaySmall,
+                      fontWeight: FontWeight.w700,
+                      color: context.appColors.textPrimary,
+                      textAlign: TextAlign.left,
+                    ),
+                    if (!controller.hasSelectedBrand)
+                      const BrandInCategoryList(),
+                    const SizedBox(height: 12),
+                    UsageNeedList(
+                      selected:
+                          controller.appliedAttributes[ProductFilterQueryKeys
+                              .usageNeeds] ??
+                          const [],
+                      onToggle: controller.toggleUsageNeed,
+                    ),
+                    const SizedBox(height: 12),
+                    CriteriaList(
+                      isByPriceSelected:
+                          controller.minPrice.value != null &&
+                          controller.maxPrice.value != null,
+                      isReadySelected: controller.availableOnly.value,
+                      onByPriceTap: () async {
+                        final range = await Get.bottomSheet<PriceRange>(
+                          PriceFilterPopUp(
+                            categoryId: controller.categoryId.value,
+                            brandId: controller.brandId.value,
+                            initialMinPrice: controller.minPrice.value,
+                            initialMaxPrice: controller.maxPrice.value,
+                          ),
+                          isScrollControlled: true,
+                          backgroundColor: Colors.transparent,
+                        );
+
+                        if (range != null) {
+                          // Apply only price range here. Keep sort direction as-is.
+                          controller.applyPriceRange(
+                            range,
+                            controller.priceSortState.value,
+                          );
+                        }
+                      },
+                      onReadyTap: controller.toggleAvailableOnly,
+                    ),
+                  ],
                 ),
               ),
-            )
-          else
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              sliver: SliverGrid(
-                gridDelegate: _productGridDelegate,
-                delegate: SliverChildBuilderDelegate((context, index) {
-                  final product = controller.products[index];
-                  return ProductItem(
-                    product: product,
-                    onTap: () => controller.goToProductDetail(product.id),
-                  );
-                }, childCount: controller.products.length),
+            ),
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _PinnedHeaderDelegate(
+                height: _filterBarHeight,
+                child: FilterList(
+                  initialValue: controller.selectedFilter.value,
+                  hasActiveFilters: controller.showFilterBarBadge,
+                  onFilterTap: () async {
+                    controller.selectFilterTabOnly();
+                    await Get.bottomSheet<void>(
+                      FilterPopUp(
+                        categoryId: controller.categoryId.value,
+                        brandId: controller.brandId.value,
+                        initialMinPrice: controller.minPrice.value,
+                        initialMaxPrice: controller.maxPrice.value,
+                        initialAvailableOnly: controller.availableOnly.value,
+                        initialAttributes: controller.appliedAttributesSnapshot,
+                        onApply: controller.applyFilterSheet,
+                      ),
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                    );
+                  },
+                  onChanged: controller.onSelectFilter,
+                ),
               ),
             ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (!controller.isLoading.value && controller.hasMoreProducts) ...[
-              const SizedBox(height: 14),
-              AppButton(
-                text: controller.isLoadingMore.value
-                    ? 'Loading...'
-                    : 'See ${controller.remainingProductsCount} more products',
-                onTap: controller.isLoadingMore.value
-                    ? () {}
-                    : controller.loadMoreProducts,
-                disabled: controller.isLoadingMore.value,
-                borderRadius: 10,
-                height: 44,
-                color: AppColors.white,
-                disableColor: AppColors.gray200,
-                textColor: AppColors.primary,
-                disableTextColor: AppColors.gray500,
-                border: Border.all(color: AppColors.gray300),
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ],
-            const SizedBox(height: 20),
-            if (controller.isLoadingArticles.value)
-              Skeletonizer(
-                enabled: true,
-                child: GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: 4,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 0.86,
+            if (controller.isLoading.value)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                sliver: Skeletonizer.sliver(
+                  enabled: true,
+                  child: SliverGrid(
+                    gridDelegate: _productGridDelegate(context),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final product =
+                          ProductModel.mockProducts[index %
+                              ProductModel.mockProducts.length];
+                      return ProductItem(product: product);
+                    }, childCount: 6),
                   ),
-                  itemBuilder: (context, index) => Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.white,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    height: 180,
+                ),
+              )
+            else if (controller.products.isEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                sliver: SliverToBoxAdapter(
+                  child: AppText(
+                    text: tr('productList.noProducts'),
+                    style: context.appText.bodyMedium,
+                    color: context.appColors.textSecondary,
                   ),
                 ),
               )
             else
-              ArticleList(
-                articles: controller.articles,
-                onSeeAllTap: () {
-                  Get.to(
-                    () => const ArticleWebViewPage(
-                      url: 'https://cellphones.com.vn/sforum',
-                      title: 'Sforum',
-                    ),
-                  );
-                },
-                onArticleTap: (article) {
-                  final link = article.link.trim();
-                  if (link.isEmpty) return;
-                  final uri = Uri.tryParse(link);
-                  if (uri == null) return;
-                  Get.to(
-                    () => ArticleWebViewPage(
-                      url: uri.toString(),
-                      title: article.name,
-                    ),
-                  );
-                },
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                sliver: SliverGrid(
+                  gridDelegate: _productGridDelegate(context),
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final product = controller.products[index];
+                    return ProductItem(
+                      product: product,
+                      onTap: () => controller.goToProductDetail(product.id),
+                    );
+                  }, childCount: controller.products.length),
+                ),
               ),
-            const SizedBox(height: 24),
-            const FaqSection(),
-          ],
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (!controller.isLoading.value &&
+                        controller.hasMoreProducts) ...[
+                      const SizedBox(height: 14),
+                      AppButton(
+                        text: controller.isLoadingMore.value
+                            ? 'Loading...'
+                            : 'See ${controller.remainingProductsCount} more products',
+                        onTap: controller.isLoadingMore.value
+                            ? () {}
+                            : controller.loadMoreProducts,
+                        disabled: controller.isLoadingMore.value,
+                        borderRadius: 10,
+                        height: 44,
+                        color: context.appColors.surface,
+                        disableColor: context.appColors.border,
+                        textColor: context.appColors.accent,
+                        disableTextColor: context.appColors.textMuted,
+                        border: Border.all(
+                          color: context.appColors.borderStrong,
+                        ),
+                        style: context.appText.bodyMedium,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ],
+                    const SizedBox(height: 20),
+                    if (controller.isLoadingArticles.value)
+                      Skeletonizer(
+                        enabled: true,
+                        child: GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: 4,
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisSpacing: 12,
+                                crossAxisSpacing: 12,
+                                childAspectRatio: 0.86,
+                              ),
+                          itemBuilder: (context, index) => Container(
+                            decoration: BoxDecoration(
+                              color: context.appColors.surface,
+                              borderRadius: AppRadii.mdAll,
+                            ),
+                            height: 180,
+                          ),
+                        ),
+                      )
+                    else
+                      ArticleList(
+                        articles: controller.articles,
+                        onSeeAllTap: () {
+                          Get.to(
+                            () => const ArticleWebViewPage(
+                              url: 'https://cellphones.com.vn/sforum',
+                              title: 'Sforum',
+                            ),
+                          );
+                        },
+                        onArticleTap: (article) {
+                          final link = article.link.trim();
+                          if (link.isEmpty) return;
+                          final uri = Uri.tryParse(link);
+                          if (uri == null) return;
+                          Get.to(
+                            () => ArticleWebViewPage(
+                              url: uri.toString(),
+                              title: article.name,
+                            ),
+                          );
+                        },
+                      ),
+                    const SizedBox(height: 24),
+                    const FaqSection(),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
         ),
       ),
     );
@@ -264,13 +272,18 @@ class ProductListPage extends BaseScreen<ProductListPageController> {
 
   static const double _filterBarHeight = 47;
 
-  static const _productGridDelegate =
-      SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 0.5,
-      );
+  // Fixed card height that grows with the text scale to avoid overflow.
+  static SliverGridDelegate _productGridDelegate(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final itemWidth = (width - 32 - 12) / 2;
+    return SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 2,
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      mainAxisExtent: itemWidth / 0.5 + 150 * (textScale - 1),
+    );
+  }
 }
 
 class _PinnedHeaderDelegate extends SliverPersistentHeaderDelegate {

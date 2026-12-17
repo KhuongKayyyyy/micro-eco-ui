@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
+import 'package:ecommerce_app/common/utils/price_format.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:flutter/material.dart';
 
 class ProductStorageOption {
@@ -54,9 +56,9 @@ class ProductVariantSection extends StatelessWidget {
         if (storageOptions.isNotEmpty) ...[
           AppText(
             text: context.tr('productDetail.storageVariants'),
-            fontSize: 13,
+            style: context.appText.bodySmall,
             fontWeight: FontWeight.w800,
-            color: AppColors.gray900,
+            color: context.appColors.textPrimary,
           ),
           const SizedBox(height: 7),
           LayoutBuilder(
@@ -85,9 +87,9 @@ class ProductVariantSection extends StatelessWidget {
         if (colorOptions.isNotEmpty) ...[
           AppText(
             text: context.tr('productDetail.colorVariants'),
-            fontSize: 13,
+            style: context.appText.bodySmall,
             fontWeight: FontWeight.w800,
-            color: AppColors.gray900,
+            color: context.appColors.textPrimary,
           ),
           const SizedBox(height: 7),
           LayoutBuilder(
@@ -128,7 +130,7 @@ class _StorageItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(11),
+      borderRadius: AppRadii.mdAll,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -136,18 +138,20 @@ class _StorageItem extends StatelessWidget {
             height: 52,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(11),
+              color: context.appColors.surface,
+              borderRadius: AppRadii.mdAll,
               border: Border.all(
-                color: selected ? AppColors.statusError : AppColors.gray400,
+                color: selected
+                    ? context.appColors.danger
+                    : context.appColors.borderStrong,
                 width: selected ? 2 : 1.2,
               ),
             ),
             child: AppText(
               text: label,
-              fontSize: 15,
+              style: context.appText.bodyMedium,
               fontWeight: FontWeight.w700,
-              color: AppColors.gray900,
+              color: context.appColors.textPrimary,
             ),
           ),
           if (selected)
@@ -158,13 +162,17 @@ class _StorageItem extends StatelessWidget {
                 width: 17,
                 height: 17,
                 decoration: BoxDecoration(
-                  color: AppColors.statusError,
+                  color: context.appColors.danger,
                   borderRadius: BorderRadius.only(
                     topRight: Radius.circular(10),
                     bottomLeft: Radius.circular(8),
                   ),
                 ),
-                child: Icon(Icons.check, color: AppColors.white, size: 11),
+                child: Icon(
+                  Icons.check,
+                  color: context.appColors.onAccent,
+                  size: 11,
+                ),
               ),
             ),
         ],
@@ -180,37 +188,32 @@ class _ColorItem extends StatelessWidget {
   final bool selected;
   final VoidCallback? onTap;
 
-  String _formatPrice(double price) {
-    final fixed = price.toStringAsFixed(0);
-    final withSeparators = fixed.replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (_) => '.',
-    );
-    return '$withSeparatorsđ';
-  }
+  String _formatPrice(double price) => formatPrice(price);
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: AppRadii.mdAll,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           Container(
             padding: const EdgeInsets.fromLTRB(7, 7, 7, 7),
             decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(10),
+              color: context.appColors.surface,
+              borderRadius: AppRadii.mdAll,
               border: Border.all(
-                color: selected ? AppColors.statusError : AppColors.gray200,
+                color: selected
+                    ? context.appColors.danger
+                    : context.appColors.border,
                 width: selected ? 2 : 1.2,
               ),
             ),
             child: Row(
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: AppRadii.smAll,
                   child: Image.network(
                     option.image,
                     width: 31,
@@ -219,10 +222,10 @@ class _ColorItem extends StatelessWidget {
                     errorBuilder: (_, _, _) => Container(
                       width: 31,
                       height: 31,
-                      color: AppColors.gray100,
+                      color: context.appColors.surfaceMuted,
                       child: Icon(
                         Icons.image_not_supported_outlined,
-                        color: AppColors.gray500,
+                        color: context.appColors.textMuted,
                         size: 14,
                       ),
                     ),
@@ -235,16 +238,16 @@ class _ColorItem extends StatelessWidget {
                     children: [
                       AppText(
                         text: option.name,
-                        fontSize: 12,
+                        style: context.appText.labelMedium,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.gray900,
+                        color: context.appColors.textPrimary,
                       ),
                       const SizedBox(height: 1),
                       AppText(
                         text: _formatPrice(option.price),
-                        fontSize: 12,
+                        style: context.appText.labelMedium,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.gray600,
+                        color: context.appColors.textSecondary,
                       ),
                     ],
                   ),
@@ -260,13 +263,17 @@ class _ColorItem extends StatelessWidget {
                 width: 17,
                 height: 17,
                 decoration: BoxDecoration(
-                  color: AppColors.statusError,
+                  color: context.appColors.danger,
                   borderRadius: BorderRadius.only(
                     topRight: Radius.circular(8),
                     bottomLeft: Radius.circular(8),
                   ),
                 ),
-                child: Icon(Icons.check, color: AppColors.white, size: 11),
+                child: Icon(
+                  Icons.check,
+                  color: context.appColors.onAccent,
+                  size: 11,
+                ),
               ),
             ),
         ],

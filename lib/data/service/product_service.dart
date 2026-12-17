@@ -58,7 +58,8 @@ class ProductService {
     final params = <String, dynamic>{
       if (categoryId != null && categoryId.trim().isNotEmpty)
         'categoryId': categoryId.trim(),
-      if (brandId != null && brandId.trim().isNotEmpty) 'brandId': brandId.trim(),
+      if (brandId != null && brandId.trim().isNotEmpty)
+        'brandId': brandId.trim(),
       if (minPrice != null) 'minPrice': minPrice.toString(),
       if (maxPrice != null) 'maxPrice': maxPrice.toString(),
       if (available != null) 'available': available,
@@ -87,9 +88,9 @@ class ProductService {
     final content = response['content'];
     final items = content is List
         ? content
-        .whereType<Map<String, dynamic>>()
-        .map(ProductModel.fromJson)
-        .toList()
+              .whereType<Map<String, dynamic>>()
+              .map(ProductModel.fromJson)
+              .toList()
         : <ProductModel>[];
 
     final total = response['totalElements'];
@@ -127,11 +128,7 @@ class ProductService {
     if (response == null) return 0;
     if (response is num) return response.toDouble();
     if (response is Map) {
-      final candidates = const [
-        'maxPrice',
-        'highestPrice',
-        'value',
-      ];
+      final candidates = const ['maxPrice', 'highestPrice', 'value'];
       for (final key in candidates) {
         final v = response[key];
         if (v is num) return v.toDouble();

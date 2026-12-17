@@ -90,7 +90,7 @@ class SignInController extends GetxController {
       Get.toNamed(AppRoutes.tabScreen);
     } catch (e) {
       EasyLoading.dismiss();
-      log('Email 로그인 실패: $e');
+      log('Email sign-in failed: $e');
       SnackBarService.showSnackBar(
         '${tr('signIn.emailLoginFailed')}${e.toString()}',
       );
@@ -98,14 +98,14 @@ class SignInController extends GetxController {
   }
 
   ///
-  /// 네이버 로그인
+  /// Naver sign-in
   ///
   // Future<void> signInWithGoogle() async {
   //   try {
   //     final responseDTO = await _authService.signInWithGoogle();
   //     _handleSignInResult(responseDTO);
   //   } catch (e) {
-  //     log('구글 로그인 실패: $e');
+  //     log('Google sign-in failed: $e');
   //     SnackBarService.showSnackBar(
   //       '${'signIn.googleLoginFailed'.tr}${e.toString()}',
   //     );
@@ -113,14 +113,14 @@ class SignInController extends GetxController {
   // }
 
   // ///
-  // /// 애플 로그인
+  // /// Apple sign-in
   // ///
   // Future<void> signInWithApple() async {
   //   try {
   //     final responseDTO = await _authService.signInWithApple();
   //     _handleSignInResult(responseDTO);
   //   } catch (e) {
-  //     log('애플 로그인 실패: $e');
+  //     log('Apple sign-in failed: $e');
   //     SnackBarService.showSnackBar(
   //       '${'signIn.appleLoginFailed'.tr}${e.toString()}',
   //     );
@@ -128,20 +128,20 @@ class SignInController extends GetxController {
   // }
 
   // ///
-  // /// 네이버 로그인
+  // /// Naver sign-in
   // ///
   // // Future<void> signInWithNaver() async {
   // //   try {
   // //     final responseDTO = await _authService.signInWithNaver();
   // //     _handleSignInResult(responseDTO);
   // //   } catch (e) {
-  // //     log('네이버 로그인 실패: $e');
-  // //     SnackBarService.showSnackBar('네이버 로그인 실패: ${e.toString()}');
+  // //     log('Naver sign-in failed: $e');
+  // //     SnackBarService.showSnackBar('Naver sign-in failed: ${e.toString()}');
   // //   }
   // // }
 
   // ///
-  // /// 카카오 로그인
+  // /// Kakao sign-in
   // ///
   // Future<void> signInWithKakao() async {
   //   try {

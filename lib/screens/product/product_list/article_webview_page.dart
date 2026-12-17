@@ -1,4 +1,5 @@
 import 'package:ecommerce_app/components/general/app_text.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -6,11 +7,11 @@ class ArticleWebViewPage extends StatefulWidget {
   const ArticleWebViewPage({
     super.key,
     required this.url,
-    this.title = 'Bài viết',
+    this.title,
   });
 
   final String url;
-  final String title;
+  final String? title;
 
   @override
   State<ArticleWebViewPage> createState() => _ArticleWebViewPageState();
@@ -41,7 +42,7 @@ class _ArticleWebViewPageState extends State<ArticleWebViewPage> {
     return Scaffold(
       appBar: AppBar(
         title: AppText(
-          text: widget.title,
+          text: widget.title ?? tr('productList.articleTitle'),
           fontSize: 18,
           fontWeight: FontWeight.w700,
         ),

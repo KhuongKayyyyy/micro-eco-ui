@@ -3,12 +3,13 @@ import 'package:ecommerce_app/common/services/navigation_payload_store.dart';
 import 'package:ecommerce_app/common/services/snack_bar_service.dart';
 import 'package:ecommerce_app/screens/tab/cart/cart_screen_controller.dart';
 import 'package:ecommerce_app/screens/tab/tab_controller.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:ecommerce_app/constants/app_routes.dart';
 import 'package:ecommerce_app/data/service/product_service.dart';
 import 'package:ecommerce_app/model/product/product_detail_model.dart';
 import 'package:ecommerce_app/screens/product/product_detail/components/product_variant_section.dart';
 import 'package:flutter/widgets.dart'
-    show Curves, GlobalKey, MediaQuery, ScrollController, Scrollable;
+    show GlobalKey, ScrollController, Scrollable;
 import 'package:get/get.dart' hide Trans;
 
 class ProductDetailScreenController extends GetxController {
@@ -34,13 +35,13 @@ class ProductDetailScreenController extends GetxController {
   void scrollToSection(GlobalKey key) {
     final ctx = key.currentContext;
     if (ctx == null) return;
-    final reduceMotion = MediaQuery.of(ctx).disableAnimations;
     Scrollable.ensureVisible(
       ctx,
-      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 300),
-      curve: Curves.easeOutCubic,
+      duration: AppMotion.duration(ctx, AppMotion.medium),
+      curve: AppMotion.curve,
     );
   }
+
   @override
   void onInit() {
     super.onInit();
@@ -56,9 +57,12 @@ class ProductDetailScreenController extends GetxController {
     _loadProductDetail();
   }
 
+  /// Reloads the product after an error (used by the retry action).
+  Future<void> retry() => _loadProductDetail();
+
   Future<void> _loadProductDetail() async {
     if (productId.isEmpty) {
-      errorMessage.value = 'Missing product id';
+      errorMessage.value = tr('productDetail.errorMissingId');
       return;
     }
 
@@ -70,7 +74,7 @@ class ProductDetailScreenController extends GetxController {
       _resetColorSelection(data);
       await _loadStorageVariants(data);
     } catch (_) {
-      errorMessage.value = 'Không thể tải thông tin sản phẩm';
+      errorMessage.value = tr('productDetail.errorLoad');
     } finally {
       isLoading.value = false;
     }
@@ -78,7 +82,9 @@ class ProductDetailScreenController extends GetxController {
 
   Future<void> _loadStorageVariants(ProductDetailModel selected) async {
     try {
-      final variants = await ProductService.getStorageVariantsByName(selected.name);
+      final variants = await ProductService.getStorageVariantsByName(
+        selected.name,
+      );
       if (variants.isEmpty) {
         storageVariants.assignAll([selected]);
         selectedStorageIndex.value = 0;
@@ -112,7 +118,7 @@ class ProductDetailScreenController extends GetxController {
       detail.value = fullDetail;
       _resetColorSelection(fullDetail);
     } catch (_) {
-      errorMessage.value = 'Không thể tải thông tin phiên bản đã chọn';
+      errorMessage.value = tr('productDetail.errorLoadVariant');
     } finally {
       isLoading.value = false;
     }

@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:flutter/material.dart';
 
 class ProductRatingSection extends StatelessWidget {
@@ -33,9 +34,9 @@ class ProductRatingSection extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.gray200),
+        color: context.appColors.surface,
+        borderRadius: AppRadii.smAll,
+        border: Border.all(color: context.appColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,19 +45,23 @@ class ProductRatingSection extends StatelessWidget {
             children: [
               AppText(
                 text: context.tr('productDetail.ratingTitle'),
-                fontSize: 13,
+                style: context.appText.bodySmall,
                 fontWeight: FontWeight.w800,
-                color: AppColors.gray900,
+                color: context.appColors.textPrimary,
               ),
               const Spacer(),
               AppText(
                 text: context.tr('productDetail.viewAll'),
-                fontSize: 10,
+                style: context.appText.labelSmall,
                 fontWeight: FontWeight.w600,
-                color: AppColors.statusInfo,
+                color: context.appColors.info,
               ),
               const SizedBox(width: 3),
-              Icon(Icons.chevron_right, size: 13, color: AppColors.statusInfo),
+              Icon(
+                Icons.chevron_right,
+                size: 13,
+                color: context.appColors.info,
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -75,7 +80,7 @@ class ProductRatingSection extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.gray900,
+                              color: context.appColors.textPrimary,
                             ),
                           ),
                           TextSpan(
@@ -83,7 +88,7 @@ class ProductRatingSection extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.w500,
-                              color: AppColors.gray400,
+                              color: context.appColors.textMuted,
                             ),
                           ),
                         ],
@@ -97,9 +102,9 @@ class ProductRatingSection extends StatelessWidget {
                         'productDetail.ratingTotalReviews',
                         namedArgs: {'count': '$totalReviews'},
                       ),
-                      fontSize: 10,
+                      style: context.appText.labelSmall,
                       fontWeight: FontWeight.w500,
-                      color: AppColors.gray600,
+                      color: context.appColors.textSecondary,
                     ),
                   ],
                 ),
@@ -112,11 +117,9 @@ class ProductRatingSection extends StatelessWidget {
                   onPressed: () {},
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(7),
-                    ),
+                    backgroundColor: context.appColors.accent,
+                    foregroundColor: context.appColors.surface,
+                    shape: RoundedRectangleBorder(borderRadius: AppRadii.smAll),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 6,
                       vertical: 4,
@@ -124,9 +127,9 @@ class ProductRatingSection extends StatelessWidget {
                   ),
                   child: AppText(
                     text: context.tr('productDetail.writeReview'),
-                    fontSize: 12,
+                    style: context.appText.labelMedium,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.white,
+                    color: context.appColors.onAccent,
                   ),
                 ),
               ),
@@ -144,15 +147,15 @@ class ProductRatingSection extends StatelessWidget {
           const SizedBox(height: 11),
           AppText(
             text: context.tr('productDetail.ratingByExperience'),
-            fontSize: 11,
+            style: context.appText.labelSmall,
             fontWeight: FontWeight.w700,
-            color: AppColors.gray900,
+            color: context.appColors.textPrimary,
           ),
           const SizedBox(height: 4),
           for (int i = 0; i < experienceRatings.length; i++) ...[
             _ExperienceRatingRow(data: experienceRatings[i]),
             if (i < experienceRatings.length - 1)
-              Divider(height: 7, color: AppColors.gray200),
+              Divider(height: 7, color: context.appColors.border),
           ],
         ],
       ),
@@ -182,12 +185,12 @@ class _RatingDistributionRow extends StatelessWidget {
             children: [
               AppText(
                 text: '$star',
-                fontSize: 10,
+                style: context.appText.labelSmall,
                 fontWeight: FontWeight.w500,
-                color: AppColors.gray700,
+                color: context.appColors.textSecondary,
               ),
               const SizedBox(width: 1),
-              Icon(Icons.star_rounded, color: AppColors.statusWarn, size: 10),
+              Icon(Icons.star_rounded, color: context.appColors.star, size: 10),
             ],
           ),
         ),
@@ -198,8 +201,10 @@ class _RatingDistributionRow extends StatelessWidget {
             child: LinearProgressIndicator(
               value: ratio,
               minHeight: 6,
-              backgroundColor: AppColors.gray200,
-              valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+              backgroundColor: context.appColors.border,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                context.appColors.accent,
+              ),
             ),
           ),
         ),
@@ -211,9 +216,9 @@ class _RatingDistributionRow extends StatelessWidget {
               'productDetail.ratingCount',
               namedArgs: {'count': '$count'},
             ),
-            fontSize: 10,
+            style: context.appText.labelSmall,
             fontWeight: FontWeight.w500,
-            color: AppColors.gray700,
+            color: context.appColors.textSecondary,
             textAlign: TextAlign.left,
           ),
         ),
@@ -248,9 +253,9 @@ class _ExperienceRatingRow extends StatelessWidget {
         children: [
           AppText(
             text: data.label,
-            fontSize: 11,
+            style: context.appText.labelSmall,
             fontWeight: FontWeight.w500,
-            color: AppColors.gray900,
+            color: context.appColors.textPrimary,
           ),
           const SizedBox(height: 3),
           Row(
@@ -259,9 +264,9 @@ class _ExperienceRatingRow extends StatelessWidget {
               const SizedBox(width: 6),
               AppText(
                 text: '${data.score.toStringAsFixed(1)}/5',
-                fontSize: 10,
+                style: context.appText.labelSmall,
                 fontWeight: FontWeight.w500,
-                color: AppColors.gray600,
+                color: context.appColors.textSecondary,
               ),
               const SizedBox(width: 3),
               AppText(
@@ -269,9 +274,9 @@ class _ExperienceRatingRow extends StatelessWidget {
                   'productDetail.ratingCountWithParens',
                   namedArgs: {'count': '${data.count}'},
                 ),
-                fontSize: 10,
+                style: context.appText.labelSmall,
                 fontWeight: FontWeight.w500,
-                color: AppColors.gray600,
+                color: context.appColors.textSecondary,
               ),
             ],
           ),
@@ -293,7 +298,7 @@ class _StarRow extends StatelessWidget {
         5,
         (_) => Icon(
           Icons.star_rounded,
-          color: AppColors.statusWarn,
+          color: context.appColors.star,
           size: starSize,
         ),
       ),

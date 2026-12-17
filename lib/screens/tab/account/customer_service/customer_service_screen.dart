@@ -74,7 +74,7 @@ class CustomerServiceScreen
           backgroundColor: Colors.white,
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
           gap: 10,
-          hintText: 'Write your message…',
+          hintText: 'Write your message...',
           hintColor: AppColors.gray400,
           textColor: AppColors.gray900,
           inputFillColor: AppColors.white,

@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
 import 'package:flutter/material.dart';
 
 /// Wraps a scrollable [child] and overlays a floating "back to top" button
@@ -52,21 +53,20 @@ class _BackToTopScopeState extends State<BackToTopScope> {
   }
 
   void _scrollToTop() {
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    final reduceMotion = AppMotion.reduced(context);
     if (reduceMotion) {
       widget.controller.jumpTo(0);
       return;
     }
     widget.controller.animateTo(
       0,
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeOutCubic,
+      duration: AppMotion.slow,
+      curve: AppMotion.curve,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
     return Stack(
       children: [
         widget.child,
@@ -77,12 +77,10 @@ class _BackToTopScopeState extends State<BackToTopScope> {
             ignoring: !_visible,
             child: AnimatedOpacity(
               opacity: _visible ? 1 : 0,
-              duration: reduceMotion
-                  ? Duration.zero
-                  : const Duration(milliseconds: 200),
-              curve: Curves.easeOutCubic,
+              duration: AppMotion.duration(context, AppMotion.fast),
+              curve: AppMotion.curve,
               child: Material(
-                color: AppColors.white,
+                color: context.appColors.surface,
                 elevation: 3,
                 shape: const CircleBorder(),
                 child: IconButton(
@@ -92,7 +90,7 @@ class _BackToTopScopeState extends State<BackToTopScope> {
                   ),
                   tooltip: context.tr('common.backToTop'),
                   icon: const Icon(Icons.keyboard_arrow_up_rounded),
-                  color: AppColors.gray900,
+                  color: context.appColors.textPrimary,
                   onPressed: _scrollToTop,
                 ),
               ),

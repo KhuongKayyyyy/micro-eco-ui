@@ -52,7 +52,8 @@ class ProductModel {
     final price = toDouble(json['price']);
     final discount = toDouble(json['discountPrice']);
 
-    final resolvedId = firstNonEmpty([
+    final resolvedId =
+        firstNonEmpty([
           json['id'],
           json['_id'],
           json['productId'],
@@ -121,7 +122,7 @@ class ProductModel {
     ProductModel(
       id: '4',
       name: 'Dell XPS 13 Laptop',
-      description: '13.3” FHD, Intel Core i7, 16GB RAM, 512GB SSD.',
+      description: '13.3-inch FHD, Intel Core i7, 16GB RAM, 512GB SSD.',
       image:
           'https://i.dell.com/sites/imagecontent/products/publishingimages/xps-13-9310-laptop/spi/ng/notebook-xps-13-9310-black-campaign-hero-504x350-ng.psd',
       price: 1299.00,

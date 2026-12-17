@@ -5,7 +5,9 @@ import 'package:ecommerce_app/model/article/article_model.dart';
 import 'package:get/get.dart';
 
 class ArticleService {
-  static Future<List<ArticleModel>> getArticlesByCategory(String categoryId) async {
+  static Future<List<ArticleModel>> getArticlesByCategory(
+    String categoryId,
+  ) async {
     final response = await Get.find<DioService>().get<List<dynamic>>(
       baseUrl: AppEnv.productServiceBaseUrl,
       path: ApiPath.articleByCategory.replaceAll('{categoryId}', categoryId),

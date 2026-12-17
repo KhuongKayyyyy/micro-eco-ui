@@ -1,9 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/components/general/app_button.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
 import 'package:ecommerce_app/data/service/product_service.dart';
 import 'package:ecommerce_app/screens/product/product_list/components/price_filter_pop_up.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -62,11 +63,11 @@ const List<String> kUsageNeedOptions = [
 
 const List<_AttrSection> _kAttributeSections = [
   _AttrSection(
-    'Nhu cầu sử dụng',
+    'filter.section.needs',
     ProductFilterQueryKeys.usageNeeds,
     kUsageNeedOptions,
   ),
-  _AttrSection('Chip xử lí', ProductFilterQueryKeys.chipset, [
+  _AttrSection('filter.section.chipset', ProductFilterQueryKeys.chipset, [
     'Snapdragon',
     'Apple A',
     'Mediatek Dimensity',
@@ -75,13 +76,12 @@ const List<_AttrSection> _kAttributeSections = [
     'Unisoc',
     'A19',
   ]),
-  _AttrSection('Loại điện thoại', ProductFilterQueryKeys.operatingSystem, [
-    'iPhone (iOS)',
-    'Android',
-    'Điện thoại phổ thông',
-    'iOS',
-  ]),
-  _AttrSection('Dung lượng RAM', ProductFilterQueryKeys.ram, [
+  _AttrSection(
+    'filter.section.phoneType',
+    ProductFilterQueryKeys.operatingSystem,
+    ['iPhone (iOS)', 'Android', 'Điện thoại phổ thông', 'iOS'],
+  ),
+  _AttrSection('filter.section.ram', ProductFilterQueryKeys.ram, [
     'Dưới 3 GB',
     '3 GB',
     '4 GB',
@@ -95,54 +95,65 @@ const List<_AttrSection> _kAttributeSections = [
     '12GB trở lên',
     '8G',
   ]),
-  _AttrSection('Bộ nhớ trong', ProductFilterQueryKeys.internalStorage, [
-    'Dưới 64 GB',
-    '64 GB',
-    '128 GB',
-    '256 GB',
-    '512 GB',
-    '1 TB',
-    '2 TB',
-    'Dưới 32GB',
-    '32GB và 64GB',
-    '128GB và 256GB',
-    'Trên 512GB',
-  ]),
-  _AttrSection('Tính năng đặc biệt', ProductFilterQueryKeys.specialFeatures, [
-    'Sạc không dây',
-    'Bảo mật vân tay',
-    'Nhận diện khuôn mặt',
-    'Kháng nước, kháng bụi',
-    'Hỗ trợ 5G',
-    'Điện thoại AI',
-    'Đi kèm bút cảm ứng',
-    'Pin khủng',
-    'Chế độ đọc sách',
-    'Chế độ cho trẻ em',
-  ]),
-  _AttrSection('Tính năng camera', ProductFilterQueryKeys.cameraFeatures, [
-    'Chụp xóa phông',
-    'Chụp góc rộng',
-    'Quay video 4K',
-    'Chụp Zoom xa',
-    'Chụp macro',
-    'Chống rung',
-    'Quay video 8K',
-    'Camera AI',
-    'Chụp ảnh chuyển động',
-    'Chụp đêm',
-  ]),
-  _AttrSection('Tần số quét', ProductFilterQueryKeys.refreshRate, [
-    '60Hz',
-    '120Hz',
-    '90Hz',
-    'Từ 144Hz trở lên',
-  ]),
-  _AttrSection('Kích thước màn hình', ProductFilterQueryKeys.screenSize, [
+  _AttrSection(
+    'filter.section.storage',
+    ProductFilterQueryKeys.internalStorage,
+    [
+      'Dưới 64 GB',
+      '64 GB',
+      '128 GB',
+      '256 GB',
+      '512 GB',
+      '1 TB',
+      '2 TB',
+      'Dưới 32GB',
+      '32GB và 64GB',
+      '128GB và 256GB',
+      'Trên 512GB',
+    ],
+  ),
+  _AttrSection(
+    'filter.section.specialFeatures',
+    ProductFilterQueryKeys.specialFeatures,
+    [
+      'Sạc không dây',
+      'Bảo mật vân tay',
+      'Nhận diện khuôn mặt',
+      'Kháng nước, kháng bụi',
+      'Hỗ trợ 5G',
+      'Điện thoại AI',
+      'Đi kèm bút cảm ứng',
+      'Pin khủng',
+      'Chế độ đọc sách',
+      'Chế độ cho trẻ em',
+    ],
+  ),
+  _AttrSection(
+    'filter.section.cameraFeatures',
+    ProductFilterQueryKeys.cameraFeatures,
+    [
+      'Chụp xóa phông',
+      'Chụp góc rộng',
+      'Quay video 4K',
+      'Chụp Zoom xa',
+      'Chụp macro',
+      'Chống rung',
+      'Quay video 8K',
+      'Camera AI',
+      'Chụp ảnh chuyển động',
+      'Chụp đêm',
+    ],
+  ),
+  _AttrSection(
+    'filter.section.refreshRate',
+    ProductFilterQueryKeys.refreshRate,
+    ['60Hz', '120Hz', '90Hz', 'Từ 144Hz trở lên'],
+  ),
+  _AttrSection('filter.section.screenSize', ProductFilterQueryKeys.screenSize, [
     'Trên 6 inch',
     'Dưới 6 inch',
   ]),
-  _AttrSection('Kiểu màn hình', ProductFilterQueryKeys.screenType, [
+  _AttrSection('filter.section.screenType', ProductFilterQueryKeys.screenType, [
     'Tai thỏ',
     'Tràn viền (Không khiếm khuyết)',
     'Màn hình gập',
@@ -150,7 +161,10 @@ const List<_AttrSection> _kAttributeSections = [
     'Đục lỗ (Nốt ruồi)',
     'Dynamic Island',
   ]),
-  _AttrSection('Công nghệ NFC', ProductFilterQueryKeys.nfc, ['Có', 'Không']),
+  _AttrSection('filter.section.nfc', ProductFilterQueryKeys.nfc, [
+    'Có',
+    'Không',
+  ]),
 ];
 
 class FilterPopUp extends StatefulWidget {
@@ -314,7 +328,7 @@ class _FilterPopUpState extends State<FilterPopUp> {
     return SafeArea(
       top: false,
       child: Material(
-        color: AppColors.white,
+        color: context.appColors.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         clipBehavior: Clip.antiAlias,
         child: SizedBox(
@@ -328,17 +342,18 @@ class _FilterPopUpState extends State<FilterPopUp> {
                     const SizedBox(width: 40),
                     Expanded(
                       child: AppText(
-                        text: 'Bộ lọc',
-                        fontSize: 18,
+                        text: tr('filter.title'),
+                        style: context.appText.titleLarge,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.gray900,
+                        color: context.appColors.textPrimary,
                         textAlign: TextAlign.center,
                       ),
                     ),
                     IconButton(
                       onPressed: () => Get.back(),
+                      tooltip: tr('filter.close'),
                       icon: const Icon(Icons.close_rounded),
-                      color: AppColors.gray700,
+                      color: context.appColors.textSecondary,
                     ),
                   ],
                 ),
@@ -350,17 +365,17 @@ class _FilterPopUpState extends State<FilterPopUp> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _sectionTitle('Khoảng giá'),
+                      _sectionTitle(tr('filter.section.price')),
                       const SizedBox(height: 10),
                       _priceBlock(context),
                       const SizedBox(height: 20),
-                      _sectionTitle('Trạng thái hàng'),
+                      _sectionTitle(tr('filter.section.stockStatus')),
                       const SizedBox(height: 10),
                       _stockChip(context),
                       const SizedBox(height: 8),
                       for (final section in _kAttributeSections) ...[
                         const SizedBox(height: 16),
-                        _sectionTitle(section.title),
+                        _sectionTitle(tr(section.title)),
                         const SizedBox(height: 10),
                         _chipWrap(section),
                       ],
@@ -375,13 +390,15 @@ class _FilterPopUpState extends State<FilterPopUp> {
                   children: [
                     Expanded(
                       child: AppButton(
-                        text: 'Thiết lập lại',
-                        color: AppColors.white,
-                        textColor: AppColors.gray900,
-                        border: Border.all(color: AppColors.gray300),
+                        text: tr('filter.reset'),
+                        color: context.appColors.surface,
+                        textColor: context.appColors.textPrimary,
+                        border: Border.all(
+                          color: context.appColors.borderStrong,
+                        ),
                         borderRadius: 12,
                         height: 50,
-                        fontSize: 16,
+                        style: context.appText.titleMedium,
                         fontWeight: FontWeight.w700,
                         onTap: _resetDraft,
                       ),
@@ -389,12 +406,12 @@ class _FilterPopUpState extends State<FilterPopUp> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: AppButton(
-                        text: 'Áp dụng',
-                        color: AppColors.primary,
-                        textColor: AppColors.white,
+                        text: tr('filter.apply'),
+                        color: context.appColors.accent,
+                        textColor: context.appColors.onAccent,
                         borderRadius: 12,
                         height: 50,
-                        fontSize: 16,
+                        style: context.appText.titleMedium,
                         fontWeight: FontWeight.w700,
                         onTap: _submitApply,
                       ),
@@ -412,9 +429,9 @@ class _FilterPopUpState extends State<FilterPopUp> {
   Widget _sectionTitle(String text) {
     return AppText(
       text: text,
-      fontSize: 15,
+      style: context.appText.bodyMedium,
       fontWeight: FontWeight.w700,
-      color: AppColors.gray900,
+      color: context.appColors.textPrimary,
     );
   }
 
@@ -422,9 +439,9 @@ class _FilterPopUpState extends State<FilterPopUp> {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.gray200),
+        color: context.appColors.surface,
+        borderRadius: AppRadii.lgAll,
+        border: Border.all(color: context.appColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -438,7 +455,7 @@ class _FilterPopUpState extends State<FilterPopUp> {
                   width: 32,
                   child: CircularProgressIndicator(
                     strokeWidth: 3,
-                    color: AppColors.primary,
+                    color: context.appColors.accent,
                   ),
                 ),
               ),
@@ -449,17 +466,17 @@ class _FilterPopUpState extends State<FilterPopUp> {
               children: [
                 AppText(
                   text: PriceRangeFilterHelper.formatVnPrice(0),
-                  fontSize: 13,
+                  style: context.appText.bodySmall,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.gray600,
+                  color: context.appColors.textSecondary,
                 ),
                 AppText(
                   text: PriceRangeFilterHelper.formatVnPrice(
                     _maxAvailablePrice,
                   ),
-                  fontSize: 13,
+                  style: context.appText.bodySmall,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.gray600,
+                  color: context.appColors.textSecondary,
                 ),
               ],
             ),
@@ -475,8 +492,8 @@ class _FilterPopUpState extends State<FilterPopUp> {
                 values: _selectedRange,
                 min: 0,
                 max: _maxAvailablePrice <= 0 ? 1.0 : _maxAvailablePrice,
-                activeColor: AppColors.primary,
-                inactiveColor: AppColors.gray200,
+                activeColor: context.appColors.accent,
+                inactiveColor: context.appColors.border,
                 labels: RangeLabels(
                   PriceRangeFilterHelper.formatVnPrice(_selectedRange.start),
                   PriceRangeFilterHelper.formatVnPrice(_selectedRange.end),
@@ -497,10 +514,10 @@ class _FilterPopUpState extends State<FilterPopUp> {
             ),
             const SizedBox(height: 6),
             AppText(
-              text: 'Hoặc nhập khoảng giá',
-              fontSize: 13,
+              text: tr('filter.orEnterRange'),
+              style: context.appText.bodySmall,
               fontWeight: FontWeight.w600,
-              color: AppColors.gray700,
+              color: context.appColors.textSecondary,
             ),
             const SizedBox(height: 8),
             Row(
@@ -510,9 +527,9 @@ class _FilterPopUpState extends State<FilterPopUp> {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: AppText(
                     text: '—',
-                    fontSize: 16,
+                    style: context.appText.titleMedium,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.gray500,
+                    color: context.appColors.textMuted,
                   ),
                 ),
                 Expanded(child: _moneyField(_maxField)),
@@ -532,12 +549,12 @@ class _FilterPopUpState extends State<FilterPopUp> {
       onEditingComplete: _applyParsedFieldsToRange,
       onSubmitted: (_) => _applyParsedFieldsToRange(),
       inputFormatters: [
-        FilteringTextInputFormatter.allow(RegExp(r'[\d\.\sđ]')),
+        FilteringTextInputFormatter.allow(RegExp(r'[\d\.\s\u0111]')),
       ],
       style: TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        color: AppColors.gray900,
+        color: context.appColors.textPrimary,
       ),
       decoration: InputDecoration(
         isDense: true,
@@ -546,18 +563,18 @@ class _FilterPopUpState extends State<FilterPopUp> {
           vertical: 12,
         ),
         filled: true,
-        fillColor: AppColors.white,
+        fillColor: context.appColors.surface,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.gray200),
+          borderRadius: AppRadii.mdAll,
+          borderSide: BorderSide(color: context.appColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.gray200),
+          borderRadius: AppRadii.mdAll,
+          borderSide: BorderSide(color: context.appColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.primary, width: 1.2),
+          borderRadius: AppRadii.mdAll,
+          borderSide: BorderSide(color: context.appColors.accent, width: 1.2),
         ),
       ),
     );
@@ -622,19 +639,23 @@ class _FilterPopUpState extends State<FilterPopUp> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: selected
-                ? AppColors.primary.withValues(alpha: 0.1)
-                : AppColors.white,
+                ? context.appColors.accent.withValues(alpha: 0.1)
+                : context.appColors.surface,
             borderRadius: BorderRadius.circular(100),
             border: Border.all(
-              color: selected ? AppColors.primary : AppColors.gray300,
+              color: selected
+                  ? context.appColors.accent
+                  : context.appColors.borderStrong,
               width: 1,
             ),
           ),
           child: AppText(
             text: label,
-            fontSize: 13,
+            style: context.appText.bodySmall,
             fontWeight: FontWeight.w600,
-            color: selected ? AppColors.primary : AppColors.gray900,
+            color: selected
+                ? context.appColors.accent
+                : context.appColors.textPrimary,
           ),
         ),
       ),

@@ -1,7 +1,8 @@
 import 'package:ecommerce_app/screens/product/product_list/components/article.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
 import 'package:ecommerce_app/model/article/article_model.dart';
 
 class ArticleList extends StatelessWidget {
@@ -27,23 +28,23 @@ class ArticleList extends StatelessWidget {
           children: [
             Expanded(
               child: AppText(
-                text: 'Tin tức liên quan',
-                fontSize: 32 / 2,
+                text: tr('productList.relatedNews'),
+                style: context.appText.titleMedium,
                 fontWeight: FontWeight.w700,
-                color: AppColors.gray900,
+                color: context.appColors.textPrimary,
               ),
             ),
             TextButton(
               onPressed: onSeeAllTap,
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.statusInfo,
+                foregroundColor: context.appColors.info,
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Row(
-                children: const [
-                  Text('Xem tất cả'),
+                children: [
+                  Text(tr('productList.viewAll')),
                   SizedBox(width: 2),
                   Icon(Icons.chevron_right_rounded, size: 18),
                 ],
