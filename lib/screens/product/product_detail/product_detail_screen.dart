@@ -1,9 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:ecommerce_app/common/services/compare_controller.dart';
 import 'package:ecommerce_app/common/utils/price_format.dart';
 import 'package:ecommerce_app/components/base/base_screen.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
 import 'package:ecommerce_app/components/general/back_to_top_scope.dart';
 import 'package:ecommerce_app/components/general/global_app_bar.dart';
+import 'package:ecommerce_app/components/product/compare_tray.dart';
+import 'package:ecommerce_app/model/product/compare_model.dart';
+import 'package:ecommerce_app/model/product/product_detail_model.dart';
 import 'package:ecommerce_app/screens/product/product_detail/components/product_detail_header.dart';
 import 'package:ecommerce_app/screens/product/product_detail/components/product_rating_section.dart';
 import 'package:ecommerce_app/screens/product/product_detail/components/purchase_widgets.dart';
@@ -51,9 +55,23 @@ class ProductDetailScreen extends BaseScreen<ProductDetailScreenController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ProductDetailHeader(
-                detail: detail,
-                selectedColorImage: controller.selectedColorImage.value,
+              Builder(
+                builder: (context) {
+                  final compare = Get.find<CompareController>();
+                  return Obx(() {
+                    final inCompare = compare.items.any(
+                      (e) => e.productId == detail.id,
+                    );
+                    return ProductDetailHeader(
+                      detail: detail,
+                      selectedColorImage: controller.selectedColorImage.value,
+                      isInCompare: inCompare,
+                      onSpecsTap: () =>
+                          controller.scrollToSection(controller.specsKey),
+                      onCompareTap: () => compare.toggle(_compareItem(detail)),
+                    );
+                  });
+                },
               ),
               const SizedBox(height: 8),
               ProductPriceStockBlock(
@@ -141,6 +159,16 @@ class ProductDetailScreen extends BaseScreen<ProductDetailScreenController> {
     });
   }
 
+  CompareTrayItem _compareItem(ProductDetailModel detail) {
+    return CompareTrayItem(
+      productId: detail.id,
+      name: detail.name,
+      image: detail.images.isNotEmpty ? detail.images.first : '',
+      price: controller.displayPrice,
+      categoryId: detail.category?.id,
+    );
+  }
+
   @override
   PreferredSizeWidget? buildAppBar(BuildContext context) {
     return GlobalAppBar(title: context.tr('productDetail.title'));
@@ -154,9 +182,14 @@ class ProductDetailScreen extends BaseScreen<ProductDetailScreenController> {
       controller.selectedColorIndex.value;
       if (detail == null) return const SizedBox.shrink();
       final canPurchase = controller.canPurchase;
-      return SafeArea(
-        top: false,
-        child: Container(
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Compare tray sits above the sticky purchase bar.
+          const CompareTray(safeAreaBottom: false),
+          SafeArea(
+            top: false,
+            child: Container(
           padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
           decoration: BoxDecoration(
             color: context.appColors.surface,
@@ -210,7 +243,9 @@ class ProductDetailScreen extends BaseScreen<ProductDetailScreenController> {
               ),
             ],
           ),
-        ),
+            ),
+          ),
+        ],
       );
     });
   }

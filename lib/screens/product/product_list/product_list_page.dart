@@ -2,6 +2,7 @@ import 'package:ecommerce_app/components/base/base_screen.dart';
 import 'package:ecommerce_app/components/general/app_button.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
 import 'package:ecommerce_app/components/general/back_to_top_scope.dart';
+import 'package:ecommerce_app/components/product/compare_tray.dart';
 import 'package:ecommerce_app/components/product/product_item.dart';
 import 'package:ecommerce_app/model/product/product_model.dart';
 import 'package:ecommerce_app/screens/product/product_detail/components/purchase_widgets.dart';
@@ -36,6 +37,12 @@ class ProductListPage extends BaseScreen<ProductListPageController> {
       ),
       centerTitle: true,
     );
+  }
+
+  /// Compare tray sits under the content, above the tab bar.
+  @override
+  Widget? buildBottomNavigationBar(BuildContext context) {
+    return const CompareTray();
   }
 
   @override
@@ -201,6 +208,7 @@ class ProductListPage extends BaseScreen<ProductListPageController> {
                     final product = controller.products[index];
                     return ProductItem(
                       product: product,
+                      enableCompare: true,
                       onTap: () => controller.goToProductDetail(product.id),
                     );
                   }, childCount: controller.products.length),

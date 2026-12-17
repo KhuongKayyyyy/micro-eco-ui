@@ -134,9 +134,11 @@ All rules from 06 apply: ASCII-only Dart, `tr()` keys in en.json + vi.json, toke
   - `rating-summary` (used for detail `averageRating/totalReviews`) counts every status incl. REJECTED, so it can differ from the client histogram.
 - Not done: edit/delete own review, My reviews screen, image upload (BE takes image URLs only).
 
-### Phase 8 - Compare
+### Phase 8 - Compare (DONE 2026-12-18)
 - "So sanh" button on PDP + checkbox on ProductItem long-press -> `CompareTray` (floating bottom bar, up to 3 thumbnails, "So sanh ngay", clear).
 - `CompareScreen` (new): sticky product header columns, spec rows grouped (`productDetail.specGroup.*`), "highlight differences" toggle; `GET products/compare?ids=`.
+- Done: `CompareController` (app-wide, in memory, max 3, same-root-category rule with replace dialog), compare toggle + long-press on `ProductItem` (ProductList, Search results), PDP header "Compare" + "Specs" scroll, `CompareTray` on ProductList / Search results / above the PDP purchase bar, `/compare` `CompareScreen` (highlight + only-differences switches, Add to cart with first in-stock SKU), 31 `compare.*` keys.
+- BE findings (productService `ProductController.compare` -> `ProductServiceImpl.compare`): `@RequestParam List<String> ids` accepts `ids=a,b` and `ids=a&ids=b`; response `{products: [{id, name, brandName, categoryName, price, thumbnail, averageRating, attributes[{group,name,value}]}]}` (no `categoryId`, no SKUs, no list price). No max count and no same-category check (enforced in the app). Uses `repository.findAllById`, so unknown ids are dropped silently and the order is not guaranteed. Brand/category fall back to "Unknown" when missing. `averageRating` comes from reviewService per product (null when down). `ProductSummaryResponse` (grids) has no category, so the category rule only applies when the PDP adds the item.
 
 ### Phase 9 - PDP data cleanup (DONE 2026-12-17)
 - Storage options from `configs[]` (no regex), colour tiles from `variants[]` with real `price/listPrice/stockQuantity`; "Con hang / Het hang / Chi con n" label; disable buy when stock 0; `averageRating/totalReviews` in header.

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
 import 'package:ecommerce_app/components/general/back_to_top_scope.dart';
 import 'package:ecommerce_app/components/general/empty_state.dart';
+import 'package:ecommerce_app/components/product/compare_tray.dart';
 import 'package:ecommerce_app/components/product/product_item.dart';
 import 'package:ecommerce_app/components/search/search_widgets.dart';
 import 'package:ecommerce_app/constants/app_design_tokens.dart';
@@ -74,6 +75,7 @@ class SearchResultsScreen extends GetView<SearchResultsController> {
           ),
         ),
       ),
+      bottomNavigationBar: const CompareTray(),
       body: SafeArea(
         top: false,
         child: BackToTopScope(
@@ -236,6 +238,7 @@ class SearchResultsScreen extends GetView<SearchResultsController> {
                         final product = items[index];
                         return ProductItem(
                           product: product,
+                          enableCompare: true,
                           onTap: () =>
                               controller.goToProductDetail(product.id),
                         );

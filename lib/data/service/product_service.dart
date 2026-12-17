@@ -4,6 +4,7 @@ import 'package:ecommerce_app/constants/app_env.dart';
 import 'package:ecommerce_app/data/dio/dio_service.dart';
 import 'package:ecommerce_app/model/product/favorite_product.dart';
 import 'package:ecommerce_app/data/service/product_category_service.dart';
+import 'package:ecommerce_app/model/product/compare_model.dart';
 import 'package:ecommerce_app/model/product/product_detail_model.dart';
 import 'package:ecommerce_app/model/product/product_catergory.dart';
 import 'package:ecommerce_app/model/product/product_model.dart';
@@ -153,5 +154,20 @@ class ProductService {
     );
 
     return ProductDetailModel.fromJson(response);
+  }
+
+  /// `GET api/v1/products/compare?ids=a,b`. Unknown ids are dropped by the
+  /// backend and the order is not guaranteed, so callers reorder by id.
+  static Future<List<CompareProduct>> compareProducts(List<String> ids) async {
+    final clean = ids.map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    if (clean.isEmpty) return const [];
+
+    final response = await Get.find<DioService>().get<Map<String, dynamic>>(
+      baseUrl: AppEnv.apiBaseUrl,
+      path: ApiPath.productCompare,
+      parameters: {'ids': clean.join(',')},
+    );
+
+    return CompareProduct.listFromResponse(response);
   }
 }

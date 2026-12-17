@@ -1,10 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:ecommerce_app/common/services/compare_controller.dart';
 import 'package:ecommerce_app/common/utils/price_format.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
 import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:ecommerce_app/constants/app_semantic_colors.dart';
+import 'package:ecommerce_app/model/product/compare_model.dart';
 import 'package:ecommerce_app/model/product/product_model.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart' hide Trans;
 
 class ProductItem extends StatelessWidget {
   const ProductItem({
@@ -13,12 +16,17 @@ class ProductItem extends StatelessWidget {
     this.isFavorite = false,
     this.onFavoriteTap,
     this.onTap,
+    this.enableCompare = false,
   });
 
   final ProductModel product;
   final bool isFavorite;
   final VoidCallback? onFavoriteTap;
   final VoidCallback? onTap;
+
+  /// Shows the compare toggle (and long-press to compare). Turn on where the
+  /// compare tray is visible (ProductList, Search results).
+  final bool enableCompare;
 
   bool get _hasDiscount =>
       product.discountPrice > 0 && product.discountPrice < product.price;
@@ -53,6 +61,55 @@ class ProductItem extends StatelessWidget {
     );
   }
 
+  CompareTrayItem get _compareItem => CompareTrayItem(
+    productId: product.id,
+    name: product.name,
+    image: product.image,
+    price: _displayPrice,
+  );
+
+  bool get _compareAvailable =>
+      enableCompare &&
+      product.id.trim().isNotEmpty &&
+      Get.isRegistered<CompareController>();
+
+  void _toggleCompare() {
+    if (!_compareAvailable) return;
+    Get.find<CompareController>().toggle(_compareItem);
+  }
+
+  Widget _compareButton(BuildContext context) {
+    final colors = context.appColors;
+    final compare = Get.find<CompareController>();
+    return Obx(() {
+      final selected = compare.items.any((e) => e.productId == product.id);
+      return IconButton(
+        constraints: const BoxConstraints(
+          minWidth: AppSizes.minTouchTarget,
+          minHeight: AppSizes.minTouchTarget,
+        ),
+        padding: EdgeInsets.zero,
+        tooltip: context.tr(selected ? 'compare.remove' : 'compare.add'),
+        isSelected: selected,
+        onPressed: _toggleCompare,
+        icon: Container(
+          height: 32,
+          width: 32,
+          decoration: BoxDecoration(
+            color: selected ? colors.info : colors.surface,
+            borderRadius: AppRadii.mdAll,
+            boxShadow: AppShadows.card(colors.shadow),
+          ),
+          child: Icon(
+            selected ? Icons.check_rounded : Icons.compare_arrows_rounded,
+            size: AppSizes.iconSm,
+            color: selected ? colors.surface : colors.info,
+          ),
+        ),
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
@@ -61,6 +118,7 @@ class ProductItem extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
+      onLongPress: _compareAvailable ? _toggleCompare : null,
       borderRadius: AppRadii.lgAll,
       child: Container(
         decoration: BoxDecoration(
@@ -147,6 +205,12 @@ class ProductItem extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (_compareAvailable)
+                      Positioned(
+                        top: AppSizes.minTouchTarget - 4,
+                        right: 0,
+                        child: _compareButton(context),
+                      ),
                   ],
                 ),
               ),

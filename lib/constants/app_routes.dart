@@ -45,6 +45,7 @@ class AppRoutes {
   static const String productDetail = '/productDetail';
   static const String reviews = '/reviews';
   static const String writeReview = '/writeReview';
+  static const String compare = '/compare';
 
   //checkout routes (root navigator)
   static const String checkout = '/checkout';

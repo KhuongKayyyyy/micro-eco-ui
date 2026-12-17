@@ -12,10 +12,19 @@ class ProductDetailHeader extends StatefulWidget {
     super.key,
     required this.detail,
     this.selectedColorImage,
+    this.onSpecsTap,
+    this.onCompareTap,
+    this.isInCompare = false,
   });
 
   final ProductDetailModel detail;
   final String? selectedColorImage;
+
+  /// Scrolls to the spec table.
+  final VoidCallback? onSpecsTap;
+  /// Adds/removes this product from the compare tray.
+  final VoidCallback? onCompareTap;
+  final bool isInCompare;
 
   @override
   State<ProductDetailHeader> createState() => _ProductDetailHeaderState();
@@ -281,7 +290,11 @@ class _ProductDetailHeaderState extends State<ProductDetailHeader> {
           total: widget.detail.totalReviews,
         ),
         const SizedBox(height: 6),
-        const _HeaderActionRow(),
+        _HeaderActionRow(
+          onSpecsTap: widget.onSpecsTap,
+          onCompareTap: widget.onCompareTap,
+          isInCompare: widget.isInCompare,
+        ),
       ],
     );
   }
@@ -295,12 +308,21 @@ class _ProductDetailHeaderState extends State<ProductDetailHeader> {
 }
 
 class _HeaderActionRow extends StatelessWidget {
-  const _HeaderActionRow();
+  const _HeaderActionRow({
+    this.onSpecsTap,
+    this.onCompareTap,
+    this.isInCompare = false,
+  });
+
+  final VoidCallback? onSpecsTap;
+  final VoidCallback? onCompareTap;
+  final bool isInCompare;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
+        // Favorite and Q&A are not wired yet (see plan, Phase 9 note).
         _HeaderActionItem(
           icon: Icons.favorite_border_rounded,
           text: context.tr('productDetail.favorite'),
@@ -314,6 +336,15 @@ class _HeaderActionRow extends StatelessWidget {
         _HeaderActionItem(
           icon: Icons.tune_rounded,
           text: context.tr('productDetail.specs'),
+          onTap: onSpecsTap,
+        ),
+        const _HeaderActionDivider(),
+        _HeaderActionItem(
+          icon: isInCompare ? Icons.check_rounded : Icons.compare_arrows_rounded,
+          text: context.tr(isInCompare ? 'compare.inTray' : 'compare.action'),
+          tooltip: context.tr(isInCompare ? 'compare.remove' : 'compare.add'),
+          onTap: onCompareTap,
+          selected: isInCompare,
         ),
       ],
     );
@@ -321,26 +352,60 @@ class _HeaderActionRow extends StatelessWidget {
 }
 
 class _HeaderActionItem extends StatelessWidget {
-  const _HeaderActionItem({required this.icon, required this.text});
+  const _HeaderActionItem({
+    required this.icon,
+    required this.text,
+    this.tooltip,
+    this.onTap,
+    this.selected = false,
+  });
 
   final IconData icon;
   final String text;
+  final String? tooltip;
+  final VoidCallback? onTap;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
+    final content = SizedBox(
+      height: AppSizes.minTouchTarget,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(icon, size: 17, color: context.appColors.info),
           const SizedBox(width: 3),
-          AppText(
-            text: text,
-            style: context.appText.labelSmall,
-            fontWeight: FontWeight.w500,
-            color: context.appColors.info,
+          Flexible(
+            child: AppText(
+              text: text,
+              style: context.appText.labelSmall,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: context.appColors.info,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
+      ),
+    );
+    if (onTap == null) return Expanded(child: content);
+    return Expanded(
+      child: Tooltip(
+        message: tooltip ?? text,
+        child: Semantics(
+          button: true,
+          selected: selected,
+          label: tooltip ?? text,
+          excludeSemantics: true,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: AppRadii.smAll,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: content,
+            ),
+          ),
+        ),
       ),
     );
   }

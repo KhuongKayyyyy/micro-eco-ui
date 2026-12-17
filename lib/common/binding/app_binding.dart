@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:ecommerce_app/common/services/compare_controller.dart';
 import 'package:ecommerce_app/common/services/snack_bar_service.dart';
 import 'package:ecommerce_app/common/theme/theme_service.dart';
 import 'package:ecommerce_app/common/services/navigation_payload_store.dart';
@@ -14,6 +15,7 @@ class AppBinding extends Bindings {
     Get.lazyPut(() => DioService(), fenix: true);
     Get.lazyPut(() => NavigationPayloadStore(), fenix: true);
     Get.lazyPut(() => AuthService(), fenix: true);
+    Get.put(CompareController(), permanent: true);
 
     // Single app-level listener: a signed-in user lost the session.
     if (Get.isRegistered<AuthSession>()) {

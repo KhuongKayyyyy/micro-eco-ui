@@ -15,6 +15,8 @@ import 'package:ecommerce_app/screens/checkout/checkout_screen_controller.dart';
 import 'package:ecommerce_app/screens/checkout/order_success_screen.dart';
 import 'package:ecommerce_app/screens/notifications/notification_screen.dart';
 import 'package:ecommerce_app/screens/notifications/notification_screen_controller.dart';
+import 'package:ecommerce_app/screens/product/compare/compare_screen.dart';
+import 'package:ecommerce_app/screens/product/compare/compare_screen_controller.dart';
 import 'package:ecommerce_app/screens/product/product_detail/product_detail_screen.dart';
 import 'package:ecommerce_app/screens/product/product_detail/product_detail_screen_controller.dart';
 import 'package:ecommerce_app/screens/product/product_list/product_list_page.dart';
@@ -212,6 +214,15 @@ class AppPages {
       page: () => const ProductDetailScreen(),
       binding: BindingsBuilder(() {
         Get.lazyPut(() => ProductDetailScreenController(), fenix: true);
+      }),
+    ),
+
+    //compare page (root navigator)
+    GetPage(
+      name: AppRoutes.compare,
+      page: () => const CompareScreen(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut(() => CompareScreenController());
       }),
     ),
 

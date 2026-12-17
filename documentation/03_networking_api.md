@@ -67,7 +67,8 @@ Base = gateway unless stated. Implemented in the UI today are the catalog rows; 
 | `searchProducts` | GET `api/v1/search/products?keyword&brandId&categoryId&minPrice&maxPrice&sortBy(price|name)&sortDirection&page&size` -> `{items[{productId,name,brandName,categoryName,thumbnail,price}], total, page, size}` | `SearchService.searchProducts` (falls back to the catalog when empty) |
 | `searchSuggest` / `searchTrendingKeywords` | GET `api/v1/search/suggest?keyword=` -> `{suggestions: [String]}`; GET `api/v1/search/trending-keywords` -> `{items[{keyword, hits}]}` | `SearchService.suggestKeywords` / `trendingKeywords` |
 | `searchFilterMetadata` | GET `api/v1/search/filter-metadata` -> `{brands, categories, minPrice, maxPrice}` (names only) | defined, not used |
-| `productById`, `productConfigs`, `productCompare` | `api/v1/products...` | planned |
+| `productById`, `productConfigs` | `api/v1/products...` | planned |
+| `productCompare` | `GET api/v1/products/compare?ids=a,b` (also `ids=a&ids=b`) -> `{products: [{id, name, brandName, categoryName, price, thumbnail, averageRating, attributes: [{group, name, value}]}]}` | used (`ProductService.compareProducts`, Phase 8). No max count, no category check, unknown ids silently dropped, order not guaranteed (`findAllById`) -> the app reorders by tray order and drops missing ids from the tray. |
 | `brands` / `brandById` / `brandByCategory` | GET `brand`, `brand/{id}`, `brand/by-category/{categoryId}` | `BrandService` |
 | `rootProductCategories` / `productCategoryById` / `productCategories` / `productCategoriesByParent` | GET `product-categories/rootCategory`, `product-categories/{id}`, `product-categories`, `product-categories/byParent/{parentId}` | `ProductCategoryService` |
 | `articleByCategory` | GET `articles/by-category/{categoryId}` | `ArticleService` |
