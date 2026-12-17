@@ -14,10 +14,12 @@ Lists the JSON keys the client reads — this is the **contract with the backend
 | category, brand | `category`, `brand` | **strings** (not objects) |
 `ProductModel.mockProducts` — 5 sample products (iPhone 14 Pro, Galaxy Watch 5, Sony XM5, Dell XPS 13, AirPods Pro).
 
-### `ProductDetailModel` (`GET products/{id}`)
-`id, name, description, price, videoURL (→ videoUrl), brand {id,name,image}, category {id,name,image,parentId}, attributes [{group,name,value}], variants [{name, value?, image}], images [string]`.
-- `variants` = **color** variants; `value` holds the price as a string (e.g. `"25.990.000đ"`) → the controller extracts the digits.
-- **Storage** variants = other ProductDetailModels sharing the same base name, fetched via `products/storage-variants?name=`.
+### `ProductDetailModel` (`GET api/v1/products/{id}/detail` → `ProductDetailResponse`)
+`id, name, description, price (= salePrice), listPrice, discountPercent, videoURL (→ videoUrl), brand {id,name} (from brandId/brandName), category {id,name} (from categoryId/categoryName), configName, configs [ProductDetailConfig], stockQuantity (int?), averageRating (double?), totalReviews, warrantyMonths, attributes [{group,name,value}], variants [ProductDetailVariant], images [string]`.
+- `ProductDetailConfig {productId, configName, price, selected}` = other configurations (e.g. storage) of the same `groupKey`, sorted by price; includes the current one (`selected=true`).
+- `ProductDetailVariant {sku, color, price, listPrice, image, stockQuantity (int?)}` = one sellable SKU (colour) of this configuration.
+- `stockQuantity` (product and SKU) is null when inventoryService is down (Feign fallback) → treat as unknown. `averageRating` is null when reviewService is down; `totalReviews` is then 0.
+- `subCategoryIds`, `groupKey`, `status` and `additionalPrice` are not parsed (not used by the UI).
 
 ### `ProductCategory` (`product_catergory.dart` — file name misspelled)
 `id, name, image, parentId?, parentName?`. Mock tree: `0 Electronics` → `1 Smartphones, 2 Watch, 3 Headphones` → level 2 (10–12, 20–21, 30–32). Helpers `electronicsRootCategories`, `subCategoriesOf(id)`.

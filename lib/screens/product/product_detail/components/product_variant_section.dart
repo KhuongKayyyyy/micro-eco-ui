@@ -5,11 +5,12 @@ import 'package:ecommerce_app/constants/app_semantic_colors.dart';
 import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:flutter/material.dart';
 
+/// One configuration tile (label = backend `configName`).
 class ProductStorageOption {
-  const ProductStorageOption({required this.label, required this.selected});
+  const ProductStorageOption({required this.label, required this.price});
 
   final String label;
-  final bool selected;
+  final double price;
 }
 
 class ProductColorOption {
@@ -17,13 +18,15 @@ class ProductColorOption {
     required this.name,
     required this.image,
     required this.price,
-    required this.selected,
+    required this.outOfStock,
   });
 
   final String name;
   final String image;
   final double price;
-  final bool selected;
+
+  /// Stock is known to be 0: the tile looks disabled but stays selectable.
+  final bool outOfStock;
 }
 
 class ProductVariantSection extends StatelessWidget {
@@ -74,6 +77,7 @@ class ProductVariantSection extends StatelessWidget {
                       width: itemWidth,
                       child: _StorageItem(
                         label: storageOptions[i].label,
+                        price: storageOptions[i].price,
                         selected: i == selectedStorageIndex,
                         onTap: () => onStorageTap(i),
                       ),
@@ -120,9 +124,15 @@ class ProductVariantSection extends StatelessWidget {
 }
 
 class _StorageItem extends StatelessWidget {
-  const _StorageItem({required this.label, required this.selected, this.onTap});
+  const _StorageItem({
+    required this.label,
+    required this.price,
+    required this.selected,
+    this.onTap,
+  });
 
   final String label;
+  final double price;
   final bool selected;
   final VoidCallback? onTap;
 
@@ -140,7 +150,8 @@ class _StorageItem extends StatelessWidget {
             AnimatedContainer(
               duration: AppMotion.duration(context, AppMotion.fast),
               curve: AppMotion.curve,
-              height: 52,
+              constraints: const BoxConstraints(minHeight: 52),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: context.appColors.surface,
@@ -152,11 +163,26 @@ class _StorageItem extends StatelessWidget {
                   width: selected ? 2 : 1.2,
                 ),
               ),
-              child: AppText(
-                text: label,
-                style: context.appText.bodyMedium,
-                fontWeight: FontWeight.w700,
-                color: context.appColors.textPrimary,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppText(
+                    text: label,
+                    style: context.appText.bodyMedium,
+                    fontWeight: FontWeight.w700,
+                    color: context.appColors.textPrimary,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                  ),
+                  if (price > 0)
+                    AppText(
+                      text: formatPrice(price),
+                      style: context.appText.labelSmall,
+                      fontWeight: FontWeight.w500,
+                      color: context.appColors.textSecondary,
+                      maxLines: 1,
+                    ),
+                ],
               ),
             ),
             Positioned(
@@ -198,13 +224,16 @@ class _ColorItem extends StatelessWidget {
   final bool selected;
   final VoidCallback? onTap;
 
-  String _formatPrice(double price) => formatPrice(price);
-
   @override
   Widget build(BuildContext context) {
+    final muted = option.outOfStock;
+    final colors = context.appColors;
     return Semantics(
       button: true,
       selected: selected,
+      label: muted
+          ? '${option.name}, ${context.tr('productDetail.outOfStock')}'
+          : null,
       child: InkWell(
         onTap: onTap,
         borderRadius: AppRadii.mdAll,
@@ -216,18 +245,18 @@ class _ColorItem extends StatelessWidget {
               curve: AppMotion.curve,
               padding: const EdgeInsets.fromLTRB(7, 7, 7, 7),
               decoration: BoxDecoration(
-                color: context.appColors.surface,
+                color: muted ? colors.surfaceMuted : colors.surface,
                 borderRadius: AppRadii.mdAll,
                 border: Border.all(
-                  color: selected
-                      ? context.appColors.danger
-                      : context.appColors.border,
+                  color: selected ? colors.danger : colors.border,
                   width: selected ? 2 : 1.2,
                 ),
               ),
               child: Row(
                 children: [
-                  ClipRRect(
+                  Opacity(
+                    opacity: muted ? 0.45 : 1,
+                    child: ClipRRect(
                     borderRadius: AppRadii.smAll,
                     child: Image.network(
                       option.image,
@@ -246,6 +275,7 @@ class _ColorItem extends StatelessWidget {
                       ),
                     ),
                   ),
+                  ),
                   const SizedBox(width: 7),
                   Expanded(
                     child: Column(
@@ -255,14 +285,22 @@ class _ColorItem extends StatelessWidget {
                           text: option.name,
                           style: context.appText.labelMedium,
                           fontWeight: FontWeight.w700,
-                          color: context.appColors.textPrimary,
+                          color: muted
+                              ? colors.textMuted
+                              : colors.textPrimary,
+                          maxLines: 1,
                         ),
                         const SizedBox(height: 1),
                         AppText(
-                          text: _formatPrice(option.price),
+                          text: muted
+                              ? context.tr('productDetail.outOfStock')
+                              : formatPrice(option.price),
                           style: context.appText.labelMedium,
                           fontWeight: FontWeight.w500,
-                          color: context.appColors.textSecondary,
+                          color: muted
+                              ? colors.textMuted
+                              : colors.textSecondary,
+                          maxLines: 1,
                         ),
                       ],
                     ),

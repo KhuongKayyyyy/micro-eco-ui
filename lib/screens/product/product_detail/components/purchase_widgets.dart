@@ -56,7 +56,8 @@ class ProductSectionTabs extends StatelessWidget {
   }
 }
 
-/// Primary call-to-action button of the purchase bar.
+/// Primary call-to-action button of the purchase bar (disabled when
+/// [onTap] is null).
 class PurchaseFilledButton extends StatelessWidget {
   const PurchaseFilledButton({super.key, required this.text, this.onTap});
 
@@ -66,8 +67,10 @@ class PurchaseFilledButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final enabled = onTap != null;
     return Semantics(
       button: true,
+      enabled: enabled,
       label: text,
       excludeSemantics: true,
       child: InkWell(
@@ -77,13 +80,14 @@ class PurchaseFilledButton extends StatelessWidget {
           height: AppSizes.minTouchTarget,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: colors.accent,
+            color: enabled ? colors.accent : colors.surfaceMuted,
             borderRadius: AppRadii.mdAll,
+            border: enabled ? null : Border.all(color: colors.border),
           ),
           child: AppText(
             text: text,
             style: context.appText.labelLarge,
-            color: colors.onAccent,
+            color: enabled ? colors.onAccent : colors.textMuted,
             maxLines: 1,
           ),
         ),
@@ -108,8 +112,11 @@ class PurchaseIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final enabled = onTap != null;
+    final tint = enabled ? colors.accent : colors.textMuted;
     return Semantics(
       button: true,
+      enabled: enabled,
       label: tooltip,
       excludeSemantics: true,
       child: Tooltip(
@@ -122,11 +129,14 @@ class PurchaseIconButton extends StatelessWidget {
             height: AppSizes.minTouchTarget,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: colors.surface,
+              color: enabled ? colors.surface : colors.surfaceMuted,
               borderRadius: AppRadii.mdAll,
-              border: Border.all(color: colors.accent, width: 1.3),
+              border: Border.all(
+                color: enabled ? colors.accent : colors.border,
+                width: 1.3,
+              ),
             ),
-            child: Icon(icon, color: colors.accent, size: AppSizes.iconMd),
+            child: Icon(icon, color: tint, size: AppSizes.iconMd),
           ),
         ),
       ),

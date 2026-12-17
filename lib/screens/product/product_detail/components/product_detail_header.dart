@@ -159,7 +159,6 @@ class _ProductDetailHeaderState extends State<ProductDetailHeader> {
   Widget build(BuildContext context) {
     final hasImage = _images.isNotEmpty;
     final currentImage = _activeImage?.trim() ?? '';
-    final reviewCount = _mockReviewCount(widget.detail.id);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,16 +210,18 @@ class _ProductDetailHeaderState extends State<ProductDetailHeader> {
                 ),
               ),
               Positioned(
-                left: 7,
+                left: 0,
                 child: _ArrowButton(
                   icon: Icons.chevron_left,
+                  tooltip: context.tr('productDetail.previousImage'),
                   onTap: _prevImage,
                 ),
               ),
               Positioned(
-                right: 7,
+                right: 0,
                 child: _ArrowButton(
                   icon: Icons.chevron_right,
+                  tooltip: context.tr('productDetail.nextImage'),
                   onTap: _nextImage,
                 ),
               ),
@@ -275,39 +276,14 @@ class _ProductDetailHeaderState extends State<ProductDetailHeader> {
           maxLines: 2,
         ),
         const SizedBox(height: 4),
-        Row(
-          children: [
-            Icon(Icons.star_rounded, color: context.appColors.star, size: 17),
-            const SizedBox(width: 4),
-            AppText(
-              text: '5.0',
-              style: context.appText.labelSmall,
-              fontWeight: FontWeight.w800,
-              color: context.appColors.textPrimary,
-            ),
-            const SizedBox(width: 6),
-            AppText(
-              text: context.tr(
-                'productDetail.reviewCount',
-                namedArgs: {'count': '$reviewCount'},
-              ),
-              style: context.appText.labelSmall,
-              fontWeight: FontWeight.w500,
-              color: context.appColors.textSecondary,
-            ),
-          ],
+        _RatingSummaryRow(
+          average: widget.detail.averageRating,
+          total: widget.detail.totalReviews,
         ),
         const SizedBox(height: 6),
         const _HeaderActionRow(),
       ],
     );
-  }
-
-  int _mockReviewCount(String seed) {
-    final value = seed.trim().isEmpty
-        ? DateTime.now().millisecond
-        : seed.codeUnits.fold<int>(0, (a, b) => a + b);
-    return (value % 80) + 20;
   }
 
   String? _defaultImageFromColorOrGallery() {
@@ -384,26 +360,95 @@ class _HeaderActionDivider extends StatelessWidget {
 }
 
 class _ArrowButton extends StatelessWidget {
-  const _ArrowButton({required this.icon, this.onTap});
+  const _ArrowButton({required this.icon, required this.tooltip, this.onTap});
 
   final IconData icon;
+  final String tooltip;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: AppRadii.lgAll,
-      child: Container(
-        width: 22,
-        height: 22,
-        decoration: BoxDecoration(
-          color: context.appColors.surface.withValues(alpha: 0.94),
-          shape: BoxShape.circle,
-          border: Border.all(color: context.appColors.border),
+    // 48dp hit area around a small visual circle.
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        excludeSemantics: true,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: AppSizes.minTouchTarget,
+            height: AppSizes.minTouchTarget,
+            child: Center(
+              child: Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: context.appColors.surface.withValues(alpha: 0.94),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: context.appColors.border),
+                ),
+                child: Icon(
+                  icon,
+                  size: AppSizes.iconSm,
+                  color: context.appColors.textPrimary,
+                ),
+              ),
+            ),
+          ),
         ),
-        child: Icon(icon, size: 14, color: context.appColors.textPrimary),
       ),
+    );
+  }
+}
+
+/// Average rating and review count from the detail response.
+class _RatingSummaryRow extends StatelessWidget {
+  const _RatingSummaryRow({required this.average, required this.total});
+
+  final double? average;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    if (total <= 0 || average == null) {
+      return Row(
+        children: [
+          Icon(Icons.star_border_rounded, color: colors.textMuted, size: 17),
+          const SizedBox(width: 4),
+          AppText(
+            text: context.tr('productDetail.noReviewsYet'),
+            style: context.appText.labelSmall,
+            fontWeight: FontWeight.w500,
+            color: colors.textSecondary,
+          ),
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Icon(Icons.star_rounded, color: colors.star, size: 17),
+        const SizedBox(width: 4),
+        AppText(
+          text: average!.toStringAsFixed(1),
+          style: context.appText.labelSmall,
+          fontWeight: FontWeight.w800,
+          color: colors.textPrimary,
+        ),
+        const SizedBox(width: 6),
+        AppText(
+          text: context.tr(
+            'productDetail.reviewCount',
+            namedArgs: {'count': '$total'},
+          ),
+          style: context.appText.labelSmall,
+          fontWeight: FontWeight.w500,
+          color: colors.textSecondary,
+        ),
+      ],
     );
   }
 }

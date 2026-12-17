@@ -55,12 +55,21 @@ class ProductDetailScreen extends BaseScreen<ProductDetailScreenController> {
                 detail: detail,
                 selectedColorImage: controller.selectedColorImage.value,
               ),
+              const SizedBox(height: 8),
+              ProductPriceStockBlock(
+                price: controller.displayPrice,
+                originalPrice: controller.originalPrice,
+                discountPercent: controller.discountPercent,
+                stockState: controller.stockState,
+                stock: controller.selectedStock,
+                warrantyMonths: detail.warrantyMonths,
+              ),
               const SizedBox(height: 14),
               ProductVariantSection(
                 storageOptions: controller.storageOptions,
-                selectedStorageIndex: controller.selectedStorageIndex.value,
+                selectedStorageIndex: controller.selectedStorageIndex,
                 onStorageTap: (index) {
-                  controller.onSelectStorage(index);
+                  controller.onSelectConfig(index);
                 },
                 colorOptions: controller.colorOptions,
                 selectedColorIndex: controller.selectedColorIndex.value,
@@ -112,7 +121,10 @@ class ProductDetailScreen extends BaseScreen<ProductDetailScreenController> {
               const SizedBox(height: 14),
               KeyedSubtree(
                 key: controller.reviewsKey,
-                child: const ProductRatingSection(),
+                child: ProductRatingSection(
+                  averageRating: detail.averageRating,
+                  totalReviews: detail.totalReviews,
+                ),
               ),
             ],
           ),
@@ -130,7 +142,10 @@ class ProductDetailScreen extends BaseScreen<ProductDetailScreenController> {
   Widget? buildBottomNavigationBar(BuildContext context) {
     return Obx(() {
       final detail = controller.detail.value;
+      // Read the selection on every branch so this Obx always subscribes.
+      controller.selectedColorIndex.value;
       if (detail == null) return const SizedBox.shrink();
+      final canPurchase = controller.canPurchase;
       return SafeArea(
         top: false,
         child: Container(
@@ -170,15 +185,19 @@ class ProductDetailScreen extends BaseScreen<ProductDetailScreenController> {
               const SizedBox(width: 8),
               PurchaseIconButton(
                 icon: Icons.add_shopping_cart_outlined,
-                tooltip: context.tr('productDetail.addToCart'),
-                onTap: controller.addToCart,
+                tooltip: canPurchase
+                    ? context.tr('productDetail.addToCart')
+                    : context.tr('productDetail.outOfStock'),
+                onTap: canPurchase ? controller.addToCart : null,
               ),
               const SizedBox(width: 8),
               SizedBox(
                 width: 140,
                 child: PurchaseFilledButton(
-                  text: context.tr('productDetail.buyNow'),
-                  onTap: controller.buyNow,
+                  text: canPurchase
+                      ? context.tr('productDetail.buyNow')
+                      : context.tr('productDetail.outOfStock'),
+                  onTap: canPurchase ? controller.buyNow : null,
                 ),
               ),
             ],
@@ -186,5 +205,151 @@ class ProductDetailScreen extends BaseScreen<ProductDetailScreenController> {
         ),
       );
     });
+  }
+}
+
+/// Price row (sale price, struck list price, -X% badge), stock label and
+/// warranty chip for the selected configuration and colour.
+class ProductPriceStockBlock extends StatelessWidget {
+  const ProductPriceStockBlock({
+    super.key,
+    required this.price,
+    required this.originalPrice,
+    required this.discountPercent,
+    required this.stockState,
+    required this.stock,
+    required this.warrantyMonths,
+  });
+
+  final double price;
+  final double? originalPrice;
+  final int discountPercent;
+  final ProductStockState stockState;
+  final int? stock;
+  final int warrantyMonths;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final text = context.appText;
+
+    String? stockLabel;
+    Color stockColor = colors.successText;
+    IconData stockIcon = Icons.check_circle_outline_rounded;
+    switch (stockState) {
+      case ProductStockState.inStock:
+        stockLabel = context.tr('productDetail.inStock');
+      case ProductStockState.low:
+        stockLabel = context.tr(
+          'productDetail.lowStock',
+          namedArgs: {'count': '${stock ?? 0}'},
+        );
+        stockColor = colors.warningText;
+        stockIcon = Icons.error_outline_rounded;
+      case ProductStockState.outOfStock:
+        stockLabel = context.tr('productDetail.outOfStock');
+        stockColor = colors.dangerText;
+        stockIcon = Icons.remove_shopping_cart_outlined;
+      case ProductStockState.unknown:
+        stockLabel = null;
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            AppText(
+              text: formatPrice(price),
+              style: text.titleLarge,
+              fontWeight: FontWeight.w700,
+              color: colors.price,
+              maxLines: 1,
+            ),
+            if (originalPrice != null)
+              AppText(
+                text: formatPrice(originalPrice!),
+                style: text.labelMedium,
+                fontWeight: FontWeight.w500,
+                color: colors.textMuted,
+                textDecoration: TextDecoration.lineThrough,
+                maxLines: 1,
+              ),
+            if (discountPercent > 0)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: colors.badgeDiscount,
+                  borderRadius: AppRadii.smAll,
+                ),
+                child: AppText(
+                  text: '-$discountPercent%',
+                  style: text.labelSmall,
+                  fontWeight: FontWeight.w700,
+                  color: colors.onBadgeDiscount,
+                ),
+              ),
+          ],
+        ),
+        if (stockLabel != null || warrantyMonths > 0) ...[
+          const SizedBox(height: 6),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 6,
+            children: [
+              if (stockLabel != null)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(stockIcon, size: AppSizes.iconSm, color: stockColor),
+                    const SizedBox(width: 4),
+                    AppText(
+                      text: stockLabel,
+                      style: text.labelMedium,
+                      fontWeight: FontWeight.w600,
+                      color: stockColor,
+                    ),
+                  ],
+                ),
+              if (warrantyMonths > 0)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.infoBg,
+                    borderRadius: AppRadii.smAll,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.verified_user_outlined,
+                        size: AppSizes.iconSm,
+                        color: colors.info,
+                      ),
+                      const SizedBox(width: 4),
+                      AppText(
+                        text: context.tr(
+                          'productDetail.warrantyMonths',
+                          namedArgs: {'count': '$warrantyMonths'},
+                        ),
+                        style: text.labelSmall,
+                        fontWeight: FontWeight.w600,
+                        color: colors.info,
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
   }
 }

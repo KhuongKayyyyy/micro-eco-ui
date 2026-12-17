@@ -154,22 +154,4 @@ class ProductService {
 
     return ProductDetailModel.fromJson(response);
   }
-
-  static Future<List<ProductDetailModel>> getStorageVariantsByName(
-    String productName,
-  ) async {
-    final safeName = productName.trim();
-    if (safeName.isEmpty) return const [];
-
-    final response = await Get.find<DioService>().get<List<dynamic>>(
-      baseUrl: AppEnv.apiBaseUrl,
-      path: ApiPath.productStorageVariants,
-      parameters: {'name': safeName},
-    );
-
-    return response
-        .whereType<Map<String, dynamic>>()
-        .map(ProductDetailModel.fromJson)
-        .toList();
-  }
 }

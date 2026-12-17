@@ -121,8 +121,10 @@ All rules from 06 apply: ASCII-only Dart, `tr()` keys in en.json + vi.json, toke
 - "So sanh" button on PDP + checkbox on ProductItem long-press -> `CompareTray` (floating bottom bar, up to 3 thumbnails, "So sanh ngay", clear).
 - `CompareScreen` (new): sticky product header columns, spec rows grouped (`productDetail.specGroup.*`), "highlight differences" toggle; `GET products/compare?ids=`.
 
-### Phase 9 - PDP data cleanup
+### Phase 9 - PDP data cleanup (DONE 2026-12-17)
 - Storage options from `configs[]` (no regex), colour tiles from `variants[]` with real `price/listPrice/stockQuantity`; "Con hang / Het hang / Chi con n" label; disable buy when stock 0; `averageRating/totalReviews` in header.
+- Done: model rewritten for `ProductDetailResponse`; `storage-variants` call + regex + price-from-text parsing removed; price/list price/discount badge/stock label/warranty chip per selected SKU; out-of-stock disables Add to cart / Buy now; mock rating data removed (header + `ProductRatingSection`, empty state, TODO(phase-7)).
+- BE findings (productService `ProductServiceImpl.getDetailById`): `configs` = products with the same `groupKey` sorted by price (just the product itself when no groupKey); `warrantyMonths` is hard-coded to 12; `salePrice` = product `price`, `discountPercent` = (list - sale) / list * 100 with 2 decimals; SKU `stockQuantity` = inventory `availableQuantity` (0 when the SKU is missing, null when inventoryService is down); product `stockQuantity` = sum of SKU stock; `averageRating/totalReviews` come from reviewService internal `rating-summary` (null / 0 when down). Public `GET api/v1/products/{productId}/reviews` returns an unpaginated `List<ReviewResponse>` (Phase 7).
 
 ## 4. New screens / components summary
 

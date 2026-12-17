@@ -13,12 +13,16 @@ import 'package:flutter/widgets.dart'
     show GlobalKey, ScrollController, Scrollable;
 import 'package:get/get.dart' hide Trans;
 
+/// Stock of the selected SKU as shown on the PDP.
+enum ProductStockState { unknown, inStock, low, outOfStock }
+
 class ProductDetailScreenController extends GetxController {
+  /// Stock at or below this value shows "Only N left".
+  static const int lowStockThreshold = 5;
+
   late final String productId;
   final isLoading = false.obs;
   final detail = Rxn<ProductDetailModel>();
-  final storageVariants = <ProductDetailModel>[].obs;
-  final selectedStorageIndex = 0.obs;
   final selectedColorIndex = 0.obs;
   final selectedColorImage = RxnString();
   final errorMessage = RxnString();
@@ -55,14 +59,14 @@ class ProductDetailScreenController extends GetxController {
       );
       productId = (saved['productId'] ?? '').trim();
     }
-    _loadProductDetail();
+    _loadDetail(productId);
   }
 
-  /// Reloads the product after an error (used by the retry action).
-  Future<void> retry() => _loadProductDetail();
+  /// Reloads the current product after an error (used by the retry action).
+  Future<void> retry() => _loadDetail(detail.value?.id ?? productId);
 
-  Future<void> _loadProductDetail() async {
-    if (productId.isEmpty) {
+  Future<void> _loadDetail(String id) async {
+    if (id.isEmpty) {
       errorMessage.value = tr('productDetail.errorMissingId');
       return;
     }
@@ -70,10 +74,9 @@ class ProductDetailScreenController extends GetxController {
     isLoading.value = true;
     errorMessage.value = null;
     try {
-      final data = await ProductService.getProductDetailById(productId);
+      final data = await ProductService.getProductDetailById(id);
       detail.value = data;
       _resetColorSelection(data);
-      await _loadStorageVariants(data);
     } catch (e) {
       final error = AppException.from(e);
       errorMessage.value = (error.isNetwork || error.isNotFound)
@@ -84,43 +87,19 @@ class ProductDetailScreenController extends GetxController {
     }
   }
 
-  Future<void> _loadStorageVariants(ProductDetailModel selected) async {
-    try {
-      final variants = await ProductService.getStorageVariantsByName(
-        selected.name,
-      );
-      if (variants.isEmpty) {
-        storageVariants.assignAll([selected]);
-        selectedStorageIndex.value = 0;
-        _resetColorSelection(selected);
-        return;
-      }
-      storageVariants.assignAll(variants);
-      final index = variants.indexWhere((e) => e.id == selected.id);
-      selectedStorageIndex.value = index >= 0 ? index : 0;
-      _resetColorSelection(selected);
-    } catch (_) {
-      storageVariants.assignAll([selected]);
-      selectedStorageIndex.value = 0;
-      _resetColorSelection(selected);
-    }
-  }
+  /// Loads another configuration (e.g. storage size) of the same model.
+  Future<void> onSelectConfig(int index) async {
+    final d = detail.value;
+    if (d == null || index < 0 || index >= d.configs.length) return;
+    final target = d.configs[index];
+    if (target.selected || target.productId == d.id) return;
 
-  Future<void> onSelectStorage(int index) async {
-    if (index < 0 || index >= storageVariants.length) return;
-    if (index == selectedStorageIndex.value) return;
-
-    final target = storageVariants[index];
-    final targetId = target.id.trim();
-    if (targetId.isEmpty) return;
-
-    selectedStorageIndex.value = index;
     isLoading.value = true;
     errorMessage.value = null;
     try {
-      final fullDetail = await ProductService.getProductDetailById(targetId);
-      detail.value = fullDetail;
-      _resetColorSelection(fullDetail);
+      final next = await ProductService.getProductDetailById(target.productId);
+      detail.value = next;
+      _resetColorSelection(next);
     } catch (_) {
       errorMessage.value = tr('productDetail.errorLoadVariant');
     } finally {
@@ -133,21 +112,30 @@ class ProductDetailScreenController extends GetxController {
     if (d == null) return;
     if (index < 0 || index >= d.variants.length) return;
     selectedColorIndex.value = index;
-    selectedColorImage.value = d.variants[index].image.trim().isEmpty
-        ? null
-        : d.variants[index].image.trim();
+    final image = d.variants[index].image.trim();
+    selectedColorImage.value = image.isEmpty ? null : image;
   }
 
   List<ProductStorageOption> get storageOptions {
-    if (storageVariants.isEmpty) return const [];
-    return storageVariants
+    final d = detail.value;
+    if (d == null || d.configs.length < 2) return const [];
+    return d.configs
         .map(
-          (e) => ProductStorageOption(
-            label: _extractStorageLabel(e.name),
-            selected: false,
+          (c) => ProductStorageOption(
+            label: c.configName.trim().isEmpty ? d.name : c.configName,
+            price: c.price,
           ),
         )
         .toList();
+  }
+
+  int get selectedStorageIndex {
+    final d = detail.value;
+    if (d == null) return 0;
+    final i = d.configs.indexWhere((c) => c.selected);
+    if (i >= 0) return i;
+    final byId = d.configs.indexWhere((c) => c.productId == d.id);
+    return byId >= 0 ? byId : 0;
   }
 
   List<ProductColorOption> get colorOptions {
@@ -156,48 +144,77 @@ class ProductDetailScreenController extends GetxController {
     return d.variants
         .map(
           (v) => ProductColorOption(
-            name: v.name,
+            name: v.color,
             image: v.image,
-            price: _priceFromVariantValue(v.value) ?? d.price,
-            selected: false,
+            price: v.price > 0 ? v.price : d.price,
+            outOfStock: v.stockQuantity != null && v.stockQuantity! <= 0,
           ),
         )
         .toList();
   }
 
+  ProductDetailVariant? get selectedVariant {
+    final d = detail.value;
+    if (d == null || d.variants.isEmpty) return null;
+    final i = selectedColorIndex.value;
+    return (i >= 0 && i < d.variants.length) ? d.variants[i] : d.variants.first;
+  }
+
   double get displayPrice {
     final d = detail.value;
     if (d == null) return 0;
-    if (d.variants.isEmpty) return d.price;
-    final i = selectedColorIndex.value;
-    if (i < 0 || i >= d.variants.length) return d.price;
-    return _priceFromVariantValue(d.variants[i].value) ?? d.price;
+    final v = selectedVariant;
+    if (v != null && v.price > 0) return v.price;
+    return d.price;
   }
 
-  /// Base price shown struck-through when the selected variant is cheaper.
+  /// List price shown struck-through when it is above [displayPrice].
   double? get originalPrice {
     final d = detail.value;
     if (d == null) return null;
-    return d.price > displayPrice ? d.price : null;
+    final v = selectedVariant;
+    final list = (v != null && v.listPrice > 0) ? v.listPrice : d.listPrice;
+    return list > displayPrice ? list : null;
   }
 
-  /// SKU of the selected colour variant (first variant as fallback).
-  String get _selectedSku {
+  /// Rounded discount percent for the badge (0 = no badge).
+  int get discountPercent {
     final d = detail.value;
-    if (d == null || d.variants.isEmpty) return '';
-    final i = selectedColorIndex.value;
-    final variant = (i >= 0 && i < d.variants.length)
-        ? d.variants[i]
-        : d.variants.first;
-    return variant.sku;
+    if (d == null) return 0;
+    final v = selectedVariant;
+    if (v != null && v.price > 0 && v.listPrice > v.price) {
+      return ((v.listPrice - v.price) * 100 / v.listPrice).round();
+    }
+    if (v != null && v.price > 0) return 0;
+    return d.discountPercent > 0 ? d.discountPercent.round() : 0;
   }
+
+  /// Stock of the selected SKU (or of the product when it has no SKU).
+  int? get selectedStock {
+    final d = detail.value;
+    if (d == null) return null;
+    final v = selectedVariant;
+    return v != null ? v.stockQuantity : d.stockQuantity;
+  }
+
+  ProductStockState get stockState {
+    final stock = selectedStock;
+    if (stock == null) return ProductStockState.unknown;
+    if (stock <= 0) return ProductStockState.outOfStock;
+    if (stock <= lowStockThreshold) return ProductStockState.low;
+    return ProductStockState.inStock;
+  }
+
+  /// False only when stock is known to be 0; unknown stock keeps buying on.
+  bool get canPurchase => stockState != ProductStockState.outOfStock;
 
   Future<bool> _addCurrentToCart() async {
     final d = detail.value;
-    if (d == null || !Get.isRegistered<CartScreenController>()) return false;
+    if (d == null || !canPurchase) return false;
+    if (!Get.isRegistered<CartScreenController>()) return false;
     final error = await Get.find<CartScreenController>().addToCart(
       productId: d.id,
-      sku: _selectedSku,
+      sku: selectedVariant?.sku ?? '',
     );
     if (error != null) {
       SnackBarService.showSnackBar(error.message);
@@ -220,30 +237,19 @@ class ProductDetailScreenController extends GetxController {
     Get.back();
   }
 
+  /// Selects the first in-stock colour (first colour when none is known).
   void _resetColorSelection(ProductDetailModel d) {
-    selectedColorIndex.value = 0;
     if (d.variants.isEmpty) {
+      selectedColorIndex.value = 0;
       selectedColorImage.value = null;
       return;
     }
-    final firstImage = d.variants.first.image.trim();
-    selectedColorImage.value = firstImage.isEmpty ? null : firstImage;
-  }
-
-  String _extractStorageLabel(String name) {
-    final regex = RegExp(r'(\d+\s?(?:TB|GB))', caseSensitive: false);
-    final matches = regex.allMatches(name).toList();
-    final match = matches.isEmpty ? null : matches.last;
-    if (match != null) {
-      return match.group(0)?.toUpperCase().replaceAll(' ', '') ?? name;
-    }
-    return name;
-  }
-
-  double? _priceFromVariantValue(String? raw) {
-    if (raw == null) return null;
-    final digits = raw.replaceAll(RegExp(r'[^\d]'), '');
-    if (digits.isEmpty) return null;
-    return double.tryParse(digits);
+    final inStock = d.variants.indexWhere(
+      (v) => v.stockQuantity == null || v.stockQuantity! > 0,
+    );
+    final index = inStock >= 0 ? inStock : 0;
+    selectedColorIndex.value = index;
+    final image = d.variants[index].image.trim();
+    selectedColorImage.value = image.isEmpty ? null : image;
   }
 }

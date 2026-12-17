@@ -25,8 +25,6 @@ class ApiPath {
   static const String productSearch = 'api/v1/products/search';
   static const String productSuggest = 'api/v1/products/suggest';
   static const String productCompare = 'api/v1/products/compare';
-  static const String productStorageVariants =
-      'api/v1/products/storage-variants';
   static const String productById = 'api/v1/products/{id}';
   static const String productDetailById = 'api/v1/products/{id}/detail';
   static const String productConfigs = 'api/v1/products/{id}/configs';
