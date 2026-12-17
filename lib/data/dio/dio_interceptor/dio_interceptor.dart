@@ -1,16 +1,27 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_app/common/services/secure_storage_service.dart';
-import 'package:ecommerce_app/constants/api_path.dart';
-import 'package:ecommerce_app/data/dio/dio_service.dart';
+import 'package:ecommerce_app/constants/app_env.dart';
+import 'package:ecommerce_app/data/auth/auth_session.dart';
 import 'package:ecommerce_app/data/dio/error/error_exception_type.dart';
-import 'package:ecommerce_app/data/dtos/token_reponse_dto.dart';
-import 'package:flutter/foundation.dart';
+import 'package:get/get.dart';
 
-/// Interceptor for access token and refresh token logic
+/// Attaches the gateway bearer token and handles 401 with a single-flight
+/// token refresh. Tokens are never logged.
 class DioInterceptor extends Interceptor {
   final SecureStorageService storage;
 
-  DioInterceptor({required this.storage});
+  /// Used to replay the original request after a successful refresh.
+  final Dio? dio;
+
+  DioInterceptor({required this.storage, this.dio});
+
+  static const String _retriedKey = 'authRetried';
+
+  AuthSession? get _session =>
+      Get.isRegistered<AuthSession>() ? Get.find<AuthSession>() : null;
+
+  bool _isGatewayRequest(RequestOptions options) =>
+      options.baseUrl.startsWith(AppEnv.apiBaseUrl);
 
   @override
   void onRequest(
@@ -18,24 +29,32 @@ class DioInterceptor extends Interceptor {
     RequestInterceptorHandler handler,
   ) async {
     try {
-      // Check if the request needs an access token
-      if (options.extra['requiresAccessToken'] == true) {
-        // Add access token to header
-        final accessToken = await storage.get(SecureStorageKey.accessToken);
-        options.headers['authorization'] = 'Bearer $accessToken';
+      if (_isGatewayRequest(options)) {
+        final session = _session;
+        if (session != null) {
+          // The guest/refresh endpoints are public; do not block on them.
+          final isAuthEndpoint = options.path.startsWith('api/v1/auth/');
+          if (!session.hasToken && !isAuthEndpoint) {
+            await session.ensureSession();
+          }
+          final token = session.accessToken;
+          if (token != null && token.isNotEmpty) {
+            options.headers['Authorization'] = 'Bearer $token';
+          }
+        }
+      } else {
+        // Legacy behaviour for non-gateway services.
+        if (options.extra['requiresAccessToken'] == true) {
+          final accessToken = await storage.get(SecureStorageKey.accessToken);
+          options.headers['authorization'] = 'Bearer $accessToken';
+        }
+        if (options.extra['requiresRefreshToken'] == true) {
+          final refreshToken = await storage.get(SecureStorageKey.refreshToken);
+          options.headers['refreshToken'] = refreshToken;
+        }
       }
-
-      // Check if the request needs a refresh token
-      if (options.extra['requiresRefreshToken'] == true) {
-        // Add refresh token to header
-        final refreshToken = await storage.get(SecureStorageKey.refreshToken);
-        options.headers['refreshToken'] = refreshToken;
-      }
-
-      // Pass the request to the next interceptor
       handler.next(options);
     } catch (e) {
-      // If there is no token, throw error
       handler.reject(
         DioException(
           requestOptions: options,
@@ -50,96 +69,46 @@ class DioInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
-    // If it's not a 401 error, do default error handling
-    if (err.response?.statusCode != 401) {
-      return super.onError(err, handler);
+    final options = err.requestOptions;
+    final session = _session;
+
+    final shouldHandle = err.response?.statusCode == 401 &&
+        session != null &&
+        _isGatewayRequest(options) &&
+        !options.path.startsWith('api/v1/auth/') &&
+        options.extra[_retriedKey] != true;
+
+    if (!shouldHandle) {
+      return handler.next(err);
     }
 
-    // Prevent infinite loop if already requesting token refresh
-    if (err.requestOptions.path == ApiPath.accessByRefresh) {
-      return handler.reject(
-        DioException(
-          requestOptions: err.requestOptions,
-          error: TokenMissingException(
-            'An error occurred during token refresh.',
-          ),
-          type: DioExceptionType.unknown,
-        ),
-      );
+    final sentHeader = options.headers['Authorization']?.toString();
+    final currentHeader = session.accessToken == null
+        ? null
+        : 'Bearer ${session.accessToken}';
+
+    // Another request already rotated the token: just replay with the new one.
+    var canRetry = sentHeader != null &&
+        currentHeader != null &&
+        sentHeader != currentHeader;
+
+    if (!canRetry && session.isLoggedIn) {
+      canRetry = await session.refreshTokens();
     }
 
-    // Get refresh token
-    final refreshToken = await storage.get(SecureStorageKey.refreshToken);
-
-    // If no refresh token, throw error
-    if (refreshToken == null) {
-      // Get.offAll(SignInScreen());
-
-      return handler.reject(
-        DioException(
-          requestOptions: err.requestOptions,
-          error: TokenMissingException('Refresh token is missing.'),
-          type: DioExceptionType.unknown,
-        ),
-      );
+    if (canRetry) {
+      try {
+        options.headers['Authorization'] = 'Bearer ${session.accessToken}';
+        options.extra[_retriedKey] = true;
+        final response = await (dio ?? Dio()).fetch<dynamic>(options);
+        return handler.resolve(response);
+      } on DioException catch (retryError) {
+        return handler.next(retryError);
+      }
     }
 
-    // Create a new dio instance
-    final dio = Dio();
-    dio.interceptors.add(
-      LogInterceptor(
-        logPrint: (o) => debugPrint(o.toString()),
-        requestBody: true,
-        responseBody: true,
-        requestHeader: true,
-      ),
-    );
-
-    try {
-      // Request a new access token using the refresh token
-      final response = await dio.post(
-        '${BaseURL.prod}${ApiPath.accessByRefresh}',
-        data: {'token': refreshToken},
-      );
-
-      // Save the new access token
-      final responseMap = response.data['result']['accessToken'];
-      final responseDTO = TokenResponseDTO.fromJson(responseMap);
-      final newAccessToken = responseDTO.value;
-
-      await storage.save(SecureStorageKey.accessToken, newAccessToken);
-
-      // Put the new access token in the failed request
-      final options = err.requestOptions;
-
-      options.headers.addAll({'authorization': 'Bearer $newAccessToken'});
-
-      // Retry the request
-      final retryResponse = await dio.fetch(options);
-      return handler.resolve(
-        retryResponse,
-      ); // Use the retry response instead of the original failed request
-    } on DioException catch (_) {
-      // If an error still occurs after issuing a new access token, refresh token must be updated, require re-login
-      await deleteToken();
-      // Get.offAll(SignInScreen());
-      return handler.reject(
-        DioException(
-          requestOptions: err.requestOptions,
-          error: TokenMissingException('Token has expired.'),
-          type: DioExceptionType.unknown,
-        ),
-      );
-    }
-  }
-
-  ///
-  /// Delete tokens == logout
-  ///
-  Future<void> deleteToken() async {
-    await Future.wait([
-      storage.delete(SecureStorageKey.accessToken),
-      storage.delete(SecureStorageKey.refreshToken),
-    ]);
+    // Refresh failed or the session is a guest session.
+    await session.expireSession();
+    handler.next(err);
   }
 }

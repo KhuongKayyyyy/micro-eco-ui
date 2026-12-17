@@ -9,6 +9,7 @@ import 'package:ecommerce_app/common/utils/app_navigator_utils.dart';
 import 'package:ecommerce_app/constants/app_routes.dart';
 import 'package:ecommerce_app/model/product/product_catergory.dart';
 import 'package:ecommerce_app/model/product/product_model.dart';
+import 'package:ecommerce_app/screens/product/product_detail/components/purchase_widgets.dart';
 import 'package:ecommerce_app/screens/product/product_list/components/product_banner.dart';
 import 'package:ecommerce_app/screens/tab/home/home_screen_controller.dart';
 import 'package:ecommerce_app/screens/tab/tab_controller.dart';
@@ -140,8 +141,18 @@ class HomeScreen extends BaseScreen<HomeScreenController> {
         );
       }
 
-      // Touch the observable so the rails rebuild when a rail finishes loading.
+      final categoriesError = controller.categoriesError.value;
+      if (categoriesError != null) {
+        return ProductMessageState(
+          message: categoriesError,
+          actionLabel: context.tr('common.retry'),
+          onAction: controller.loadHome,
+        );
+      }
+
+      // Touch the observables so the rails rebuild when a rail finishes loading.
       final loaded = controller.railProducts;
+      final errors = controller.railErrors;
 
       return Column(
         children: [
@@ -151,6 +162,8 @@ class HomeScreen extends BaseScreen<HomeScreenController> {
               title: category.name,
               loading: controller.isRailLoading(category.id),
               products: loaded[category.id] ?? ProductModel.mockProducts,
+              error: errors[category.id],
+              onRetry: () => controller.retryRail(category),
               onSeeAll: () => _openCategory(context, category),
             ),
         ],
@@ -163,6 +176,8 @@ class HomeScreen extends BaseScreen<HomeScreenController> {
     required String title,
     required bool loading,
     required List<ProductModel> products,
+    String? error,
+    VoidCallback? onRetry,
     VoidCallback? onSeeAll,
   }) {
     final header = Padding(
@@ -204,6 +219,12 @@ class HomeScreen extends BaseScreen<HomeScreenController> {
     Widget rail;
     if (loading) {
       rail = _buildRailList(context, products: products, onTap: null);
+    } else if (error != null && onRetry != null) {
+      rail = ProductMessageState(
+        message: error,
+        actionLabel: context.tr('common.retry'),
+        onAction: onRetry,
+      );
     } else if (products.isEmpty) {
       rail = Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:ecommerce_app/common/services/secure_storage_service.dart';
 import 'package:ecommerce_app/data/dio/dio_interceptor/dio_interceptor.dart';
+import 'package:ecommerce_app/data/dio/error/api_exception.dart';
 import 'package:ecommerce_app/data/dio/error/error_exception_type.dart';
 import 'package:flutter/foundation.dart';
 
@@ -82,12 +83,12 @@ class DioService {
         logPrint: (o) => debugPrint(o.toString()),
         requestBody: true,
         responseBody: true,
-        requestHeader: true,
+        requestHeader: false,
       ),
     );
 
     // Token interceptor
-    _dio.interceptors.add(DioInterceptor(storage: _storage));
+    _dio.interceptors.add(DioInterceptor(storage: _storage, dio: _dio));
   }
 
   // GET request
@@ -291,38 +292,11 @@ class DioService {
     );
   }
 
-  // Error handling
+  // Error handling: always converts to a localized AppException
   Exception _handleError(DioException error) {
-    // Handle missing token error
     if (error.error is TokenMissingException) {
       return error.error as TokenMissingException;
     }
-
-    switch (error.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.sendTimeout:
-      case DioExceptionType.receiveTimeout:
-        return TimeoutException('The request timed out. Please try again later.');
-
-      case DioExceptionType.badResponse: // When a status code outside 200-299 is returned
-        // Extract the message from the server response
-        String responseMessage = '';
-
-        try {
-          final response = error.response?.data;
-          if (response is Map<String, dynamic> && response['message'] != null) {
-            responseMessage = response['message'].toString();
-          }
-        } catch (e) {
-          responseMessage = 'A server error occurred. Please try again later.';
-        }
-
-        return ServerException(
-          responseMessage,
-          statusCode: error.response?.statusCode,
-        );
-      default:
-        return NetworkException('A network error occurred. Please try again later.');
-    }
+    return AppException.fromDio(error);
   }
 }

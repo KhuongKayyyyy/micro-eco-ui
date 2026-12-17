@@ -1,4 +1,5 @@
 import 'package:ecommerce_app/constants/api_path.dart';
+import 'package:ecommerce_app/constants/app_config.dart';
 import 'package:ecommerce_app/constants/app_env.dart';
 import 'package:ecommerce_app/data/dio/dio_service.dart';
 import 'package:ecommerce_app/model/product/favorite_product.dart';
@@ -28,14 +29,15 @@ class ProductService {
   }
 
   static Future<List<ProductCategory>> getProductCategories() async {
-    try {
-      // Real microservice call.
-      return await ProductCategoryService.getRootProductCategories();
-    } catch (_) {
-      // Local fallback so UI still works when backend is unavailable.
-      await Future.delayed(const Duration(seconds: 2));
-      return ProductCategory.electronicsRootCategories.toList();
+    if (kUseMockData) {
+      try {
+        return await ProductCategoryService.getRootProductCategories();
+      } catch (_) {
+        await Future.delayed(const Duration(seconds: 2));
+        return ProductCategory.electronicsRootCategories.toList();
+      }
     }
+    return ProductCategoryService.getRootProductCategories();
   }
 
   static Future<List<ProductModel>> getProducts(String categoryId) async {
@@ -80,7 +82,7 @@ class ProductService {
     }
 
     final response = await Get.find<DioService>().get<Map<String, dynamic>>(
-      baseUrl: AppEnv.productServiceBaseUrl,
+      baseUrl: AppEnv.apiBaseUrl,
       path: ApiPath.productSearch,
       parameters: params.isEmpty ? null : params,
     );
@@ -119,7 +121,7 @@ class ProductService {
     }
 
     final response = await Get.find<DioService>().get<dynamic>(
-      baseUrl: AppEnv.productServiceBaseUrl,
+      baseUrl: AppEnv.apiBaseUrl,
       path: ApiPath.productHighestPrice,
       parameters: params.isEmpty ? null : params,
     );
@@ -146,8 +148,8 @@ class ProductService {
     }
 
     final response = await Get.find<DioService>().get<Map<String, dynamic>>(
-      baseUrl: AppEnv.productServiceBaseUrl,
-      path: ApiPath.productDetailById.replaceAll('{id}', safeId),
+      baseUrl: AppEnv.apiBaseUrl,
+      path: ApiPath.fill(ApiPath.productDetailById, {'id': safeId}),
     );
 
     return ProductDetailModel.fromJson(response);
@@ -160,7 +162,7 @@ class ProductService {
     if (safeName.isEmpty) return const [];
 
     final response = await Get.find<DioService>().get<List<dynamic>>(
-      baseUrl: AppEnv.productServiceBaseUrl,
+      baseUrl: AppEnv.apiBaseUrl,
       path: ApiPath.productStorageVariants,
       parameters: {'name': safeName},
     );

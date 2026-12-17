@@ -9,8 +9,8 @@ class ArticleService {
     String categoryId,
   ) async {
     final response = await Get.find<DioService>().get<List<dynamic>>(
-      baseUrl: AppEnv.productServiceBaseUrl,
-      path: ApiPath.articleByCategory.replaceAll('{categoryId}', categoryId),
+      baseUrl: AppEnv.apiBaseUrl,
+      path: ApiPath.fill(ApiPath.articleByCategory, {'categoryId': categoryId}),
     );
     return response
         .whereType<Map<String, dynamic>>()

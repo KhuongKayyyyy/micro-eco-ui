@@ -240,6 +240,17 @@
         "faqAskButton": "Gửi câu hỏi",
         "articleTitle": "Bài viết"
     },
+    "error": {
+        "network": "Không thể kết nối máy chủ. Kiểm tra kết nối mạng rồi thử lại.",
+        "timeout": "Máy chủ phản hồi quá lâu. Hãy thử lại sau ít phút.",
+        "server": "Hệ thống đang gặp sự cố. Hãy thử lại sau ít phút.",
+        "unauthorized": "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại để tiếp tục.",
+        "forbidden": "Bạn không có quyền thực hiện thao tác này.",
+        "notFound": "Không tìm thấy nội dung bạn cần.",
+        "insufficientStock": "Số lượng trong kho không đủ. Hãy giảm số lượng rồi thử lại.",
+        "validation": "Một số thông tin chưa hợp lệ. Kiểm tra lại các mục được đánh dấu rồi thử lại.",
+        "unknown": "Đã xảy ra lỗi. Hãy thử lại."
+    },
     "common": {
         "backToTop": "Lên đầu trang",
         "retry": "Thử lại",

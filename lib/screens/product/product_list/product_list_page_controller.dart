@@ -1,5 +1,7 @@
 import 'package:ecommerce_app/common/services/navigation_payload_store.dart';
+import 'package:ecommerce_app/constants/app_config.dart';
 import 'package:ecommerce_app/constants/app_routes.dart';
+import 'package:ecommerce_app/data/dio/error/api_exception.dart';
 import 'package:ecommerce_app/data/service/article_service.dart';
 import 'package:ecommerce_app/data/service/brand_service.dart';
 import 'package:ecommerce_app/data/service/product_category_service.dart';
@@ -19,11 +21,18 @@ class ProductListPageController extends GetxController {
   static const int _initialPageSize = 10;
   static const int _loadMorePageSize = 20;
 
+  /// Backend caps `size` at 100 for product search.
+  static const int _maxPageSize = 100;
+
   final isLoading = false.obs;
   final isLoadingMore = false.obs;
+
+  /// Localized error of the last product load; null when it succeeded.
+  final loadError = RxnString();
   final products = <ProductModel>[].obs;
   final articles = <ArticleModel>[].obs;
-  final brands = BrandModel.mockBrands.toList().obs;
+  final brands = (kUseMockData ? BrandModel.mockBrands.toList() : <BrandModel>[])
+      .obs;
   final isLoadingBrands = false.obs;
   final isLoadingArticles = false.obs;
   final categoryId = RxnString();
@@ -70,7 +79,8 @@ class ProductListPageController extends GetxController {
     return '';
   }
 
-  bool get hasMoreProducts => products.length < totalElements.value;
+  bool get hasMoreProducts =>
+      products.length < totalElements.value && _requestedSize < _maxPageSize;
   int get remainingProductsCount {
     final remaining = totalElements.value - products.length;
     return remaining > 0 ? remaining : 0;
@@ -223,17 +233,15 @@ class ProductListPageController extends GetxController {
 
   Future<void> _loadBrands() async {
     final cid = categoryId.value;
-    if (cid == null || cid.isEmpty) {
-      brands.assignAll(BrandModel.mockBrands);
-      return;
-    }
-
     isLoadingBrands.value = true;
     try {
-      final data = await BrandService.getBrandsByCategory(cid);
+      final data = (cid == null || cid.isEmpty)
+          ? await BrandService.getBrands()
+          : await BrandService.getBrandsByCategory(cid);
       brands.assignAll(data);
     } catch (_) {
-      brands.assignAll(BrandModel.mockBrands);
+      // Brands are optional on this page: hide the row instead of blocking it.
+      brands.assignAll(kUseMockData ? BrandModel.mockBrands : <BrandModel>[]);
     } finally {
       isLoadingBrands.value = false;
     }
@@ -315,6 +323,7 @@ class ProductListPageController extends GetxController {
     }
 
     isLoading.value = true;
+    loadError.value = null;
     try {
       final sortDirection = _sortDirectionFromFilter(selectedFilter.value);
       final sortBy = priceSortState.value == PriceSortState.none
@@ -336,9 +345,13 @@ class ProductListPageController extends GetxController {
       );
       totalElements.value = result.totalElements;
       products.assignAll(result.items);
-    } catch (_) {
-      totalElements.value = ProductModel.mockProducts.length;
-      products.assignAll(ProductModel.mockProducts.toList());
+    } catch (e) {
+      if (kUseMockData) {
+        totalElements.value = ProductModel.mockProducts.length;
+        products.assignAll(ProductModel.mockProducts.toList());
+      } else {
+        loadError.value = AppException.from(e).message;
+      }
     } finally {
       isLoading.value = false;
     }
@@ -347,8 +360,12 @@ class ProductListPageController extends GetxController {
   Future<void> loadMoreProducts() async {
     if (isLoading.value || isLoadingMore.value || !hasMoreProducts) return;
     isLoadingMore.value = true;
+    final previousSize = _requestedSize;
     try {
-      _requestedSize += _loadMorePageSize;
+      _requestedSize = (_requestedSize + _loadMorePageSize).clamp(
+        0,
+        _maxPageSize,
+      );
       final sortDirection = _sortDirectionFromFilter(selectedFilter.value);
       final sortBy = priceSortState.value == PriceSortState.none
           ? null
@@ -371,7 +388,7 @@ class ProductListPageController extends GetxController {
       products.assignAll(result.items);
     } catch (_) {
       // Keep current list state on load-more failure.
-      _requestedSize -= _loadMorePageSize;
+      _requestedSize = previousSize;
     } finally {
       isLoadingMore.value = false;
     }

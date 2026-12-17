@@ -4,6 +4,7 @@ import 'package:ecommerce_app/components/general/app_text.dart';
 import 'package:ecommerce_app/components/general/back_to_top_scope.dart';
 import 'package:ecommerce_app/components/product/product_item.dart';
 import 'package:ecommerce_app/model/product/product_model.dart';
+import 'package:ecommerce_app/screens/product/product_detail/components/purchase_widgets.dart';
 import 'package:ecommerce_app/screens/product/product_list/components/brand_in_category_list.dart';
 import 'package:ecommerce_app/screens/product/product_list/components/filter_list.dart';
 import 'package:ecommerce_app/screens/product/product_list/article_webview_page.dart';
@@ -169,6 +170,15 @@ class ProductListPage extends BaseScreen<ProductListPageController> {
                       return ProductItem(product: product);
                     }, childCount: 6),
                   ),
+                ),
+              )
+            else if (controller.products.isEmpty &&
+                controller.loadError.value != null)
+              SliverToBoxAdapter(
+                child: ProductMessageState(
+                  message: controller.loadError.value!,
+                  actionLabel: tr('common.retry'),
+                  onAction: () => controller.fetchProducts(reset: true),
                 ),
               )
             else if (controller.products.isEmpty)

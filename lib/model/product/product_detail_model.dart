@@ -34,18 +34,46 @@ class ProductDetailModel {
     final variantsRaw = json['variants'];
     final imagesRaw = json['images'];
 
+    // ProductDetailResponse uses salePrice/listPrice and flat brand/category
+    // fields; ProductResponse (storage variants) uses price and nested objects.
+    final salePrice = toDouble(json['salePrice']);
+    final price = salePrice > 0
+        ? salePrice
+        : (toDouble(json['price']) > 0
+              ? toDouble(json['price'])
+              : toDouble(json['listPrice']));
+
+    ProductDetailBrand? brand;
+    if (json['brand'] is Map<String, dynamic>) {
+      brand = ProductDetailBrand.fromJson(json['brand']);
+    } else if (json['brandId'] != null) {
+      brand = ProductDetailBrand(
+        id: json['brandId'].toString(),
+        name: json['brandName']?.toString() ?? '',
+        image: '',
+      );
+    }
+
+    ProductDetailCategory? category;
+    if (json['category'] is Map<String, dynamic>) {
+      category = ProductDetailCategory.fromJson(json['category']);
+    } else if (json['categoryId'] != null) {
+      category = ProductDetailCategory(
+        id: json['categoryId'].toString(),
+        name: json['categoryName']?.toString() ?? '',
+        image: '',
+        parentId: null,
+      );
+    }
+
     return ProductDetailModel(
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
-      price: toDouble(json['price']),
+      price: price,
       videoUrl: json['videoURL']?.toString(),
-      brand: json['brand'] is Map<String, dynamic>
-          ? ProductDetailBrand.fromJson(json['brand'])
-          : null,
-      category: json['category'] is Map<String, dynamic>
-          ? ProductDetailCategory.fromJson(json['category'])
-          : null,
+      brand: brand,
+      category: category,
       attributes: attrsRaw is List
           ? attrsRaw
                 .whereType<Map<String, dynamic>>()
@@ -143,9 +171,13 @@ class ProductDetailVariant {
   });
 
   factory ProductDetailVariant.fromJson(Map<String, dynamic> json) {
+    // ProductDetailResponse variants carry `color` and a numeric `price`;
+    // the legacy shape carries `name` and a price string in `value`.
+    final price = json['price'];
+    final legacyValue = json['value']?.toString();
     return ProductDetailVariant(
-      name: json['name']?.toString() ?? '',
-      value: json['value']?.toString(),
+      name: (json['name'] ?? json['color'])?.toString() ?? '',
+      value: legacyValue ?? (price is num ? price.round().toString() : null),
       image: json['image']?.toString() ?? '',
     );
   }

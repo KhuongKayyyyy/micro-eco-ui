@@ -22,7 +22,11 @@ class ArticleModel {
       image: json['image']?.toString() ?? '',
       link: json['link']?.toString() ?? '',
       publishedAt: json['publishedAt']?.toString() ?? '',
-      categoryId: json['categoryId']?.toString() ?? '',
+      categoryId:
+          (json['categoryId'] ??
+                  (json['category'] is Map ? json['category']['id'] : null))
+              ?.toString() ??
+          '',
     );
   }
 }

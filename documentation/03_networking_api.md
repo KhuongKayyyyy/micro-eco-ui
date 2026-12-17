@@ -1,84 +1,103 @@
 # 03 — Networking & API
 
+## Base URLs (`lib/constants/app_env.dart`, `lib/data/dio/dio_service.dart`)
+- **API gateway** (all backend services): `AppEnv.apiBaseUrl` = `.env API_GATEWAY_BASE_URL` (trailing `/` added automatically), default `http://localhost:8000/`.
+- `AppEnv.productServiceBaseUrl` (`PRODUCT_SERVICE_BASE_URL`) is kept for reference but no service uses it any more.
+- `BaseURL.address` (`https://provinces.open-api.vn/api/v2`) is used only by `AddressService` (public provinces API, no token).
+- `BaseURL.dev` / `BaseURL.prod` are legacy defaults for requests that pass no `baseUrl`.
+- All paths in `ApiPath` have **no leading slash**; the base always ends with `/`. Use `ApiPath.fill(template, {'id': value})` to replace `{placeholders}` (values are URL-encoded).
+
 ## DioService (`lib/data/dio/dio_service.dart`)
-- Singleton. `BaseOptions(baseUrl: BaseURL.dev, connectTimeout 45s, receiveTimeout 30s, headers {Accept: application/json})`.
-- Interceptors: `LogInterceptor` (prints headers/bodies) → `DioInterceptor` (tokens).
-- API: `get<T>({path, parameters, options, tokenType, baseUrl})`, `post/put/patch/delete<T>({path, data, parameters, ...})`, `download({url, savePath})`. Returns `response.data as T` directly (no wrapper).
-- `baseUrl` is **passed per request**; empty → `BaseURL.dev`.
-- `TokenType { none, access, refresh, both }` → sets `options.extra['requiresAccessToken'|'requiresRefreshToken']`.
-- Error mapping (`_handleError`):
-  - timeout → `TimeoutException`
-  - badResponse → `ServerException(message = response.data['message'], statusCode)`
-  - missing token → `TokenMissingException`
-  - anything else → `NetworkException`
-  (default messages are in Korean.)
+- Singleton. `BaseOptions(connectTimeout 45s, receiveTimeout 30s, headers {Accept: application/json})`.
+- Interceptors: `LogInterceptor` (request headers are **not** logged, so tokens never reach the console) → `DioInterceptor`.
+- API: `get<T>/post<T>/put<T>/patch<T>/delete<T>({path, data, parameters, options, tokenType, baseUrl})`, `download`. Returns `response.data as T` (successful responses are raw DTOs, no wrapper).
+- `baseUrl` is passed per request. Gateway calls pass `AppEnv.apiBaseUrl`.
+- Every `DioException` is converted by `_handleError` into an `AppException` (see "Error model").
+- `TokenType` only affects the legacy (non-gateway) token headers; gateway calls always get the session token automatically.
 
-```dart
-abstract class BaseURL {
-  static const dev = "http://34.47.125.196:3000/";
-  static const prod = "https://api.studychingu.com/";
-  static const address = "https://provinces.open-api.vn/api/v2";
-}
-```
-`AppEnv.productServiceBaseUrl` = `.env PRODUCT_SERVICE_BASE_URL` (trailing `/` added automatically) or `http://localhost:8080/`.
+## Auth session (`lib/data/auth/auth_session.dart`)
+`AuthSession` is a `GetxService` registered in `main.dart` (`Get.putAsync(() async => AuthSession().init())`) before `runApp`.
+- Persists in secure storage (`SecureStorageKey`: `accessToken`, `refreshToken`, `userRole`, `tokenExpiresAt`, `userId`, `guestId`) and keeps an in-memory copy. Storage helpers never log values.
+- State: `accessToken`, `refreshToken`, `role` (`USER` / `ADMIN` / `GUEST`), `expiresAt`, `userId`, `guestId`.
+- `bool isLoggedIn` (role USER or ADMIN), `bool isGuest`, `RxBool loggedIn` (for UI).
+- `ensureSession()`: no token → `POST api/v1/auth/guest-token` → `{guestId, accessToken, expiresIn}` (role GUEST). Single-flight. Called by `SplashScreen` before opening the tabs (failures are ignored; the interceptor retries lazily).
+- `saveAuth(Map)`: stores an `AuthResponse` / `TokenResponse` shaped map (missing `role` keeps the current role).
+- `clear()`: logout (removes everything). `refreshTokens()`: single-flight `POST api/v1/auth/refresh-token {refreshToken}`; rotated tokens are saved.
+- `expireSession()`: clear → new guest token → emit on `sessionExpired` (`Stream<SessionExpiredEvent>`, `wasLoggedIn` tells whether a signed-in user was dropped). UI can listen to show a "sign in again" prompt.
+- `AuthSession` uses its own bare `Dio` (no interceptors) for guest-token/refresh, so there is no circular dependency with the interceptor.
 
-## DioInterceptor (tokens)
-- `onRequest`: if `requiresAccessToken` → header `authorization: Bearer <accessToken>`; if `requiresRefreshToken` → header `refreshToken`.
-- `onError` 401: read refresh token → `POST ${BaseURL.prod}user/access-by-refresh` body `{token}` → read `response.data['result']['accessToken']` (`TokenResponseDTO {value, expiredAt}`) → save → retry the request with a new Dio. On failure → delete tokens, reject with `TokenMissingException('Token has expired.')`. (Redirect to SignIn is commented out.)
-- Currently **no API uses a `TokenType` other than `none`** — all product APIs are public.
+## DioInterceptor (`lib/data/dio/dio_interceptor/dio_interceptor.dart`)
+- `onRequest`: if the request base URL starts with `AppEnv.apiBaseUrl` → `Authorization: Bearer <accessToken>` (guest or user). If there is no token yet (and the path is not `api/v1/auth/*`) it awaits `ensureSession()` first. Non-gateway requests keep the legacy `requiresAccessToken` / `requiresRefreshToken` behaviour.
+- `onError` 401 on a gateway call (not `api/v1/auth/*`, not already retried):
+  1. If another request already rotated the token → replay with the new token.
+  2. Else if the user is logged in → `refreshTokens()` (single-flight: concurrent 401s wait for the same refresh) → replay the original request once (`extra['authRetried']`).
+  3. If refresh fails, or the session is a guest session → `expireSession()` and the original error is propagated.
+- The old `user/access-by-refresh` flow was removed.
+
+## Error model (`lib/data/dio/error/api_exception.dart`)
+Backend errors use `ApiResponse{success:false, error: ApiError{code, message, status, path, details, fieldErrors}}`. `AppException.from(error)` / `AppException.fromDio` returns:
+
+| Field | Meaning |
+|---|---|
+| `code` | backend `error.code`, or `NETWORK_ERROR`, `TIMEOUT`, `CANCELLED`, `UNKNOWN`, `HTTP_<status>` |
+| `message` | localized (`tr()`) text for the user |
+| `status` | HTTP status |
+| `details`, `fieldErrors` | from the backend envelope |
+| `serverMessage` | raw backend message (diagnostics only, do not show) |
+
+Mapping: timeouts → `error.timeout`; connection errors → `error.network`; 401 → `error.unauthorized`; 403 → `error.forbidden`; 404 → `error.notFound`; 409 / `INSUFFICIENT_STOCK` → `error.insufficientStock`; 400/422 → `error.validation`; 5xx → `error.server`; otherwise `error.unknown`. Helpers: `isNetwork`, `isUnauthorized`, `isForbidden`, `isNotFound`, `isInsufficientStock`. Legacy classes in `error_exception_type.dart` remain only for `TokenMissingException`.
+
+## Mock data policy
+`kUseMockData` (`lib/constants/app_config.dart`, default `false`). Catalog services (product, category, brand, article) no longer return mock data on errors. Controllers expose a localized error (`loadError` / `categoriesError` / `railErrors` / `errorMessage`) and the screens show `ProductMessageState` with a "Try again" action. Set the flag to `true` only for offline UI work. Services with no backend yet (favorites, notifications, FAQ, payment cards, cart, user, orders, `getAddresses`) are still mocks.
+
+## Idempotency key (`lib/common/utils/idempotency_key.dart`)
+`generateIdempotencyKey()` → 32 hex chars (128 bits from `Random.secure()`), for the `Idempotency-Key` header of checkout / payment calls.
 
 ## Endpoint list (`lib/constants/api_path.dart`)
-Base = product service (`AppEnv.productServiceBaseUrl`) unless stated otherwise.
+Base = gateway unless stated. Implemented in the UI today are the catalog rows; the rest are defined for the next phases.
 
-| Constant | Method + path | Params | Expected response | Called from |
-|---|---|---|---|---|
-| `rootProductCategories` | GET `product-categories/rootCategory` | – | `List<ProductCategory>` | `ProductCategoryService.getRootProductCategories` (Home via `ProductService.getProductCategories`, Search) |
-| `productCategoryById` | GET `product-categories/{id}` | – | `ProductCategory` | `ProductCategoryService.getCategoryById` (local mock fallback) |
-| `productCategories` | `product-categories` | – | – | unused |
-| `brands` | GET `brands` | – | `List<BrandModel>` | `BrandService.getBrands` (unused in UI) |
-| `brandByCategory` | GET `brand/by-category/{category}` (**singular `brand`**) | – | `List<BrandModel>` | `BrandService.getBrandsByCategory` (Search, ProductList) |
-| `brandById` | `brands/{id}` | – | – | unused |
-| `productSearch` | GET `products/search` | `categoryId, brandId, minPrice, maxPrice, available, page, size, sortBy, sortDirection` + attribute keys (see below) | Spring `Page`: `{content: [...], totalElements, last}` | `ProductService.searchProduct` |
-| `productHighestPrice` | GET `products/highest-price` | `categoryId?, brandId?` | a number, or an object with `maxPrice`/`highestPrice`/`value` | `ProductService.getHighestPrice` (price filter popup) |
-| `productDetailById` | GET `products/{id}` | – | `ProductDetailModel` | `ProductService.getProductDetailById` |
-| `productStorageVariants` | GET `products/storage-variants` | `name=<product name>` | `List<ProductDetailModel>` | `ProductService.getStorageVariantsByName` |
-| `articleByCategory` | GET `articles/by-category/{categoryId}` | – | `List<ArticleModel>` | `ArticleService.getArticlesByCategory` |
-| `getAllProvinces` | GET `{BaseURL.address}/p` | – | `List<ProvinceModel>` | `AddressService.getAllProvinces` |
-| `provinceByCode(code)` | GET `{BaseURL.address}/p/{code}` | `depth=2` | `{..., wards: [...]}` | `AddressService.getWards` |
-| `accessByRefresh` | POST `{BaseURL.prod}user/access-by-refresh` | body `{token}` | `{result: {accessToken: {value, expiredAt}}}` | interceptor |
-| `refreshByRefresh` | `user/refresh-by-refresh` | – | – | unused |
+| Constant | Method + path | Used by |
+|---|---|---|
+| `productSearch` | GET `api/v1/products/search` | `ProductService.searchProduct` (Spring `Page`: `content`, `totalElements`, `last`) |
+| `productHighestPrice` | GET `api/v1/products/highest-price` | `ProductService.getHighestPrice` (bare number) |
+| `productDetailById` | GET `api/v1/products/{id}/detail` | `ProductService.getProductDetailById` |
+| `productStorageVariants` | GET `api/v1/products/storage-variants?name=` | `ProductService.getStorageVariantsByName` |
+| `productById`, `productConfigs`, `productSuggest`, `productCompare`, `products` | `api/v1/products...` | planned |
+| `brands` / `brandById` / `brandByCategory` | GET `brand`, `brand/{id}`, `brand/by-category/{categoryId}` | `BrandService` |
+| `rootProductCategories` / `productCategoryById` / `productCategories` / `productCategoriesByParent` | GET `product-categories/rootCategory`, `product-categories/{id}`, `product-categories`, `product-categories/byParent/{parentId}` | `ProductCategoryService` |
+| `articleByCategory` | GET `articles/by-category/{categoryId}` | `ArticleService` |
+| `auth*` | `api/v1/auth/register|login|refresh-token|guest-token|logout|forgot-password|verify-otp|reset-password` | `AuthSession` (guest-token, refresh-token); rest planned |
+| `userMe*` | `api/v1/users/me[/avatar|/password|/addresses[/{addressId}]]` | planned |
+| `cart*` | `api/v1/cart[/items[/{itemId}]|/apply-voucher|/voucher|/select-shipping-address|/preview-checkout]` | planned |
+| `order*` | `api/v1/orders[/checkout|/{orderId}[/cancel|/confirm-received|/timeline]]` | planned |
+| `shipping*`, `payment*`, `productReviews` | `api/v1/shipping/...`, `api/v1/payments/...`, `api/v1/products/{productId}/reviews` | planned |
+| `getAllProvinces`, `provinceByCode` | `{BaseURL.address}/p`, `/p/{code}` | `AddressService` |
+
+### Known backend mismatches
+- Brand, category and article controllers have **no `/api/v1` prefix** (`brand`, `product-categories`, `articles`); the gateway routes them as they are.
+- `docs/ai-context/02-endpoints.md` lists `/api/v1/brands/**` as public, but the controller path is `/brand`.
+- `ProductSummaryResponse` is `{id, image, name, price, description}`: no rating, discount or brand, so product cards show no rating and no discount badge for real data.
+- Search `size` is capped at 100; the list screen stops "load more" at 100 items (a real `page` parameter is needed for more).
 
 ### `products/search` conventions
-- Spring-style, pages start at 0. **The UI always sends `page=0` and grows `size`** for "load more" (10 initially, +20 each time) → every load re-fetches the whole list.
+- Spring-style, pages start at 0. **The UI always sends `page=0` and grows `size`** for "load more" (10 initially, +20 each time, max 100).
 - `sortBy=price` only when `priceSortState != none`; `sortDirection` = `asc|desc|''`.
 - `available=true` only sent when "in stock only" is on.
-- Attribute filters: `Map<String, List<String>>` → sent as `key=value1, value2` (joined with `", "`). Keys must match backend query param names (`ProductFilterQueryKeys`):
-  `usageNeeds, chipset, operatingSystem, ram, internalStorage, specialFeatures, cameraFeatures, refreshRate, screenSize, screenType, nfc`.
-  Option lists (in Vietnamese, e.g. `Chơi game`, `Snapdragon`…) are hard-coded in `_kAttributeSections` in `filter_pop_up.dart`.
-- `minPrice/maxPrice` are `Decimal.toString()`; prices are VND, step 1000 (`PriceRangeFilterHelper`).
-
-## Services: real vs mock
-| Service | Status |
-|---|---|
-| `ProductService` | `searchProduct`, `getHighestPrice`, `getProductDetailById`, `getStorageVariantsByName` = **API**; `getProductCategories` = API + mock fallback; `getProducts(categoryId)` = **mock** (Home); `getFavoriteProducts` = mock |
-| `ProductCategoryService` | API (getCategoryById falls back to mock) |
-| `BrandService`, `ArticleService` | API |
-| `AddressService` | provinces/wards = API; `getAddresses()` = mock (`mockAddresses`) |
-| `CartService`, `OrderService`, `FaqService`, `NotificationService`, `PaymentMethodService`, `UserService` | mock + `Future.delayed` |
+- Attribute filters: `Map<String, List<String>>` → sent as `key=value1, value2` (joined with `", "`). Keys match `ProductFilterQueryKeys`. Option lists are hard-coded backend values in `filter_pop_up.dart`.
+- `minPrice/maxPrice` are `Decimal.toString()`; prices are VND.
 
 ## Template for adding a new API
 ```dart
 // api_path.dart
-static const String productReviews = 'products/{id}/reviews';
+static const String something = 'api/v1/something/{id}';
 
-// data/service/product_service.dart
-static Future<List<ReviewModel>> getReviews(String id) async {
-  final res = await Get.find<DioService>().get<List<dynamic>>(
-    baseUrl: AppEnv.productServiceBaseUrl,
-    path: ApiPath.productReviews.replaceAll('{id}', id),
-    // tokenType: TokenType.access,   // if login is required
+// data/service/something_service.dart
+static Future<SomethingModel> get(String id) async {
+  final res = await Get.find<DioService>().get<Map<String, dynamic>>(
+    baseUrl: AppEnv.apiBaseUrl,
+    path: ApiPath.fill(ApiPath.something, {'id': id}),
   );
-  return res.whereType<Map<String, dynamic>>().map(ReviewModel.fromJson).toList();
+  return SomethingModel.fromJson(res);
 }
 ```
-Handle errors in the controller (`try/catch/finally` + an `isLoading` flag); fall back to mock data if you want the UI to survive when the backend is down.
+The token is added by the interceptor. In the controller use `try/catch`, store `AppException.from(e).message` in an error field and render `ProductMessageState` (message + retry).

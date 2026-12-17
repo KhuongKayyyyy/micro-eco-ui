@@ -6,6 +6,7 @@ import 'package:ecommerce_app/common/theme/theme_service.dart';
 import 'package:ecommerce_app/constants/app_color.dart';
 import 'package:ecommerce_app/constants/app_routes.dart';
 import 'package:ecommerce_app/constants/app_theme.dart';
+import 'package:ecommerce_app/data/auth/auth_session.dart';
 import 'package:ecommerce_app/screens/splash_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -29,6 +30,7 @@ void main() async {
 
   // Initialize theme service before app start
   await Get.putAsync(() async => ThemeService().init());
+  await Get.putAsync(() async => AuthSession().init());
 
   final runnableApp = _buildRunnableApp(
     isWeb: kIsWeb,

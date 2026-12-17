@@ -1,0 +1,148 @@
+# 09 - Plan: backend integration and missing screens (DRAFT, waiting for approval)
+
+Status: draft 2026-12-17. Nothing in this plan is implemented yet.
+Inputs: `micro-eco-be/docs/ai-context/*` (138 endpoints, 11 services behind `api-gateway` :8000), current UI code
+(`lib/data/service/*`, `lib/screens/*`), CellphoneS mobile web (benchmark, see 07 and screenshots in `docs_assets/`).
+
+## 1. Current gap (UI vs backend)
+
+| Area | UI today | Backend available | Gap |
+|---|---|---|---|
+| Base URL | `.env PRODUCT_SERVICE_BASE_URL=http://localhost:8080/`, paths `products/search`, `brands` | Gateway `http://localhost:8000`, paths `/api/v1/products/...`, `/brand`, `/product-categories`, `/articles` | **Paths do not match** (`products/search` -> real path is `api/v1/products/search`; `brands` -> `brand`). Probably why the app always falls back to mock. |
+| Auth | Sign in does not call API; Sign up empty; OTP/reset fake; refresh path `user/access-by-refresh` (old) | `/api/v1/auth/register|login|refresh-token|guest-token|logout|forgot-password|verify-otp|reset-password` (JWT 15 min / refresh 7 days, rotation) | Everything |
+| Guest session | none | `POST /api/v1/auth/guest-token` (30 days, role GUEST, cart allowed) | Guest token on first launch (like CellphoneS) |
+| Cart | mock, `$` prices, merge by product id | `/api/v1/cart` (items with `sku`, `selected`, `inStock`, voucher, select address, preview-checkout), guest-cart merge | Full rewrite of service + model, VND |
+| Checkout | **missing** | `GET /cart/preview-checkout`, `POST /orders/checkout` (Idempotency-Key), `/payments/intents` + `/confirm`, `/shipping/fee-estimate`, `/shipping/providers` | New screens |
+| Orders | mock 101 demo orders | `/api/v1/orders`, `/{id}`, `/{id}/timeline`, `/{id}/cancel`, `/{id}/confirm-received`, `/shipping/tracking/{code}` | Real list + new detail/timeline screen |
+| Profile / address | mock | `/api/v1/users/me` GET/PUT, `/avatar`, `/password`, `/addresses` CRUD (`recipientName, phone, line1, ward, district, city, defaultAddress`) | Wire + change-password screen |
+| Search | Search tab = category/brand browser only | `/api/v1/search/suggest`, `/trending-keywords`, `/products`, `/filter-metadata`, `/api/v1/products/suggest` | New search overlay + results screen |
+| Reviews | static data on PDP | `GET /api/v1/products/{id}/reviews`, `POST /reviews`, `vote-helpful`, `report`; PDP detail has `averageRating/totalReviews` | Real section + all-reviews + write-review screens |
+| Compare | missing | `GET /api/v1/products/compare?ids=a,b` | Compare tray + compare screen |
+| PDP | storage label parsed by regex; colour price parsed from text | `/products/{id}/detail` returns `configs[] {productId, configName, price, selected}`, `variants[] {sku, color, price, listPrice, image, stockQuantity}` | Use configs/variants directly, add-to-cart by `sku`, stock label |
+| Favorites, notifications, FAQ, saved cards, banners | mock | **no user-facing API** | Keep mock/local (see section 6) |
+
+## 2. Benchmark (CellphoneS mobile, 412px viewport)
+
+| Screen | What we copy | Screenshot |
+|---|---|---|
+| Search overlay | Red header with back + input + clear + cart; blocks "Co phai ban muon tim" (keyword chips), "Danh muc goi y" (2-column category tiles with image), "San pham goi y" (row: thumb, name, red price, struck list price) | `cps_m_search_suggest.png` |
+| Cart (empty / filled) | Tabs, empty state illustration + "Xem them san pham"; filled: select-all checkbox, item row with checkbox / thumb / name / variant / price / qty stepper / delete, voucher row, sticky footer "Tam tinh" + "Mua ngay (n)" | inspected, not saved |
+| PDP sticky bar | Price row (struck list + red sale), call icon, "Tra gop 0%" outline, "Mua ngay" filled red, add-to-cart icon (already done in P1) | `cps_m_pdp_reviews_2.png` |
+| Reviews | Avatar initial circle, name, 5 stars + label (Tuyet voi / Tot...), attribute chips (Hieu nang, Pin, Camera), text, "posted x months ago"; summary block with average + star histogram + filter chips (Tat ca, Co hinh anh, 5 sao...) | `cps_m_compare.png` (review list) |
+| Checkout (behind login, from benchmark knowledge) | 2-step header "1 Thong tin / 2 Thanh toan"; step 1: item summary, customer info, delivery (ship to address / pick up), address picker, note; step 2: voucher, payment method list (COD, bank transfer, card...), price summary, sticky "Thanh toan" | not captured (needs login) |
+| Order history (Smember) | Status tabs, order card (code, date, status pill, first item + "+n products", total), detail with timeline + actions | not captured (needs login) |
+
+## 3. Phases
+
+Each phase = 1 commit (message shown before commit), `dart analyze` + `flutter test` + `flutter build apk --debug` must pass.
+All rules from 06 apply: ASCII-only Dart, `tr()` keys in en.json + vi.json, tokens (`context.appColors/appText`, AppMotion),
+48dp targets + tooltips, no new packages, no `.env`/pubspec change without approval.
+
+### Phase 0 - Networking foundation (prerequisite for all)
+**Status: DONE (code written, not yet built/tested by the agent).** See `03_networking_api.md` for the final design (gateway base URL, `ApiPath`, `AuthSession`, interceptor single-flight refresh, `AppException`, `kUseMockData`, idempotency key).
+- `.env`: add `API_GATEWAY_BASE_URL=http://localhost:8000/` (**needs your approval to edit .env**); `AppEnv.apiBaseUrl`; device: `adb reverse tcp:8000 tcp:8000`.
+- `ApiPath` rewritten per service: `api/v1/products/...`, `brand`, `product-categories`, `articles`, `api/v1/auth/...`, `api/v1/cart...`, `api/v1/orders...`, `api/v1/users/me...`, `api/v1/search/...`, `api/v1/shipping/...`, `api/v1/payments/...`, `api/v1/products/{id}/reviews`.
+- `lib/data/auth/auth_session.dart` (GetxService): holds access/refresh/role/expiresAt in secure storage; `ensureSession()` -> guest token on first launch; `isLoggedIn` (role USER/ADMIN) vs guest.
+- `DioInterceptor`: attach `Bearer` to every gateway call (guest or user); on 401 call `api/v1/auth/refresh-token` once (single-flight lock, rotation), retry; refresh fails -> clear session -> new guest token -> event to show sign-in.
+- `ApiError` parser for the shared error envelope (`ApiResponse.error(ApiError)`: code, message) -> `AppException` with localized fallback (`error.network`, `error.server`, `error.unauthorized`, `error.insufficientStock`).
+- `idempotency_key.dart` (Random.secure 128-bit hex, no uuid package).
+- Remove mock fallbacks that hide errors on product/category/brand (keep mock only behind a `kUseMockData` debug flag).
+
+### Phase 1 - Authentication (real)
+- SignIn -> `POST auth/login`; then `POST guest-cart/merge-to-user` if a guest cart exists (verify in cartService how a GUEST-JWT cart is merged - open question Q3).
+- **SignUp screen (new UI)**: full name, email, phone, password + confirm, terms checkbox, strength hint; `POST auth/register` -> auto login.
+- Forgot password -> `auth/forgot-password`; OTP -> `auth/verify-otp` (check OTP length in BE; UI has 4 boxes); reset -> `auth/reset-password`.
+- Logout -> `auth/logout` + clear session + new guest token; logout dialog text via `tr()` (fixes leftover).
+- Auth guard helper `requireLogin()` used by Checkout, Orders, Profile, Write review: opens SignIn as a sheet/route and resumes.
+- Account tab header: guest state "Dang nhap / Dang ky" banner (Smember style) vs user card (avatar, name, phone).
+
+### Phase 2 - Cart (real, CellphoneS layout)
+- `CartService` -> `GET/POST/PUT/DELETE api/v1/cart...`; new `CartModel`/`CartItemModel` from `CartResponse` (`itemId, productId, sku, productName, thumbnail, unitPrice, quantity, lineTotal, selected, inStock`), totals from server (`subtotal, voucherDiscount, total`).
+- UI: select-all + per-item checkbox (`PUT items/{id} {selected}`), qty stepper with optimistic update + rollback, swipe/delete with undo snackbar, out-of-stock row greyed with label, voucher field (`apply-voucher` / remove), empty state (illustration + "Xem them san pham" -> Home), sticky footer "Tam tinh" + "Mua ngay (n)".
+- PDP `addToCart` / `buyNow` send `{productId, sku, quantity}`; cart badge = `totalItems`.
+- VND everywhere through `formatPrice` (fixes `$` leftover).
+
+### Phase 3 - Checkout (new screens)
+- Route `/checkout` -> `CheckoutScreen` with 2-step header (Info -> Payment), `CheckoutController`.
+  - Step 1 Info: item summary (collapsible), customer info (from `users/me`), address card -> `AddressPickerSheet` (from `users/me/addresses`, add new) -> `POST cart/select-shipping-address`; shipping provider list (`shipping/providers`) + fee (`shipping/fee-estimate`); note.
+  - Step 2 Payment: voucher row, payment method list (COD, simulated card/e-wallet), summary from `cart/preview-checkout` (subtotal, discount, shipping, total), terms text, sticky "Dat hang".
+- Place order: `POST orders/checkout` with `Idempotency-Key` (kept for retries of the same attempt); 409 insufficient stock -> dialog listing SKUs + back to cart; online method -> `payments/intents` + `/confirm`.
+- Route `/orderSuccess` -> `OrderSuccessScreen` (check icon, order code, total, "Xem don hang" / "Tiep tuc mua sam"); cart refreshed.
+- Note: BE does not clear the cart after checkout (known issue) -> UI removes purchased items (`DELETE cart/items/{id}`) after success (open question Q4).
+
+### Phase 4 - Orders
+- `OrderService` -> `GET api/v1/orders` (paging), map BE status to tabs: All / Cho thanh toan (PENDING_PAYMENT) / Dang xu ly (PAID, PACKING) / Dang giao (SHIPPING) / Da giao (DELIVERED) / Da huy (CANCELED) / Hoan tien (REFUND_PENDING, REFUNDED).
+- `OrderCard` redesign (code, date, status pill colour token, first item + "+n san pham", total).
+- Route `/orderDetail` -> `OrderDetailScreen` (new): status header, timeline (`orders/{id}/timeline`) as vertical stepper, shipping address, items, payment summary, tracking code -> `ShipmentTrackingSheet` (`shipping/tracking/{code}`), actions: Cancel (confirm dialog, only PENDING_PAYMENT/PAID), Confirm received (SHIPPING), Write review (DELIVERED), Buy again (add items to cart).
+
+### Phase 5 - Account
+- MyDetail: `GET/PUT users/me` (fullName, phone; email read-only), save button with validation; avatar `PATCH users/me/avatar` by URL (no image_picker package -> open question Q5).
+- **ChangePasswordScreen (new)**: current / new / confirm, `PATCH users/me/password`.
+- AddressBook + AddAddress: real CRUD; map picker result province -> `city`, ward -> `ward`, `district` = "" ; `defaultAddress`; edit (currently empty) + delete with confirm.
+
+### Phase 6 - Search (CellphoneS overlay)
+- Home/Search search bar opens `SearchOverlayScreen` (new route `/search`): input with 300 ms debounce;
+  - empty input: recent searches (local, max 10, clear all) + trending keywords chips (`search/trending-keywords`).
+  - typing: "Co phai ban muon tim" chips (`search/suggest`), "Danh muc goi y" tiles (root/sub categories matching keyword, client side), "San pham goi y" rows (`products/suggest`, max 10, tap -> PDP).
+- Submit -> `SearchResultsScreen` (new): reuse ProductList grid + sticky filter bar; data from `products/search?keyword=` (verify param name in `ProductFilterRequest`) or `search/products`; facets from `search/filter-metadata`; empty-result state with suggestions.
+
+### Phase 7 - Reviews
+- PDP `ProductRatingSection` real: average + star histogram + 2-3 latest reviews + "Xem tat ca danh gia".
+- `ReviewListScreen` (new): filter chips (All, 5..1 star, with photos if BE supports), paging, helpful vote, report (sheet with reasons).
+- `WriteReviewScreen` (new, logged in + delivered order): stars with labels, attribute chips, text (min length), submit `POST reviews`; 403/verify-purchase error message.
+
+### Phase 8 - Compare
+- "So sanh" button on PDP + checkbox on ProductItem long-press -> `CompareTray` (floating bottom bar, up to 3 thumbnails, "So sanh ngay", clear).
+- `CompareScreen` (new): sticky product header columns, spec rows grouped (`productDetail.specGroup.*`), "highlight differences" toggle; `GET products/compare?ids=`.
+
+### Phase 9 - PDP data cleanup
+- Storage options from `configs[]` (no regex), colour tiles from `variants[]` with real `price/listPrice/stockQuantity`; "Con hang / Het hang / Chi con n" label; disable buy when stock 0; `averageRating/totalReviews` in header.
+
+## 4. New screens / components summary
+
+New routes: `/signUp` (rebuild), `/checkout`, `/orderSuccess`, `/orderDetail`, `/changePassword`, `/search`, `/searchResults`, `/reviews`, `/writeReview`, `/compare`.
+New shared components: `AuthGuard`, `StepHeader`, `AddressPickerSheet`, `PaymentMethodTile`, `PriceSummaryCard`, `StatusPill`, `TimelineStepper`, `QuantityStepper`, `EmptyState`, `KeywordChip`, `SuggestProductRow`, `StarRatingBar`, `ReviewCard`, `CompareTray`.
+Estimated new translation keys: ~180 (both en/vi).
+
+## 5. Order and size
+
+| Phase | Depends on | Size |
+|---|---|---|
+| 0 Networking | - | M |
+| 1 Auth | 0 | M |
+| 2 Cart | 0 (1 for merge) | M |
+| 3 Checkout | 1, 2 | L |
+| 4 Orders | 1, 3 | M |
+| 5 Account | 1 | S-M |
+| 6 Search | 0 | M |
+| 7 Reviews | 1 | M |
+| 8 Compare | 0 | S-M |
+| 9 PDP cleanup | 0 | S |
+
+Recommended order: 0 -> 1 -> 2 -> 3 -> 4 (core purchase flow), then 9 -> 6 -> 7 -> 8 -> 5.
+
+## 6. Out of scope / backend requests
+No user API exists for: wishlist/favorites (keep local storage), user notifications (BE has only internal send + admin templates -> keep mock), FAQ, saved payment cards, home banners/promotions, installment ("Tra gop 0%"). Admin endpoints are not used by the mobile app.
+
+## 7. Open questions (need answers before coding)
+
+### Decisions (2026-12-17)
+- Q1 approved: `.env` gets `API_GATEWAY_BASE_URL=http://localhost:8000/`; every backend call goes through the gateway.
+- Q2: first batch = Phases 0-4, one commit per phase. Q5: avatar by URL only. Q6: COD + simulated online. Q7: Copilot codes, Quick reviews/builds/tests via Edit Shell Agent.
+- Q3 resolved from code: a GUEST JWT has `sub=GUEST_<uuid>`, so `/api/v1/cart` works for guests keyed by that id, but
+  `guest-cart/merge-to-user` merges carts found by `cartToken` (`findByGuestToken`), a different cart. So the UI uses
+  `/api/v1/cart` for guests and merges client side on login: read guest cart items before switching tokens, log in,
+  re-add each `{productId, sku, quantity}` to the user cart, then drop the guest session.
+- Q4: UI removes purchased items from the cart after a successful checkout (BE does not).
+- Found in BE code: OTP is 6 digits (`UserService.generateOtp`) -> OTP screen needs 6 boxes, not 4.
+  `GET /api/v1/orders` returns an unpaginated `List<OrderSummaryResponse {id, status, total, paymentStatus, shippingStatus}>`
+  (no date, no items) -> order card shows code/status/total; detail screen loads `GET /orders/{id}`. Shipping fee
+  estimate takes `weight`, `province`, `district`.
+
+- Q1. OK to edit `.env` (add `API_GATEWAY_BASE_URL`) and route every call through the gateway :8000?
+- Q2. Phase order and scope above OK? Which phases in the first batch?
+- Q3. Guest cart: use GUEST JWT + `/api/v1/cart` (simplest) and merge on login - to be verified in cartService code before Phase 1.
+- Q4. After checkout the UI deletes purchased cart items (BE does not) - OK, or fix in BE?
+- Q5. Avatar: URL only (no new package) or allow adding `image_picker`?
+- Q6. Payment methods to show: COD + simulated online (intent/confirm), others hidden?
+- Q7. Who codes: Copilot agent per phase (I review + build + test), or me directly?

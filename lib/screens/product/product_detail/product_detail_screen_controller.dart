@@ -5,6 +5,7 @@ import 'package:ecommerce_app/screens/tab/cart/cart_screen_controller.dart';
 import 'package:ecommerce_app/screens/tab/tab_controller.dart';
 import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:ecommerce_app/constants/app_routes.dart';
+import 'package:ecommerce_app/data/dio/error/api_exception.dart';
 import 'package:ecommerce_app/data/service/product_service.dart';
 import 'package:ecommerce_app/model/product/product_detail_model.dart';
 import 'package:ecommerce_app/screens/product/product_detail/components/product_variant_section.dart';
@@ -73,8 +74,11 @@ class ProductDetailScreenController extends GetxController {
       detail.value = data;
       _resetColorSelection(data);
       await _loadStorageVariants(data);
-    } catch (_) {
-      errorMessage.value = tr('productDetail.errorLoad');
+    } catch (e) {
+      final error = AppException.from(e);
+      errorMessage.value = (error.isNetwork || error.isNotFound)
+          ? error.message
+          : tr('productDetail.errorLoad');
     } finally {
       isLoading.value = false;
     }

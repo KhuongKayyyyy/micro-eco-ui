@@ -1,4 +1,6 @@
+import 'package:ecommerce_app/constants/app_config.dart';
 import 'package:ecommerce_app/constants/app_routes.dart';
+import 'package:ecommerce_app/data/dio/error/api_exception.dart';
 import 'package:get/get.dart';
 import 'package:ecommerce_app/screens/tab/tab_controller.dart';
 import 'package:ecommerce_app/data/service/product_service.dart';
@@ -11,8 +13,14 @@ class HomeScreenController extends GetxController {
   final isLoadingCategories = true.obs;
   final categories = <ProductCategory>[].obs;
 
+  /// Localized error of the last categories load; null when it succeeded.
+  final categoriesError = RxnString();
+
   /// Products per root category id. A missing key means "still loading".
   final railProducts = <String, List<ProductModel>>{}.obs;
+
+  /// Localized error per root category id for rails that failed to load.
+  final railErrors = <String, String>{}.obs;
 
   @override
   void onInit() {
@@ -27,11 +35,13 @@ class HomeScreenController extends GetxController {
 
   Future<void> fetchProductCategories() async {
     isLoadingCategories.value = true;
+    categoriesError.value = null;
     try {
       final result = await ProductService.getProductCategories();
       categories.assignAll(result);
-    } catch (_) {
+    } catch (e) {
       categories.clear();
+      categoriesError.value = AppException.from(e).message;
     } finally {
       isLoadingCategories.value = false;
     }
@@ -39,7 +49,15 @@ class HomeScreenController extends GetxController {
 
   Future<void> fetchRails() async {
     railProducts.clear();
+    railErrors.clear();
     await Future.wait(categories.map(_fetchRail));
+  }
+
+  /// Reloads a single rail after it failed.
+  Future<void> retryRail(ProductCategory category) async {
+    railProducts.remove(category.id);
+    railErrors.remove(category.id);
+    await _fetchRail(category);
   }
 
   Future<void> _fetchRail(ProductCategory category) async {
@@ -51,8 +69,13 @@ class HomeScreenController extends GetxController {
         size: railPageSize,
       );
       items = result.items;
-    } catch (_) {
-      items = ProductModel.mockProducts.toList();
+    } catch (e) {
+      if (kUseMockData) {
+        items = ProductModel.mockProducts.toList();
+      } else {
+        items = <ProductModel>[];
+        railErrors[category.id] = AppException.from(e).message;
+      }
     }
     railProducts[category.id] = items;
   }

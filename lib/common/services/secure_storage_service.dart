@@ -6,7 +6,10 @@ enum SecureStorageKey {
   fcmToken(value: 'FCM_TOKEN'),
   accessToken(value: 'ACCESS_TOKEN'),
   refreshToken(value: 'REFRESH_TOKEN'),
-  userRole(value: 'USER_ROLE');
+  userRole(value: 'USER_ROLE'),
+  tokenExpiresAt(value: 'TOKEN_EXPIRES_AT'),
+  userId(value: 'USER_ID'),
+  guestId(value: 'GUEST_ID');
 
   const SecureStorageKey({required this.value});
   final String value;
@@ -36,17 +39,15 @@ class SecureStorageService {
     accessibility: KeychainAccessibility.first_unlock, // Accessible after the first unlock
   );
 
-  /// Save
+  /// Save (never log values: they can be tokens)
   Future<void> save(SecureStorageKey key, String value) async {
-    log('save $key : $value');
+    log('save ${key.value}');
     await _storage.write(key: key.value, value: value);
   }
 
   /// Read
   Future<String?> get(SecureStorageKey key) async {
-    final result = await _storage.read(key: key.value);
-    log('read $key : $result');
-    return result;
+    return _storage.read(key: key.value);
   }
 
   /// Delete

@@ -1,4 +1,5 @@
 import 'package:ecommerce_app/constants/api_path.dart';
+import 'package:ecommerce_app/constants/app_config.dart';
 import 'package:ecommerce_app/constants/app_env.dart';
 import 'package:ecommerce_app/data/dio/dio_service.dart';
 import 'package:ecommerce_app/model/product/product_catergory.dart';
@@ -7,7 +8,7 @@ import 'package:get/get.dart';
 class ProductCategoryService {
   static Future<List<ProductCategory>> getRootProductCategories() async {
     final response = await Get.find<DioService>().get<List<dynamic>>(
-      baseUrl: AppEnv.productServiceBaseUrl,
+      baseUrl: AppEnv.apiBaseUrl,
       path: ApiPath.rootProductCategories,
     );
     return response
@@ -21,15 +22,15 @@ class ProductCategoryService {
 
     try {
       final response = await Get.find<DioService>().get<Map<String, dynamic>>(
-        baseUrl: AppEnv.productServiceBaseUrl,
-        path: ApiPath.productCategoryById.replaceAll('{id}', normalizedId),
+        baseUrl: AppEnv.apiBaseUrl,
+        path: ApiPath.fill(ApiPath.productCategoryById, {'id': normalizedId}),
       );
       return ProductCategory.fromJson(response);
     } catch (_) {
-      final local = ProductCategory.productCategories.firstWhereOrNull(
+      if (!kUseMockData) return null;
+      return ProductCategory.productCategories.firstWhereOrNull(
         (e) => e.id == normalizedId,
       );
-      return local;
     }
   }
 }

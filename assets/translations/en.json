@@ -240,6 +240,17 @@
         "faqAskButton": "Send question",
         "articleTitle": "Article"
     },
+    "error": {
+        "network": "Can't reach the server. Check your connection and try again.",
+        "timeout": "The server took too long to respond. Try again in a moment.",
+        "server": "Something went wrong on our side. Try again in a few minutes.",
+        "unauthorized": "Your session has expired. Sign in again to continue.",
+        "forbidden": "You don't have permission to do this.",
+        "notFound": "We couldn't find what you were looking for.",
+        "insufficientStock": "Not enough stock for this quantity. Lower the quantity and try again.",
+        "validation": "Some information is invalid. Check the highlighted fields and try again.",
+        "unknown": "Something went wrong. Try again."
+    },
     "common": {
         "backToTop": "Back to top",
         "retry": "Try again",

@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:ecommerce_app/common/services/secure_storage_service.dart';
 import 'package:ecommerce_app/common/theme/theme_service.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
 import 'package:ecommerce_app/constants/app_color.dart';
 import 'package:ecommerce_app/constants/app_routes.dart';
+import 'package:ecommerce_app/data/auth/auth_session.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -17,24 +17,18 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreen extends State<SplashScreen> {
-  final SecureStorageService _storage = SecureStorageService();
-
   @override
   void initState() {
     super.initState();
     Timer(const Duration(seconds: 2), () async {
-      final accessToken = await _storage.get(SecureStorageKey.accessToken);
-
-      // If there is no token, navigate to the login screen
-      if (accessToken == null) {
-        // Get.offAllNamed(AppRoutes.signIn);
-        if (Get.currentRoute != AppRoutes.tabScreen) {
-          Get.offAllNamed(AppRoutes.tabScreen);
-        }
-      } else {
-        try {
-          // to do
-        } catch (_) {}
+      try {
+        await Get.find<AuthSession>().ensureSession().timeout(
+          const Duration(seconds: 10),
+        );
+      } catch (_) {
+        // Offline start is allowed; the interceptor retries on the next call.
+      }
+      if (Get.currentRoute != AppRoutes.tabScreen) {
         Get.offAllNamed(AppRoutes.tabScreen);
       }
     });
