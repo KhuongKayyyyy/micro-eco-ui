@@ -22,8 +22,9 @@ class LogOutDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final red = context.appColors.danger;
 
-    final logoutTitle = title ?? '${context.tr('account.logout')}?';
-    final logoutDescription = description ?? 'Are you sure you want to logout?';
+    final logoutTitle = title ?? context.tr('account.logoutConfirmTitle');
+    final logoutDescription =
+        description ?? context.tr('account.logoutConfirmMessage');
 
     return Center(
       child: ConstrainedBox(
@@ -93,7 +94,7 @@ class LogOutDialog extends StatelessWidget {
                     elevation: 0,
                   ),
                   child: AppText(
-                    text: 'Yes, ${context.tr('account.logout')}',
+                    text: context.tr('account.logoutConfirmYes'),
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
@@ -119,7 +120,7 @@ class LogOutDialog extends StatelessWidget {
                     elevation: 0,
                   ),
                   child: AppText(
-                    text: 'No, ${context.tr('buttonAction.cancel')}',
+                    text: context.tr('account.logoutConfirmNo'),
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: Colors.black,

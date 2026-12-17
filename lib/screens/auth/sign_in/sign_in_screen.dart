@@ -1,11 +1,10 @@
-import 'package:ecommerce_app/common/theme/theme_service.dart';
+import 'package:ecommerce_app/components/auth/auth_widgets.dart';
 import 'package:ecommerce_app/components/auth/facebook_login_button.dart';
 import 'package:ecommerce_app/components/auth/google_login_button.dart';
 import 'package:ecommerce_app/components/base/base_screen.dart';
-import 'package:ecommerce_app/components/general/app_button.dart';
-import 'package:ecommerce_app/components/general/app_text.dart';
 import 'package:ecommerce_app/components/general/app_textfield.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
 import 'package:ecommerce_app/screens/auth/sign_in/sign_in_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -13,6 +12,8 @@ import 'package:get/get.dart';
 
 class SignInScreen extends BaseScreen<SignInController> {
   const SignInScreen({super.key});
+
+  static const double bottomBarHeight = 64.0;
 
   ///
   /// Init
@@ -39,61 +40,54 @@ class SignInScreen extends BaseScreen<SignInController> {
   ///
   @override
   Widget buildBody(BuildContext context) {
-    final themeService = Get.find<ThemeService>();
-    final isDarkMode = themeService.isDarkMode;
-    const bottomBarHeight = 64.0;
+    final colors = context.appColors;
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      backgroundColor: isDarkMode ? AppColors.gray900 : Colors.white,
+      backgroundColor: colors.surface,
       appBar: AppBar(
-        backgroundColor: isDarkMode ? AppColors.gray900 : Colors.white,
-        iconTheme: IconThemeData(
-          color: isDarkMode ? AppColors.gray200 : Colors.black87,
-        ),
+        backgroundColor: colors.surface,
+        iconTheme: IconThemeData(color: colors.textPrimary),
       ),
       body: SafeArea(
         bottom: false,
-        child: Padding(
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppText(
-                text: context.tr("signIn.title"),
-                fontSize: 32,
-                fontWeight: FontWeight.w600,
-                color: isDarkMode ? AppColors.gray200 : AppColors.gray800,
+              Text(
+                context.tr("signIn.title"),
+                style: context.appText.displaySmall?.copyWith(
+                  color: colors.textPrimary,
+                ),
               ),
-              AppText(
-                text: context.tr("signIn.subtitle"),
-                fontSize: 18,
-                fontWeight: FontWeight.w400,
-                color: isDarkMode ? AppColors.gray200 : AppColors.gray700,
+              const SizedBox(height: 4),
+              Text(
+                context.tr("signIn.subtitle"),
+                style: context.appText.bodyLarge?.copyWith(
+                  color: colors.textSecondary,
+                ),
               ),
               const SizedBox(height: 32),
-              _buildEmailLoginSection(context, isDarkMode),
+              _buildEmailLoginSection(context),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Obx(
-                  () => AppButton(
-                    height: 60,
-                    borderRadius: 12,
+                  () => AuthSubmitButton(
                     text: context.tr('signIn.login'),
-                    onTap: controller.isLoginEnabled.value
-                        ? () => controller.signInWithEmail()
-                        : () {},
-                    width: double.infinity,
-                    color: controller.isLoginEnabled.value
-                        ? Colors.black
-                        : (isDarkMode ? AppColors.gray600 : AppColors.gray500),
+                    loading: controller.isLoading.value,
+                    onPressed: controller.isLoginEnabled.value
+                        ? controller.signInWithEmail
+                        : null,
                   ),
                 ),
               ),
               _buildDivision(context),
               const SizedBox(height: 30),
               _buildSocialLoginSection(context),
-              const Spacer(),
+              const SizedBox(height: 24),
             ],
           ),
         ),
@@ -102,36 +96,37 @@ class SignInScreen extends BaseScreen<SignInController> {
         top: false,
         child: SizedBox(
           height: bottomBarHeight,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Center(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: controller.gotoSignUp,
-                child: RichText(
-                  text: TextSpan(
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
+          child: Center(
+            child: InkWell(
+              onTap: controller.gotoSignUp,
+              borderRadius: AppRadii.smAll,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: AppSizes.minTouchTarget,
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text.rich(
+                      TextSpan(
+                        style: context.appText.bodyMedium,
+                        children: [
+                          TextSpan(
+                            text: context.tr('signIn.noAccount'),
+                            style: TextStyle(color: colors.textSecondary),
+                          ),
+                          const TextSpan(text: ' '),
+                          TextSpan(
+                            text: context.tr('signIn.join'),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: colors.accent,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    children: [
-                      TextSpan(
-                        text: context.tr('signIn.noAccount'),
-                        style: TextStyle(
-                          color: isDarkMode
-                              ? AppColors.gray300
-                              : AppColors.gray700,
-                        ),
-                      ),
-                      const WidgetSpan(child: SizedBox(width: 4)),
-                      TextSpan(
-                        text: context.tr('signIn.join'),
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ],
                   ),
                 ),
               ),
@@ -143,63 +138,77 @@ class SignInScreen extends BaseScreen<SignInController> {
   }
 
   Widget _buildDivision(BuildContext context) {
-    final themeService = Get.find<ThemeService>();
-    final isDarkMode = themeService.isDarkMode;
-    final dividerColor = isDarkMode ? AppColors.gray700 : AppColors.gray300;
+    final colors = context.appColors;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24),
       child: Row(
         children: [
           Expanded(
-            child: Divider(color: dividerColor, thickness: 1, height: 1),
+            child: Divider(color: colors.border, thickness: 1, height: 1),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: AppText(
-              text: context.tr('signIn.or'),
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              color: isDarkMode ? AppColors.gray300 : AppColors.gray500,
+            child: Text(
+              context.tr('signIn.or'),
+              style: context.appText.bodyMedium?.copyWith(
+                color: colors.textSecondary,
+              ),
             ),
           ),
           Expanded(
-            child: Divider(color: dividerColor, thickness: 1, height: 1),
+            child: Divider(color: colors.border, thickness: 1, height: 1),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildEmailLoginSection(BuildContext context, bool isDarkMode) {
+  Widget _buildEmailLoginSection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppTextField(
-          enableBorderColor: Colors.black,
-          hintText: context.tr('signIn.email'),
-          textController: controller.emailController,
+        AuthFieldLabel(context.tr('signIn.email')),
+        Obx(
+          () => AppTextField(
+            hintText: context.tr('signIn.emailHint'),
+            textController: controller.emailController,
+            keyBoardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            errorText: controller.emailError.value,
+            enabled: !controller.isLoading.value,
+          ),
         ),
         const SizedBox(height: 20),
-        AppTextField(
-          enableBorderColor: Colors.black,
-          hintText: context.tr('signIn.password'),
-          textController: controller.passwordController,
-          obscureText: true,
+        AuthFieldLabel(context.tr('signIn.password')),
+        Obx(
+          () => AuthPasswordField(
+            hintText: context.tr('signIn.password'),
+            controller: controller.passwordController,
+            errorText: controller.passwordError.value,
+            textInputAction: TextInputAction.done,
+            enabled: !controller.isLoading.value,
+            onSubmitted: (_) => controller.signInWithEmail(),
+          ),
         ),
-        TextButton(
-          onPressed: () {
-            controller.gotoForgetPassword();
-          },
-          child: AppText(
-            color: Colors.black,
-            text: context.tr('signIn.forgotPassword'),
-            fontSize: 14,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, AppSizes.minTouchTarget),
+              foregroundColor: context.appColors.accent,
+            ),
+            onPressed: controller.gotoForgetPassword,
+            child: Text(
+              context.tr('signIn.forgotPassword'),
+              style: context.appText.bodyMedium,
+            ),
           ),
         ),
       ],
     );
   }
+
 
   Widget _buildSocialLoginSection(BuildContext context) {
     return Column(

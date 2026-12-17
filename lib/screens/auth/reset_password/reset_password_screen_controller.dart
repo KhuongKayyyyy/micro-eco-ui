@@ -1,23 +1,36 @@
-import 'package:easy_localization/easy_localization.dart' as context;
+import 'package:easy_localization/easy_localization.dart';
+import 'package:ecommerce_app/common/services/snack_bar_service.dart';
 import 'package:ecommerce_app/components/dialog/success_dialog.dart';
+import 'package:ecommerce_app/constants/app_routes.dart';
+import 'package:ecommerce_app/data/dio/error/api_exception.dart';
+import 'package:ecommerce_app/data/service/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class ResetPasswordScreenController extends GetxController {
-  RxBool isPassChangeValid = false.obs;
+  static const int minPasswordLength = 8;
+
+  final AuthService _authService = Get.find<AuthService>();
+
+  final RxBool isPassChangeValid = false.obs;
+  final RxBool isLoading = false.obs;
+  final RxnString passwordError = RxnString();
+  final RxnString confirmError = RxnString();
   final TextEditingController newPasswordController = TextEditingController();
   final TextEditingController confirmPasswordController =
       TextEditingController();
-  var isNewPasswordValid = false.obs;
-  var isConfirmPasswordValid = false.obs;
-  var isPasswordMatch = false.obs;
+
+  late final String email;
+  late final String otp;
 
   @override
   void onInit() {
     super.onInit();
-    _checkPasswordFilled();
-    newPasswordController.addListener(_checkPasswordFilled);
-    confirmPasswordController.addListener(_checkPasswordValidation);
+    final args = Get.arguments;
+    email = args is Map ? (args['email']?.toString() ?? '') : '';
+    otp = args is Map ? (args['otp']?.toString() ?? '') : '';
+    newPasswordController.addListener(_onChanged);
+    confirmPasswordController.addListener(_onChanged);
   }
 
   @override
@@ -27,55 +40,68 @@ class ResetPasswordScreenController extends GetxController {
     super.onClose();
   }
 
-  void onContinue() {
-    if (isPassChangeValid.value) {
-      Get.dialog(
-        SucessDialog(
-          title: 'Password Changed!',
-          buttonText: 'Login',
-          onButtonTap: () {},
-        ),
-        barrierDismissible: false,
+  void _onChanged() {
+    isPassChangeValid.value =
+        newPasswordController.text.isNotEmpty &&
+        confirmPasswordController.text.isNotEmpty;
+    if (passwordError.value != null) passwordError.value = null;
+    if (confirmError.value != null) confirmError.value = null;
+  }
+
+  bool _validate() {
+    final password = newPasswordController.text;
+    passwordError.value = password.length < minPasswordLength
+        ? tr('auth.validation.passwordTooShort')
+        : null;
+    confirmError.value = confirmPasswordController.text != password
+        ? tr('auth.validation.passwordMismatch')
+        : null;
+    return passwordError.value == null && confirmError.value == null;
+  }
+
+  Future<void> onContinue() async {
+    if (isLoading.value || !isPassChangeValid.value || !_validate()) return;
+    isLoading.value = true;
+    try {
+      await _authService.resetPassword(
+        email: email,
+        otp: otp,
+        newPassword: newPasswordController.text,
       );
-      Get.back();
+      _showSuccessDialog();
+    } catch (e) {
+      SnackBarService.showSnackBar(AppException.from(e).message);
+    } finally {
+      isLoading.value = false;
     }
   }
 
-  void _checkPasswordFilled() {
-    isNewPasswordValid.value = newPasswordController.text.trim().isNotEmpty;
-    isConfirmPasswordValid.value = confirmPasswordController.text
-        .trim()
-        .isNotEmpty;
-    if (isNewPasswordValid.value && isConfirmPasswordValid.value) {
-      isPassChangeValid.value = true;
-    } else {
-      isPassChangeValid.value = false;
-    }
+  void _showSuccessDialog() {
+    Get.dialog(
+      SucessDialog(
+        title: tr('passwordChanged.title'),
+        subtitle: tr('passwordChanged.subtitle'),
+        buttonText: tr('passwordChanged.login'),
+        onButtonTap: () {
+          Get.back();
+          _goToSignIn();
+        },
+      ),
+      barrierDismissible: false,
+    );
   }
 
-  void _checkPasswordValidation() {
-    isNewPasswordValid.value = newPasswordController.text.trim().isNotEmpty;
-    isConfirmPasswordValid.value = confirmPasswordController.text
-        .trim()
-        .isNotEmpty;
-    isPasswordMatch.value =
-        newPasswordController.text.trim() ==
-        confirmPasswordController.text.trim();
-    if (isNewPasswordValid.value &&
-        isConfirmPasswordValid.value &&
-        isPasswordMatch.value) {
-      isPassChangeValid.value = true;
-      Get.dialog(
-        SucessDialog(
-          title: context.tr('passwordChanged.title'),
-          subtitle: context.tr('passwordChanged.subtitle'),
-          buttonText: 'Login',
-          onButtonTap: () {},
-        ),
-        barrierDismissible: false,
-      );
-    } else {
-      isPassChangeValid.value = false;
-    }
+  /// Returns to an existing sign-in screen (keeps its guard state) or opens
+  /// a new one when the reset flow was started elsewhere.
+  void _goToSignIn() {
+    var found = false;
+    Get.until((route) {
+      if (route.settings.name == AppRoutes.signIn) {
+        found = true;
+        return true;
+      }
+      return route.settings.name == AppRoutes.tabScreen || route.isFirst;
+    });
+    if (!found) Get.toNamed(AppRoutes.signIn);
   }
 }

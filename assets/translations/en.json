@@ -31,29 +31,85 @@
         "noAccount": "Don't have an account?",
         "join": "Join",
         "googleLogin": "Login with Google",
-        "facebookLogin": "Login with Facebook"
+        "facebookLogin": "Login with Facebook",
+        "emailHint": "name@example.com",
+        "loading": "Signing in"
+    },
+    "auth": {
+        "showPassword": "Show password",
+        "hidePassword": "Hide password",
+        "sessionExpired": "Your session has expired. Sign in again to continue.",
+        "validation": {
+            "nameRequired": "Enter your full name.",
+            "emailRequired": "Enter your email.",
+            "emailInvalid": "Enter a valid email, for example name@example.com.",
+            "phoneRequired": "Enter your phone number.",
+            "phoneInvalid": "Enter a valid Vietnamese phone number, for example 0912345678.",
+            "passwordRequired": "Enter a password.",
+            "passwordTooShort": "Use at least 8 characters.",
+            "passwordMismatch": "Passwords do not match.",
+            "termsRequired": "Accept the terms to continue.",
+            "otpIncomplete": "Enter all 6 digits of the code."
+        },
+        "error": {
+            "invalidCredentials": "Wrong email or password. Check them and try again.",
+            "accountInactive": "This account is not active. Contact support for help.",
+            "emailExists": "This email is already registered. Sign in or use another email.",
+            "emailNotFound": "We couldn't find an account with this email.",
+            "otpInvalid": "The code is incorrect. Check your email and try again.",
+            "otpExpired": "The code has expired. Request a new code."
+        },
+        "signUp": {
+            "title": "Create your account",
+            "subtitle": "Join to track orders and check out faster.",
+            "fullName": "Full name",
+            "fullNameHint": "Nguyen Van A",
+            "email": "Email",
+            "phone": "Phone number",
+            "phoneHint": "0912345678",
+            "password": "Password",
+            "passwordHint": "At least 8 characters",
+            "confirmPassword": "Confirm password",
+            "confirmPasswordHint": "Re-enter your password",
+            "terms": "I agree to the Terms of Use and Privacy Policy",
+            "submit": "Create account",
+            "success": "Account created. Welcome!",
+            "hasAccount": "Already have an account?",
+            "signInLink": "Sign in"
+        },
+        "strength": {
+            "label": "Password strength: {level}",
+            "weak": "Weak",
+            "medium": "Medium",
+            "strong": "Strong",
+            "hint": "Use 8+ characters with upper and lower case letters, numbers and symbols."
+        }
     },
     "forgetPassword": {
         "title": "Forgot Password",
-        "subtitle": "Enter your email for the verification process.We will send a code to your email.",
+        "subtitle": "Enter your email for the verification process. We will send a 6-digit code to your email.",
         "sendCode": "Send Code",
         "sendCodeSuccessful": "Code sent successfully"
     },
     "otp": {
-        "title": "Enter 4 digit code",
-        "subtitle": "Enter the4 digit code that your received in your email",
+        "title": "Enter 6 digit code",
+        "subtitle": "Enter the 6 digit code we sent to your email",
         "emailNotReceived": "Email not received?",
         "resendCode": "Resend Code",
+        "resendIn": "Resend code in {seconds}s",
+        "resent": "A new code has been sent to your email.",
+        "digitLabel": "Digit {index} of 6",
+        "verify": "Verify",
         "continue": "Continue"
     },
     "resetPassword": {
         "title": "Reset Password",
         "subtitle": "Set the new password for your account so you can login and access all the features.",
         "password": "New Password",
-        "passwordHint": "********",
+        "passwordHint": "At least 8 characters",
         "confirmPassword": "Confirm Password",
-        "confirmPasswordHint": "********",
-        "continue": "Continue"
+        "confirmPasswordHint": "Re-enter your new password",
+        "continue": "Reset Password"
     },
     "passwordChanged": {
         "title": "Password Changed!",
@@ -95,7 +151,15 @@
         "phoneNumber": "Phone Number",
         "genderMale": "Male",
         "genderFemale": "Female",
-        "enterCountry": "Enter Country"
+        "enterCountry": "Enter Country",
+        "guestTitle": "Welcome to Micro Eco",
+        "guestSubtitle": "Sign in to track orders, save addresses and check out faster.",
+        "avatarLabel": "Account avatar",
+        "logoutConfirmTitle": "Logout?",
+        "logoutConfirmMessage": "Are you sure you want to logout?",
+        "logoutConfirmYes": "Yes, logout",
+        "logoutConfirmNo": "No, cancel",
+        "profileLoadFailed": "Couldn't load your profile. Tap to try again."
     },
     "notificationSetting": {
         "title": "Notification",

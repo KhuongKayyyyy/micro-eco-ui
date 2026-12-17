@@ -1,15 +1,22 @@
 import 'dart:developer';
 
 import 'package:ecommerce_app/common/services/snack_bar_service.dart';
+import 'package:ecommerce_app/common/utils/auth_guard.dart';
 import 'package:ecommerce_app/constants/app_routes.dart';
+import 'package:ecommerce_app/data/dio/error/api_exception.dart';
+import 'package:ecommerce_app/data/service/auth_service.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:get/get.dart';
 
 class SignInController extends GetxController {
   var isLoginEnabled = false.obs;
-  // final AuthService _authService = Get.find<AuthService>();
+  final RxBool isLoading = false.obs;
+  final RxnString emailError = RxnString();
+  final RxnString passwordError = RxnString();
+  final AuthService _authService = Get.find<AuthService>();
+
+  late final bool fromGuard;
 
   // Text field controllers
   final TextEditingController emailController = TextEditingController();
@@ -18,8 +25,7 @@ class SignInController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-
-    // Reset form to initial state
+    fromGuard = isOpenedFromGuard();
     _resetForm();
 
     _checkValidation();
@@ -29,31 +35,23 @@ class SignInController extends GetxController {
 
   /// Reset form to initial state
   void _resetForm() {
-    log('_resetForm called - setting isLoginEnabled to false');
     isLoginEnabled.value = false;
+    emailError.value = null;
+    passwordError.value = null;
     emailController.clear();
     passwordController.clear();
   }
 
   /// Reset form when returning to sign in screen
   void resetFormForNewLogin() {
-    log('Resetting form for new login');
     _resetForm();
-    // Validation will be triggered automatically by text field listeners
-    // when user starts typing, so we don't need to call _checkValidation() here
   }
 
   @override
   void onClose() {
-    // Don't dispose controllers since they are reused across screens
-    // The controllers will be disposed when the app is closed
-    super.onClose();
-  }
-
-  /// Clean up controllers when app is closed
-  void disposeControllers() {
     emailController.dispose();
     passwordController.dispose();
+    super.onClose();
   }
 
   ///
@@ -61,41 +59,43 @@ class SignInController extends GetxController {
   ///
   void _checkValidation() {
     final hasEmail = emailController.text.trim().isNotEmpty;
-    final hasPassword = passwordController.text.trim().isNotEmpty;
-    final isValid = hasEmail && hasPassword;
-
-    log(
-      'Validation check - Email: "${emailController.text.trim()}" (hasEmail: $hasEmail), Password: "${passwordController.text.trim().isNotEmpty ? '[HIDDEN]' : '[EMPTY]'}" (hasPassword: $hasPassword), Valid: $isValid',
-    );
-
-    isLoginEnabled.value = isValid;
+    final hasPassword = passwordController.text.isNotEmpty;
+    isLoginEnabled.value = hasEmail && hasPassword;
+    if (emailError.value != null) emailError.value = null;
+    if (passwordError.value != null) passwordError.value = null;
   }
 
   ///
   /// Email/Password login
   ///
   Future<void> signInWithEmail() async {
+    if (isLoading.value) return;
+    final email = emailController.text.trim();
+    if (!GetUtils.isEmail(email)) {
+      emailError.value = tr('auth.validation.emailInvalid');
+      return;
+    }
     if (!isLoginEnabled.value) return;
 
-    EasyLoading.show(status: tr('signIn.loading'));
-
+    isLoading.value = true;
     try {
-      // final responseDTO = await _authService.signInWithEmail(
-      //   email: emailController.text,
-      //   password: passwordController.text,
-      // );
-      // _handleSignInResult(responseDTO);
-      // checkStreak();
-      EasyLoading.showSuccess(tr('signIn.loginSuccessful'));
-      Get.toNamed(AppRoutes.tabScreen);
-    } catch (e) {
-      EasyLoading.dismiss();
-      log('Email sign-in failed: $e');
-      SnackBarService.showSnackBar(
-        '${tr('signIn.emailLoginFailed')}${e.toString()}',
+      await _authService.login(
+        email: email,
+        password: passwordController.text,
       );
+      // TODO(phase-2): merge the guest cart into the user cart here.
+      completeAuthFlow(fromGuard: fromGuard);
+    } catch (e) {
+      final error = AppException.from(e);
+      log('Email sign-in failed: ${error.code}');
+      emailError.value = error.fieldErrors['email'];
+      passwordError.value = error.fieldErrors['password'];
+      SnackBarService.showSnackBar(error.message);
+    } finally {
+      isLoading.value = false;
     }
   }
+
 
   ///
   /// Naver sign-in
@@ -218,7 +218,7 @@ class SignInController extends GetxController {
   // }
 
   void gotoSignUp() {
-    Get.toNamed(AppRoutes.signUp);
+    Get.toNamed(AppRoutes.signUp, arguments: {'fromGuard': fromGuard});
   }
 
   void gotoForgetPassword() {

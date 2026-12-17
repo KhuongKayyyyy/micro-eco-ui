@@ -79,12 +79,8 @@ class DioService {
     );
 
     _dio.interceptors.add(
-      LogInterceptor(
-        logPrint: (o) => debugPrint(o.toString()),
-        requestBody: true,
-        responseBody: true,
-        requestHeader: false,
-      ),
+      // Logs only in debug builds; auth bodies (passwords, OTPs, tokens) are never logged.
+      _SafeLogInterceptor(),
     );
 
     // Token interceptor
@@ -298,5 +294,52 @@ class DioService {
       return error.error as TokenMissingException;
     }
     return AppException.fromDio(error);
+  }
+}
+
+/// Debug-only request/response logger that never prints auth payloads or
+/// headers. Bodies of `api/v1/auth/*` calls are replaced by a placeholder and
+/// long bodies are truncated.
+class _SafeLogInterceptor extends Interceptor {
+  static const int _maxBodyLength = 800;
+
+  bool _isSensitive(RequestOptions options) =>
+      options.path.contains('api/v1/auth/') ||
+      options.path.contains('users/me/password');
+
+  String _body(RequestOptions options, Object? data) {
+    if (_isSensitive(options)) return '<redacted>';
+    final text = data?.toString() ?? '';
+    return text.length > _maxBodyLength
+        ? '${text.substring(0, _maxBodyLength)}...'
+        : text;
+  }
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    if (kDebugMode) {
+      debugPrint('--> ${options.method} ${options.uri}');
+    }
+    handler.next(options);
+  }
+
+  @override
+  void onResponse(Response response, ResponseInterceptorHandler handler) {
+    if (kDebugMode) {
+      final options = response.requestOptions;
+      debugPrint('<-- ${response.statusCode} ${options.uri} '
+          '${_body(options, response.data)}');
+    }
+    handler.next(response);
+  }
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    if (kDebugMode) {
+      final options = err.requestOptions;
+      debugPrint('<-- ERR ${err.response?.statusCode ?? '-'} ${options.uri} '
+          '${_body(options, err.response?.data)}');
+    }
+    handler.next(err);
   }
 }

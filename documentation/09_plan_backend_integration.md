@@ -49,6 +49,7 @@ All rules from 06 apply: ASCII-only Dart, `tr()` keys in en.json + vi.json, toke
 - Remove mock fallbacks that hide errors on product/category/brand (keep mock only behind a `kUseMockData` debug flag).
 
 ### Phase 1 - Authentication (real)
+**Status: DONE (code written, not yet built/tested by the agent).** See `04_features_screens.md` (Startup & Auth, Account). BE mapping: login 401 `UNAUTHORIZED` ("Invalid credentials" / "Account is not active"), register 409 `CONFLICT`, OTP errors 400 `VALIDATION_ERROR` ("OTP is invalid" / "OTP has expired"), forgot-password unknown email 404. The guest cart merge on login stays a `TODO(phase-2)`.
 - SignIn -> `POST auth/login`; then `POST guest-cart/merge-to-user` if a guest cart exists (verify in cartService how a GUEST-JWT cart is merged - open question Q3).
 - **SignUp screen (new UI)**: full name, email, phone, password + confirm, terms checkbox, strength hint; `POST auth/register` -> auto login.
 - Forgot password -> `auth/forgot-password`; OTP -> `auth/verify-otp` (check OTP length in BE; UI has 4 boxes); reset -> `auth/reset-password`.

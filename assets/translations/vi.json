@@ -31,29 +31,85 @@
         "noAccount": "Bạn chưa có tài khoản?",
         "join": "Tham gia",
         "googleLogin": "Đăng nhập bằng Google",
-        "facebookLogin": "Đăng nhập bằng Facebook"
+        "facebookLogin": "Đăng nhập bằng Facebook",
+        "emailHint": "ten@example.com",
+        "loading": "Đang đăng nhập"
+    },
+    "auth": {
+        "showPassword": "Hiện mật khẩu",
+        "hidePassword": "Ẩn mật khẩu",
+        "sessionExpired": "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại để tiếp tục.",
+        "validation": {
+            "nameRequired": "Hãy nhập họ và tên.",
+            "emailRequired": "Hãy nhập email.",
+            "emailInvalid": "Email không hợp lệ, ví dụ ten@example.com.",
+            "phoneRequired": "Hãy nhập số điện thoại.",
+            "phoneInvalid": "Số điện thoại Việt Nam không hợp lệ, ví dụ 0912345678.",
+            "passwordRequired": "Hãy nhập mật khẩu.",
+            "passwordTooShort": "Mật khẩu cần ít nhất 8 ký tự.",
+            "passwordMismatch": "Mật khẩu xác nhận không khớp.",
+            "termsRequired": "Hãy đồng ý với điều khoản để tiếp tục.",
+            "otpIncomplete": "Hãy nhập đủ 6 chữ số của mã."
+        },
+        "error": {
+            "invalidCredentials": "Email hoặc mật khẩu không đúng. Hãy kiểm tra lại và thử lại.",
+            "accountInactive": "Tài khoản này chưa được kích hoạt. Hãy liên hệ hỗ trợ.",
+            "emailExists": "Email này đã được đăng ký. Hãy đăng nhập hoặc dùng email khác.",
+            "emailNotFound": "Không tìm thấy tài khoản với email này.",
+            "otpInvalid": "Mã không đúng. Hãy kiểm tra email và thử lại.",
+            "otpExpired": "Mã đã hết hạn. Hãy yêu cầu mã mới."
+        },
+        "signUp": {
+            "title": "Tạo tài khoản",
+            "subtitle": "Tham gia để theo dõi đơn hàng và thanh toán nhanh hơn.",
+            "fullName": "Họ và tên",
+            "fullNameHint": "Nguyễn Văn A",
+            "email": "Email",
+            "phone": "Số điện thoại",
+            "phoneHint": "0912345678",
+            "password": "Mật khẩu",
+            "passwordHint": "Ít nhất 8 ký tự",
+            "confirmPassword": "Xác nhận mật khẩu",
+            "confirmPasswordHint": "Nhập lại mật khẩu",
+            "terms": "Tôi đồng ý với Điều khoản sử dụng và Chính sách bảo mật",
+            "submit": "Tạo tài khoản",
+            "success": "Đã tạo tài khoản. Chào mừng bạn!",
+            "hasAccount": "Bạn đã có tài khoản?",
+            "signInLink": "Đăng nhập"
+        },
+        "strength": {
+            "label": "Độ mạnh mật khẩu: {level}",
+            "weak": "Yếu",
+            "medium": "Trung bình",
+            "strong": "Mạnh",
+            "hint": "Dùng từ 8 ký tự, gồm chữ hoa, chữ thường, số và ký hiệu."
+        }
     },
     "forgetPassword": {
         "title": "Quên mật khẩu",
-        "subtitle": "Nhập email của bạn để xác minh. Chúng tôi sẽ gửi một mã đến email của bạn.",
+        "subtitle": "Nhập email của bạn để xác minh. Chúng tôi sẽ gửi mã gồm 6 chữ số đến email của bạn.",
         "sendCode": "Gửi mã",
         "sendCodeSuccessful": "Đã gửi mã thành công"
     },
     "otp": {
-        "title": "Nhập mã 4 chữ số",
-        "subtitle": "Nhập mã 4 chữ số bạn đã nhận được trong email",
+        "title": "Nhập mã 6 chữ số",
+        "subtitle": "Nhập mã 6 chữ số chúng tôi đã gửi đến email của bạn",
         "emailNotReceived": "Chưa nhận được email?",
         "resendCode": "Gửi lại mã",
+        "resendIn": "Gửi lại mã sau {seconds} giây",
+        "resent": "Đã gửi mã mới đến email của bạn.",
+        "digitLabel": "Chữ số {index} trên 6",
+        "verify": "Xác nhận",
         "continue": "Tiếp tục"
     },
     "resetPassword": {
         "title": "Đặt lại mật khẩu",
         "subtitle": "Đặt mật khẩu mới cho tài khoản để bạn có thể đăng nhập và sử dụng đầy đủ tính năng.",
         "password": "Mật khẩu mới",
-        "passwordHint": "********",
+        "passwordHint": "Ít nhất 8 ký tự",
         "confirmPassword": "Xác nhận mật khẩu",
-        "confirmPasswordHint": "********",
-        "continue": "Tiếp tục"
+        "confirmPasswordHint": "Nhập lại mật khẩu mới",
+        "continue": "Đặt lại mật khẩu"
     },
     "passwordChanged": {
         "title": "Đã đổi mật khẩu!",
@@ -95,7 +151,15 @@
         "phoneNumber": "Số điện thoại",
         "genderMale": "Nam",
         "genderFemale": "Nữ",
-        "enterCountry": "Nhập quốc gia"
+        "enterCountry": "Nhập quốc gia",
+        "guestTitle": "Chào mừng đến Micro Eco",
+        "guestSubtitle": "Đăng nhập để theo dõi đơn hàng, lưu địa chỉ và thanh toán nhanh hơn.",
+        "avatarLabel": "Ảnh đại diện tài khoản",
+        "logoutConfirmTitle": "Đăng xuất?",
+        "logoutConfirmMessage": "Bạn có chắc chắn muốn đăng xuất không?",
+        "logoutConfirmYes": "Có, đăng xuất",
+        "logoutConfirmNo": "Không, hủy",
+        "profileLoadFailed": "Không tải được hồ sơ của bạn. Chạm để thử lại."
     },
     "notificationSetting": {
         "title": "Thông báo",

@@ -5,12 +5,15 @@ Convention: `lib/screens/<feature>/<name>_screen.dart` + `<name>_screen_controll
 ## Startup & Auth
 | Screen | Route | Controller | Behavior |
 |---|---|---|---|
-| `SplashScreen` | `/splash` | – (StatefulWidget) | After 2s reads `accessToken`; **with or without a token** it does `Get.offAllNamed(/tabScreen)` (redirect to signIn is commented out) |
-| `SignInScreen` | `/signIn` | `SignInController` | email + password; `isLoginEnabled` when both are filled. `signInWithEmail()` **does not call any API** → showSuccess → `Get.toNamed(/tabScreen)`. Google/Facebook buttons (logic commented out). `gotoSignUp`, `gotoForgetPassword` |
-| `SignUpScreen` | `/signUp` | `SignUpScreenController` (empty) | Not implemented |
-| `ForgetPasswordScreen` | `/forgetPassword` | `ForgetPasswordController` | enter email → `sendCode()` → `/otp` with `arguments {'email'}` |
-| `OtpScreen` | `/otp` | `OtpScreenController` | 4 OTP boxes with auto focus move; `isCodeFille` when all 4 are filled; `verifyOtp()` → `/resetPassword` (no real verification) |
-| `ResetPasswordScreen` | `/resetPassword` | `ResetPasswordScreenController` | new/confirm password; when they match → shows `SucessDialog` (triggered inside the text listener — see 06) |
+| `SplashScreen` | `/splash` | – (StatefulWidget) | After 2s calls `AuthSession.ensureSession()` (guest token on first launch, offline start allowed) then `Get.offAllNamed(/tabScreen)` |
+| `SignInScreen` | `/signIn` | `SignInController` | email + password -> `AuthService.login` (`POST api/v1/auth/login`), shows friendly errors (wrong password / inactive account). On success: `completeAuthFlow` (back to the screen that asked via `requireLogin()`, else `/tabScreen`). Leaves a `TODO(phase-2)` for the guest cart merge. Google/Facebook buttons are still placeholders. Opened by `requireLogin()` (`lib/common/utils/auth_guard.dart`) with `arguments {'fromGuard': true}` |
+| `SignUpScreen` | `/signUp` | `SignUpScreenController` | full name, email, phone (VN format `0|+84` + 3/5/7/8/9 + 8 digits), password + confirm (show/hide, 3-level strength hint, min 8), terms checkbox; `POST api/v1/auth/register` returns the tokens, so the user is logged in right away (same `completeAuthFlow`). Duplicate email (409) -> field error |
+| `ForgetPasswordScreen` | `/forgetPassword` | `ForgetPasswordController` | email -> `POST auth/forgot-password`; the OTP echoed by the backend is never read or shown; then `/otp` with `arguments {'email'}` |
+| `OtpScreen` | `/otp` | `OtpScreenController` | 6 boxes (BE OTP is 6 digits): auto-advance, backspace goes back, pasting digits spreads them (a 6 digit paste fills all boxes), resend with a 60s countdown (`forgot-password` again), `POST auth/verify-otp` -> `/resetPassword` with `{email, otp}`; wrong/expired code shown under the boxes |
+| `ResetPasswordScreen` | `/resetPassword` | `ResetPasswordScreenController` | new + confirm password (min 8, must match) -> `POST auth/reset-password`; `SucessDialog` only after a successful submit, its button returns to the sign-in screen |
+
+Shared auth widgets: `lib/components/auth/auth_widgets.dart` (`AuthFieldLabel`, `AuthPasswordField`, `AuthSubmitButton`). Auth models: `lib/model/auth/auth_response.dart`, `user_profile_model.dart`. API calls and error mapping: `lib/data/service/auth_service.dart`.
+`AppBinding` listens once to `AuthSession.sessionExpired` and shows `auth.sessionExpired` when a signed-in user lost the session.
 
 ## Main tabs — `TabScreen` (`/tabScreen`, `TabBinding`)
 Bottom bar with 5 tabs, `IndexedStack` keeps each tab's state. See 02 for nested navigators.
@@ -35,7 +38,9 @@ Bottom bar with 5 tabs, `IndexedStack` keeps each tab's state. See 02 for nested
 - Totals: `subTotal = Σ price*qty`, `vat = 0`, `shippingFee = 80` if the cart is not empty, `total`. `isCostExpanded` toggles the cost breakdown. Items are swipeable (Slidable) for delete. Quantity +/- and the cost expander are 48dp `IconButton`s with tooltips, live-region semantics and animated changes (`AppMotion`); decrease is disabled at 1. Prices formatted as `$ #,###`.
 
 ### Account (index 4) — `AccountScreen` / `AccountScreenController`
-Menu: My Details, My Orders, Address Book, Payment Methods, Notification settings, FAQs, Help Center, Logout (dialog).
+Header card (reacts to `AuthSession.loggedIn`): guest -> "Welcome" card with Sign in / Register buttons (`requireLogin()` / `/signUp`); signed in -> avatar initial circle, full name, email and phone from `GET api/v1/users/me` (`AuthService.getMe`, reloaded on login and each time the Account tab opens; failure shows a tap-to-retry line).
+Menu: My Details, My Orders, Address Book, Payment Methods (all behind `requireLogin()`), Notification settings, FAQs, Help Center, Logout (only when signed in).
+Logout: translated confirm dialog -> `POST auth/logout` (errors ignored) -> `AuthSession.clear()` -> `ensureSession()` (new guest token) -> switch to the Home tab.
 `goToMyDetail/NotiSetting/HelpCenter/Faqs/MyOrders` use `AppNavigatorUtils.goToScreen` (inside the tab); `goToAddressBook`, `goToPaymentMethods` use root `Get.toNamed`.
 
 | Sub-screen | Route | Controller | Notes |
