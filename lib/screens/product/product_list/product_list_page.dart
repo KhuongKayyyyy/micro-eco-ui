@@ -96,6 +96,14 @@ class ProductListPage extends BaseScreen<ProductListPageController> {
                           ),
                           isScrollControlled: true,
                           backgroundColor: Colors.transparent,
+                          enterBottomSheetDuration: AppMotion.duration(
+                            context,
+                            AppMotion.medium,
+                          ),
+                          exitBottomSheetDuration: AppMotion.duration(
+                            context,
+                            AppMotion.fast,
+                          ),
                         );
 
                         if (range != null) {
@@ -133,6 +141,14 @@ class ProductListPage extends BaseScreen<ProductListPageController> {
                       ),
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
+                      enterBottomSheetDuration: AppMotion.duration(
+                        context,
+                        AppMotion.medium,
+                      ),
+                      exitBottomSheetDuration: AppMotion.duration(
+                        context,
+                        AppMotion.fast,
+                      ),
                     );
                   },
                   onChanged: controller.onSelectFilter,

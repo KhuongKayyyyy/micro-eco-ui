@@ -182,7 +182,8 @@
         "nativePluginMissing": "Location services need a full app rebuild. Stop the run, then: flutter clean, cd ios && pod install, then flutter run (not hot reload)."
     },
     "customerService": {
-        "title": "Chăm sóc khách hàng"
+        "title": "Chăm sóc khách hàng",
+        "call": "Gọi hỗ trợ"
     },
     "cartScreen": {
         "title": "Giỏ hàng của tôi",
@@ -191,7 +192,14 @@
         "vat": "VAT (%)",
         "shipping": "Phí vận chuyển",
         "total": "Tổng cộng",
-        "checkout": "Thanh toán"
+        "checkout": "Thanh toán",
+        "similarProduct": "Sản phẩm tương tự",
+        "remove": "Xóa",
+        "decreaseQty": "Giảm số lượng",
+        "increaseQty": "Tăng số lượng",
+        "quantityLabel": "Số lượng: {count}",
+        "showCostDetails": "Xem chi tiết chi phí",
+        "hideCostDetails": "Ẩn chi tiết chi phí"
     },
     "searchScreen": {
         "hintText": "Hôm nay bạn muốn mua gì?",
@@ -305,6 +313,71 @@
             "screenSize": "Kích thước màn hình",
             "screenType": "Kiểu màn hình",
             "nfc": "Công nghệ NFC"
+        },
+        "option": {
+            "usageNeeds": {
+                "gaming": "Chơi game",
+                "longBattery": "Pin trâu",
+                "largeStorage": "Dung lượng lớn",
+                "highPerformance": "Cấu hình cao",
+                "slimLight": "Mỏng nhẹ",
+                "greatPhotos": "Chụp ảnh đẹp",
+                "compact": "Nhỏ gọn, dễ cầm nắm"
+            },
+            "operatingSystem": {
+                "basicPhone": "Điện thoại phổ thông"
+            },
+            "ram": {
+                "under3": "Dưới 3 GB",
+                "under4": "Dưới 4 GB",
+                "over12": "12GB trở lên"
+            },
+            "internalStorage": {
+                "under64": "Dưới 64 GB",
+                "under32": "Dưới 32GB",
+                "range32to64": "32GB và 64GB",
+                "range128to256": "128GB và 256GB",
+                "over512": "Trên 512GB"
+            },
+            "specialFeatures": {
+                "wirelessCharging": "Sạc không dây",
+                "fingerprint": "Bảo mật vân tay",
+                "faceRecognition": "Nhận diện khuôn mặt",
+                "waterDustResistant": "Kháng nước, kháng bụi",
+                "support5g": "Hỗ trợ 5G",
+                "aiPhone": "Điện thoại AI",
+                "stylus": "Đi kèm bút cảm ứng",
+                "hugeBattery": "Pin khủng",
+                "readingMode": "Chế độ đọc sách",
+                "kidsMode": "Chế độ cho trẻ em"
+            },
+            "cameraFeatures": {
+                "portraitBlur": "Chụp xóa phông",
+                "wideAngle": "Chụp góc rộng",
+                "telephoto": "Chụp Zoom xa",
+                "macro": "Chụp macro",
+                "stabilization": "Chống rung",
+                "motionPhoto": "Chụp ảnh chuyển động",
+                "nightMode": "Chụp đêm"
+            },
+            "refreshRate": {
+                "over144": "Từ 144Hz trở lên"
+            },
+            "screenSize": {
+                "over6": "Trên 6 inch",
+                "under6": "Dưới 6 inch"
+            },
+            "screenType": {
+                "notch": "Tai thỏ",
+                "fullScreen": "Tràn viền (Không khiếm khuyết)",
+                "foldable": "Màn hình gập",
+                "waterdrop": "Giọt nước",
+                "punchHole": "Đục lỗ (Nốt ruồi)"
+            },
+            "nfc": {
+                "yes": "Có",
+                "no": "Không"
+            }
         }
     }
 }

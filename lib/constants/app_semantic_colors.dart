@@ -21,6 +21,9 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     required this.price,
     required this.success,
     required this.warning,
+    required this.dangerText,
+    required this.successText,
+    required this.warningText,
     required this.info,
     required this.infoBg,
     required this.badgeDiscount,
@@ -45,6 +48,9 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
   final Color price;
   final Color success;
   final Color warning;
+  final Color dangerText;
+  final Color successText;
+  final Color warningText;
   final Color info;
   final Color infoBg;
   final Color badgeDiscount;
@@ -69,6 +75,9 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     price: AppColors.red700,
     success: AppColors.success700,
     warning: AppColors.warn700,
+    dangerText: const Color(0xFFB71C1C),
+    successText: const Color(0xFF016B4E),
+    warningText: const Color(0xFF92400E),
     info: AppColors.blue700,
     infoBg: AppColors.blue50,
     badgeDiscount: AppColors.red700,
@@ -94,6 +103,9 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     price: Color(0xFFFF8A80),
     success: Color(0xFF4ADE9F),
     warning: Color(0xFFFBBF24),
+    dangerText: Color(0xFFFF8A80),
+    successText: Color(0xFF4ADE9F),
+    warningText: Color(0xFFFBBF24),
     info: Color(0xFF8AB4FF),
     infoBg: Color(0xFF1E2A44),
     badgeDiscount: Color(0xFFFF8A80),
@@ -120,6 +132,9 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     Color? price,
     Color? success,
     Color? warning,
+    Color? dangerText,
+    Color? successText,
+    Color? warningText,
     Color? info,
     Color? infoBg,
     Color? badgeDiscount,
@@ -144,6 +159,9 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
       price: price ?? this.price,
       success: success ?? this.success,
       warning: warning ?? this.warning,
+      dangerText: dangerText ?? this.dangerText,
+      successText: successText ?? this.successText,
+      warningText: warningText ?? this.warningText,
       info: info ?? this.info,
       infoBg: infoBg ?? this.infoBg,
       badgeDiscount: badgeDiscount ?? this.badgeDiscount,
@@ -174,6 +192,9 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
       price: l(price, other.price),
       success: l(success, other.success),
       warning: l(warning, other.warning),
+      dangerText: l(dangerText, other.dangerText),
+      successText: l(successText, other.successText),
+      warningText: l(warningText, other.warningText),
       info: l(info, other.info),
       infoBg: l(infoBg, other.infoBg),
       badgeDiscount: l(badgeDiscount, other.badgeDiscount),

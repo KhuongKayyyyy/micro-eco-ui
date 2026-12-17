@@ -49,6 +49,7 @@ class CustomerServiceScreen
       ),
       actions: [
         IconButton(
+          tooltip: tr('customerService.call'),
           onPressed: () {},
           icon: const Icon(Icons.phone_outlined, color: Colors.black),
         ),

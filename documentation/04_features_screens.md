@@ -32,7 +32,7 @@ Bottom bar with 5 tabs, `IndexedStack` keeps each tab's state. See 02 for nested
 
 ### Cart (index 3) — `CartScreen` / `CartScreenController`
 - `fetchCarts()` (mock, 2s). `addToCart(id, name, image, price, ...)` merges quantity when the id already exists; `itemCount` feeds the badge on the Cart tab icon (`TabScreen`). `removeItem`, `increaseQty`, `decreaseQty` (minimum 1; replaces the object because `CartModel` is immutable).
-- Totals: `subTotal = Σ price*qty`, `vat = 0`, `shippingFee = 80` if the cart is not empty, `total`. `isCostExpanded` toggles the cost breakdown. Items are swipeable (Slidable) for delete / similar products. Prices formatted as `$ #,###`.
+- Totals: `subTotal = Σ price*qty`, `vat = 0`, `shippingFee = 80` if the cart is not empty, `total`. `isCostExpanded` toggles the cost breakdown. Items are swipeable (Slidable) for delete. Quantity +/- and the cost expander are 48dp `IconButton`s with tooltips, live-region semantics and animated changes (`AppMotion`); decrease is disabled at 1. Prices formatted as `$ #,###`.
 
 ### Account (index 4) — `AccountScreen` / `AccountScreenController`
 Menu: My Details, My Orders, Address Book, Payment Methods, Notification settings, FAQs, Help Center, Logout (dialog).
@@ -74,7 +74,7 @@ Actions:
 - Getters: `currentHeaderLabel` (brand name if a brand is selected, else category name), `hasMoreProducts`, `remainingProductsCount`, `showFilterBarBadge`.
 - `fetchProducts` error → shows `ProductModel.mockProducts`.
 
-UI components (`product_list/components/`): `ProductBanner`, `BrandInCategoryList` (brand pills + "View all"), `CriteriaList`, `FilterList` (filter tabs + badge dot), `FilterPopUp`, `PriceFilterPopUp` (price slider, calls `getHighestPrice`), `ArticleList`/`Article` (opens `ArticleWebViewPage` via WebView), `FaqSection`. Lists use `Skeletonizer` while loading.
+UI components (`product_list/components/`): `ProductBanner`, `BrandInCategoryList` (brand pills + "View all"), `CriteriaList`, `FilterList` (filter tabs + badge dot), `FilterPopUp`, `PriceFilterPopUp` (price slider, calls `getHighestPrice`), `ArticleList`/`Article` (opens `ArticleWebViewPage` via WebView), `FaqSection` (View all / question cards open `/faqs`, "Send question" opens `/customerService`). Filter chips show translated labels via `filterOptionLabel` (`filter.option.*` keys); `appliedAttributes` keep raw backend values. Filter sheets use `AppMotion` durations. Lists use `Skeletonizer` while loading.
 
 The page body is a `CustomScrollView`: header/brands/criteria scroll away, `FilterList` is a pinned `SliverPersistentHeader` (sticky sort/filter bar), then a `SliverGrid` of `ProductItem`, then load-more, articles and FAQ.
 

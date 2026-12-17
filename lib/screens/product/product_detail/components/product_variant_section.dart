@@ -128,54 +128,64 @@ class _StorageItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: AppRadii.mdAll,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            height: 52,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: context.appColors.surface,
-              borderRadius: AppRadii.mdAll,
-              border: Border.all(
-                color: selected
-                    ? context.appColors.danger
-                    : context.appColors.borderStrong,
-                width: selected ? 2 : 1.2,
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadii.mdAll,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            AnimatedContainer(
+              duration: AppMotion.duration(context, AppMotion.fast),
+              curve: AppMotion.curve,
+              height: 52,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: context.appColors.surface,
+                borderRadius: AppRadii.mdAll,
+                border: Border.all(
+                  color: selected
+                      ? context.appColors.danger
+                      : context.appColors.borderStrong,
+                  width: selected ? 2 : 1.2,
+                ),
+              ),
+              child: AppText(
+                text: label,
+                style: context.appText.bodyMedium,
+                fontWeight: FontWeight.w700,
+                color: context.appColors.textPrimary,
               ),
             ),
-            child: AppText(
-              text: label,
-              style: context.appText.bodyMedium,
-              fontWeight: FontWeight.w700,
-              color: context.appColors.textPrimary,
-            ),
-          ),
-          if (selected)
             Positioned(
               top: -2,
               right: -2,
-              child: Container(
-                width: 17,
-                height: 17,
-                decoration: BoxDecoration(
-                  color: context.appColors.danger,
-                  borderRadius: BorderRadius.only(
-                    topRight: Radius.circular(10),
-                    bottomLeft: Radius.circular(8),
+              child: AnimatedScale(
+                scale: selected ? 1 : 0,
+                duration: AppMotion.duration(context, AppMotion.fast),
+                curve: AppMotion.curve,
+                child: Container(
+                  width: 17,
+                  height: 17,
+                  decoration: BoxDecoration(
+                    color: context.appColors.danger,
+                    borderRadius: BorderRadius.only(
+                      topRight: Radius.circular(10),
+                      bottomLeft: Radius.circular(8),
+                    ),
                   ),
-                ),
-                child: Icon(
-                  Icons.check,
-                  color: context.appColors.onAccent,
-                  size: 11,
+                  child: Icon(
+                    Icons.check,
+                    color: context.appColors.onAccent,
+                    size: 11,
+                  ),
                 ),
               ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -192,91 +202,101 @@ class _ColorItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: AppRadii.mdAll,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            padding: const EdgeInsets.fromLTRB(7, 7, 7, 7),
-            decoration: BoxDecoration(
-              color: context.appColors.surface,
-              borderRadius: AppRadii.mdAll,
-              border: Border.all(
-                color: selected
-                    ? context.appColors.danger
-                    : context.appColors.border,
-                width: selected ? 2 : 1.2,
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadii.mdAll,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            AnimatedContainer(
+              duration: AppMotion.duration(context, AppMotion.fast),
+              curve: AppMotion.curve,
+              padding: const EdgeInsets.fromLTRB(7, 7, 7, 7),
+              decoration: BoxDecoration(
+                color: context.appColors.surface,
+                borderRadius: AppRadii.mdAll,
+                border: Border.all(
+                  color: selected
+                      ? context.appColors.danger
+                      : context.appColors.border,
+                  width: selected ? 2 : 1.2,
+                ),
               ),
-            ),
-            child: Row(
-              children: [
-                ClipRRect(
-                  borderRadius: AppRadii.smAll,
-                  child: Image.network(
-                    option.image,
-                    width: 31,
-                    height: 31,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: AppRadii.smAll,
+                    child: Image.network(
+                      option.image,
                       width: 31,
                       height: 31,
-                      color: context.appColors.surfaceMuted,
-                      child: Icon(
-                        Icons.image_not_supported_outlined,
-                        color: context.appColors.textMuted,
-                        size: 14,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        width: 31,
+                        height: 31,
+                        color: context.appColors.surfaceMuted,
+                        child: Icon(
+                          Icons.image_not_supported_outlined,
+                          color: context.appColors.textMuted,
+                          size: 14,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 7),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppText(
-                        text: option.name,
-                        style: context.appText.labelMedium,
-                        fontWeight: FontWeight.w700,
-                        color: context.appColors.textPrimary,
-                      ),
-                      const SizedBox(height: 1),
-                      AppText(
-                        text: _formatPrice(option.price),
-                        style: context.appText.labelMedium,
-                        fontWeight: FontWeight.w500,
-                        color: context.appColors.textSecondary,
-                      ),
-                    ],
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppText(
+                          text: option.name,
+                          style: context.appText.labelMedium,
+                          fontWeight: FontWeight.w700,
+                          color: context.appColors.textPrimary,
+                        ),
+                        const SizedBox(height: 1),
+                        AppText(
+                          text: _formatPrice(option.price),
+                          style: context.appText.labelMedium,
+                          fontWeight: FontWeight.w500,
+                          color: context.appColors.textSecondary,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          if (selected)
             Positioned(
               top: -2,
               right: -2,
-              child: Container(
-                width: 17,
-                height: 17,
-                decoration: BoxDecoration(
-                  color: context.appColors.danger,
-                  borderRadius: BorderRadius.only(
-                    topRight: Radius.circular(8),
-                    bottomLeft: Radius.circular(8),
+              child: AnimatedScale(
+                scale: selected ? 1 : 0,
+                duration: AppMotion.duration(context, AppMotion.fast),
+                curve: AppMotion.curve,
+                child: Container(
+                  width: 17,
+                  height: 17,
+                  decoration: BoxDecoration(
+                    color: context.appColors.danger,
+                    borderRadius: BorderRadius.only(
+                      topRight: Radius.circular(8),
+                      bottomLeft: Radius.circular(8),
+                    ),
                   ),
-                ),
-                child: Icon(
-                  Icons.check,
-                  color: context.appColors.onAccent,
-                  size: 11,
+                  child: Icon(
+                    Icons.check,
+                    color: context.appColors.onAccent,
+                    size: 11,
+                  ),
                 ),
               ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }

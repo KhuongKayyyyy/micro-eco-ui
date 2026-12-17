@@ -3,7 +3,9 @@ import 'package:ecommerce_app/components/general/app_text.dart';
 import 'package:ecommerce_app/constants/app_semantic_colors.dart';
 import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:ecommerce_app/constants/app_routes.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart' hide Trans;
 
 class FaqSection extends StatelessWidget {
   const FaqSection({super.key});
@@ -30,7 +32,7 @@ class FaqSection extends StatelessWidget {
               ),
             ),
             TextButton(
-              onPressed: () {},
+              onPressed: () => Get.toNamed(AppRoutes.faqs),
               style: TextButton.styleFrom(
                 foregroundColor: context.appColors.info,
                 minimumSize: Size.zero,
@@ -49,7 +51,10 @@ class FaqSection extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         for (final key in _questionKeys) ...[
-          _FaqQuestionCard(question: tr(key)),
+          _FaqQuestionCard(
+            question: tr(key),
+            onTap: () => Get.toNamed(AppRoutes.faqs),
+          ),
           const SizedBox(height: 10),
         ],
         const SizedBox(height: 18),
@@ -102,7 +107,7 @@ class FaqSection extends StatelessWidget {
               const SizedBox(height: 14),
               AppButton(
                 text: tr('productList.faqAskButton'),
-                onTap: () {},
+                onTap: () => Get.toNamed(AppRoutes.customerService),
                 color: context.appColors.danger,
                 borderRadius: 14,
                 height: 56,
@@ -118,16 +123,17 @@ class FaqSection extends StatelessWidget {
 }
 
 class _FaqQuestionCard extends StatelessWidget {
-  const _FaqQuestionCard({required this.question});
+  const _FaqQuestionCard({required this.question, required this.onTap});
 
   final String question;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () {},
+        onTap: onTap,
         borderRadius: AppRadii.lgAll,
         child: Container(
           width: double.infinity,

@@ -189,13 +189,23 @@ class _ProductDetailHeaderState extends State<ProductDetailHeader> {
                           progressIndicatorColor: context.appColors.accent,
                         )
                       : hasImage
-                      ? Image.network(
-                          currentImage,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, _, _) => Icon(
-                            Icons.image_not_supported_outlined,
-                            size: 27,
-                            color: context.appColors.textMuted,
+                      ? AnimatedSwitcher(
+                          duration: AppMotion.duration(
+                            context,
+                            AppMotion.medium,
+                          ),
+                          switchInCurve: AppMotion.curve,
+                          child: Image.network(
+                            currentImage,
+                            key: ValueKey(currentImage),
+                            width: double.infinity,
+                            height: double.infinity,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, _, _) => Icon(
+                              Icons.image_not_supported_outlined,
+                              size: 27,
+                              color: context.appColors.textMuted,
+                            ),
                           ),
                         )
                       : Icon(

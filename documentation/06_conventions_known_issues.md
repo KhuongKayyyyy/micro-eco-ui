@@ -34,6 +34,7 @@ Change the body of the relevant service (`cart_service`, `order_service`, `user_
 11. ~~`test/widget_test.dart` default counter test~~ **FIXED** (unit tests for Vietnamese search).
 12. Font `Pretendard` is not declared in `pubspec.yaml` → falls back to the system font. `assets/html/` is declared in pubspec but the folder does not exist (build may warn). `en.json` and `vi.json` exist with key parity (ko is supported but has no file).
 13. ~~`AppColors.black` null~~ **FIXED** (const colour).
+15. Status colours (`AppColors.status*`) must not be used as text; use `AppSemanticColors` `info`/`successText`/`warningText`/`dangerText` (measured AA). Filter option display labels are translated via `filter.option.*` keys; never translate the values sent to the backend. No dead taps: wire controls to routes or remove them.
 14. Misspelled names to remember when grepping: `product_catergory.dart`, `faq_serivce.dart`, `token_reponse_dto.dart`, `fap_screen_controller.dart`, class `SucessDialog`, field `isCodeFille`.
 15. The `Notification` model shares its name with Flutter's `Notification` (`package:flutter/widgets.dart`) — easy import conflicts.
 

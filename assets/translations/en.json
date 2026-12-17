@@ -182,7 +182,8 @@
         "nativePluginMissing": "Location services need a full app rebuild. Stop the run, then: flutter clean, cd ios && pod install, then flutter run (not hot reload)."
     },
     "customerService": {
-        "title": "Customer Service"
+        "title": "Customer Service",
+        "call": "Call support"
     },
     "cartScreen": {
         "title": "My Cart",
@@ -191,7 +192,14 @@
         "vat": "VAT (%)",
         "shipping": "Shipping fee",
         "total": "Total",
-        "checkout": "Go To Checkout"
+        "checkout": "Go To Checkout",
+        "similarProduct": "Similar products",
+        "remove": "Remove",
+        "decreaseQty": "Decrease quantity",
+        "increaseQty": "Increase quantity",
+        "quantityLabel": "Quantity: {count}",
+        "showCostDetails": "Show cost details",
+        "hideCostDetails": "Hide cost details"
     },
     "searchScreen": {
         "hintText": "What do you want to buy today?",
@@ -305,6 +313,71 @@
             "screenSize": "Screen size",
             "screenType": "Screen type",
             "nfc": "NFC"
+        },
+        "option": {
+            "usageNeeds": {
+                "gaming": "Gaming",
+                "longBattery": "Long battery life",
+                "largeStorage": "Large storage",
+                "highPerformance": "High performance",
+                "slimLight": "Slim and light",
+                "greatPhotos": "Great photos",
+                "compact": "Compact, easy to hold"
+            },
+            "operatingSystem": {
+                "basicPhone": "Basic phone"
+            },
+            "ram": {
+                "under3": "Under 3 GB",
+                "under4": "Under 4 GB",
+                "over12": "12GB or more"
+            },
+            "internalStorage": {
+                "under64": "Under 64 GB",
+                "under32": "Under 32GB",
+                "range32to64": "32GB and 64GB",
+                "range128to256": "128GB and 256GB",
+                "over512": "Over 512GB"
+            },
+            "specialFeatures": {
+                "wirelessCharging": "Wireless charging",
+                "fingerprint": "Fingerprint security",
+                "faceRecognition": "Face recognition",
+                "waterDustResistant": "Water and dust resistant",
+                "support5g": "5G support",
+                "aiPhone": "AI phone",
+                "stylus": "Stylus included",
+                "hugeBattery": "Huge battery",
+                "readingMode": "Reading mode",
+                "kidsMode": "Kids mode"
+            },
+            "cameraFeatures": {
+                "portraitBlur": "Portrait blur",
+                "wideAngle": "Wide-angle",
+                "telephoto": "Telephoto zoom",
+                "macro": "Macro",
+                "stabilization": "Stabilization",
+                "motionPhoto": "Motion photo",
+                "nightMode": "Night mode"
+            },
+            "refreshRate": {
+                "over144": "144Hz and above"
+            },
+            "screenSize": {
+                "over6": "Over 6 inch",
+                "under6": "Under 6 inch"
+            },
+            "screenType": {
+                "notch": "Notch",
+                "fullScreen": "Full screen (no notch)",
+                "foldable": "Foldable",
+                "waterdrop": "Waterdrop",
+                "punchHole": "Punch-hole"
+            },
+            "nfc": {
+                "yes": "Yes",
+                "no": "No"
+            }
         }
     }
 }

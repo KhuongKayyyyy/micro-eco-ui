@@ -61,7 +61,7 @@ class UsageNeedList extends StatelessWidget {
                       ),
                     ),
                     child: AppText(
-                      text: value,
+                      text: filterOptionLabel(value),
                       style: context.appText.bodyMedium,
                       fontWeight: isSelected
                           ? FontWeight.w700

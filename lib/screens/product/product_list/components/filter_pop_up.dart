@@ -61,6 +61,61 @@ const List<String> kUsageNeedOptions = [
   'Livestream',
 ];
 
+/// Display-label translation keys for backend option values. The map key is
+/// the exact backend value (never changed); options without an entry are
+/// shown as-is.
+const Map<String, String> kFilterOptionLabelKeys = {
+  'Chơi game': 'filter.option.usageNeeds.gaming',
+  'Pin trâu': 'filter.option.usageNeeds.longBattery',
+  'Dung lượng lớn': 'filter.option.usageNeeds.largeStorage',
+  'Cấu hình cao': 'filter.option.usageNeeds.highPerformance',
+  'Mỏng nhẹ': 'filter.option.usageNeeds.slimLight',
+  'Chụp ảnh đẹp': 'filter.option.usageNeeds.greatPhotos',
+  'Nhỏ gọn, dễ cầm nắm': 'filter.option.usageNeeds.compact',
+  'Điện thoại phổ thông': 'filter.option.operatingSystem.basicPhone',
+  'Dưới 3 GB': 'filter.option.ram.under3',
+  'Dưới 4 GB': 'filter.option.ram.under4',
+  '12GB trở lên': 'filter.option.ram.over12',
+  'Dưới 64 GB': 'filter.option.internalStorage.under64',
+  'Dưới 32GB': 'filter.option.internalStorage.under32',
+  '32GB và 64GB': 'filter.option.internalStorage.range32to64',
+  '128GB và 256GB': 'filter.option.internalStorage.range128to256',
+  'Trên 512GB': 'filter.option.internalStorage.over512',
+  'Sạc không dây': 'filter.option.specialFeatures.wirelessCharging',
+  'Bảo mật vân tay': 'filter.option.specialFeatures.fingerprint',
+  'Nhận diện khuôn mặt': 'filter.option.specialFeatures.faceRecognition',
+  'Kháng nước, kháng bụi': 'filter.option.specialFeatures.waterDustResistant',
+  'Hỗ trợ 5G': 'filter.option.specialFeatures.support5g',
+  'Điện thoại AI': 'filter.option.specialFeatures.aiPhone',
+  'Đi kèm bút cảm ứng': 'filter.option.specialFeatures.stylus',
+  'Pin khủng': 'filter.option.specialFeatures.hugeBattery',
+  'Chế độ đọc sách': 'filter.option.specialFeatures.readingMode',
+  'Chế độ cho trẻ em': 'filter.option.specialFeatures.kidsMode',
+  'Chụp xóa phông': 'filter.option.cameraFeatures.portraitBlur',
+  'Chụp góc rộng': 'filter.option.cameraFeatures.wideAngle',
+  'Chụp Zoom xa': 'filter.option.cameraFeatures.telephoto',
+  'Chụp macro': 'filter.option.cameraFeatures.macro',
+  'Chống rung': 'filter.option.cameraFeatures.stabilization',
+  'Chụp ảnh chuyển động': 'filter.option.cameraFeatures.motionPhoto',
+  'Chụp đêm': 'filter.option.cameraFeatures.nightMode',
+  'Từ 144Hz trở lên': 'filter.option.refreshRate.over144',
+  'Trên 6 inch': 'filter.option.screenSize.over6',
+  'Dưới 6 inch': 'filter.option.screenSize.under6',
+  'Tai thỏ': 'filter.option.screenType.notch',
+  'Tràn viền (Không khiếm khuyết)': 'filter.option.screenType.fullScreen',
+  'Màn hình gập': 'filter.option.screenType.foldable',
+  'Giọt nước': 'filter.option.screenType.waterdrop',
+  'Đục lỗ (Nốt ruồi)': 'filter.option.screenType.punchHole',
+  'Có': 'filter.option.nfc.yes',
+  'Không': 'filter.option.nfc.no',
+};
+
+/// Label shown for a backend filter [value]; falls back to the raw value.
+String filterOptionLabel(String value) {
+  final key = kFilterOptionLabelKeys[value];
+  return key == null ? value : tr(key);
+}
+
 const List<_AttrSection> _kAttributeSections = [
   _AttrSection(
     'filter.section.needs',
@@ -603,7 +658,7 @@ class _FilterPopUpState extends State<FilterPopUp> {
       children: section.options
           .map(
             (label) => _selectableChip(
-              label: label,
+              label: filterOptionLabel(label),
               selected:
                   _selectedByKey[section.queryKey]?.contains(label) ?? false,
               onTap: () {
@@ -630,32 +685,38 @@ class _FilterPopUpState extends State<FilterPopUp> {
     required bool selected,
     required VoidCallback onTap,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(100),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: selected
-                ? context.appColors.accent.withValues(alpha: 0.1)
-                : context.appColors.surface,
-            borderRadius: BorderRadius.circular(100),
-            border: Border.all(
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(100),
+          child: AnimatedContainer(
+            duration: AppMotion.duration(context, AppMotion.fast),
+            curve: AppMotion.curve,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+            decoration: BoxDecoration(
+              color: selected
+                  ? context.appColors.accent.withValues(alpha: 0.1)
+                  : context.appColors.surface,
+              borderRadius: BorderRadius.circular(100),
+              border: Border.all(
+                color: selected
+                    ? context.appColors.accent
+                    : context.appColors.borderStrong,
+                width: 1,
+              ),
+            ),
+            child: AppText(
+              text: label,
+              style: context.appText.bodySmall,
+              fontWeight: FontWeight.w600,
               color: selected
                   ? context.appColors.accent
-                  : context.appColors.borderStrong,
-              width: 1,
+                  : context.appColors.textPrimary,
             ),
-          ),
-          child: AppText(
-            text: label,
-            style: context.appText.bodySmall,
-            fontWeight: FontWeight.w600,
-            color: selected
-                ? context.appColors.accent
-                : context.appColors.textPrimary,
           ),
         ),
       ),

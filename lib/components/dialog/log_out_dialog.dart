@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
 import 'package:ecommerce_app/constants/app_color.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
 
 class LogOutDialog extends StatelessWidget {
   final VoidCallback? onLogout;
@@ -19,7 +20,7 @@ class LogOutDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final red = AppColors.statusError;
+    final red = context.appColors.danger;
 
     final logoutTitle = title ?? '${context.tr('account.logout')}?';
     final logoutDescription = description ?? 'Are you sure you want to logout?';

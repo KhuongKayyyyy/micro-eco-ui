@@ -6,6 +6,7 @@ import 'package:ecommerce_app/screens/tab/cart/cart_screen_controller.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/constants/app_semantic_colors.dart';
 import 'package:ecommerce_app/constants/app_design_tokens.dart';
+import 'package:ecommerce_app/screens/tab/tab_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -92,11 +93,12 @@ class CartScreen extends BaseScreen<CartScreenController> {
                       CartItemComponent(
                         cart: items[i],
                         onDelete: () => controller.removeItem(items[i].id),
+                        onSimilarProduct: () =>
+                            Get.find<TabScreenController>().updatePage(1),
                         onIncreaseQty: () =>
                             controller.increaseQty(items[i].id),
                         onDecreaseQty: () =>
                             controller.decreaseQty(items[i].id),
-                        onSimilarProduct: () {},
                       ),
                     ],
                   ],
@@ -177,44 +179,72 @@ class _BottomCostSection extends StatelessWidget {
                   color: context.appColors.textPrimary,
                 ),
               ),
-              AppText(
-                text: _money(total),
-                style: context.appText.titleLarge,
-                fontWeight: FontWeight.w800,
-                color: context.appColors.textPrimary,
+              Semantics(
+                liveRegion: true,
+                child: AnimatedSwitcher(
+                  duration: AppMotion.duration(context, AppMotion.fast),
+                  switchInCurve: AppMotion.curve,
+                  transitionBuilder: (child, animation) =>
+                      FadeTransition(opacity: animation, child: child),
+                  child: AppText(
+                    key: ValueKey(total),
+                    text: _money(total),
+                    style: context.appText.titleLarge,
+                    fontWeight: FontWeight.w800,
+                    color: context.appColors.textPrimary,
+                  ),
+                ),
               ),
-              const SizedBox(width: 6),
-              GestureDetector(
-                onTap: onToggleExpanded,
-                child: Icon(
-                  expanded
-                      ? Icons.keyboard_arrow_down_rounded
-                      : Icons.keyboard_arrow_up_rounded,
-                  color: context.appColors.textSecondary,
-                  size: 24,
+              IconButton(
+                onPressed: onToggleExpanded,
+                tooltip: expanded
+                    ? tr('cartScreen.hideCostDetails')
+                    : tr('cartScreen.showCostDetails'),
+                constraints: const BoxConstraints(
+                  minWidth: AppSizes.minTouchTarget,
+                  minHeight: AppSizes.minTouchTarget,
+                ),
+                icon: AnimatedRotation(
+                  turns: expanded ? 0.5 : 0,
+                  duration: AppMotion.duration(context, AppMotion.fast),
+                  curve: AppMotion.curve,
+                  child: Icon(
+                    Icons.keyboard_arrow_up_rounded,
+                    color: context.appColors.textSecondary,
+                    size: AppSizes.iconMd,
+                  ),
                 ),
               ),
             ],
           ),
-          if (expanded) ...[
-            const SizedBox(height: 10),
-            Divider(color: context.appColors.border, height: 1),
-            const SizedBox(height: 10),
-            _SummaryRow(
-              label: context.tr('cartScreen.subtotal'),
-              value: _money(subtotal),
-            ),
-            const SizedBox(height: 8),
-            _SummaryRow(
-              label: context.tr('cartScreen.vat'),
-              value: _money(vat),
-            ),
-            const SizedBox(height: 8),
-            _SummaryRow(
-              label: context.tr('cartScreen.shipping'),
-              value: _money(shipping),
-            ),
-          ],
+          AnimatedSize(
+            duration: AppMotion.duration(context, AppMotion.medium),
+            curve: AppMotion.curve,
+            alignment: Alignment.topCenter,
+            child: expanded
+                ? Column(
+                    children: [
+                      const SizedBox(height: 10),
+                      Divider(color: context.appColors.border, height: 1),
+                      const SizedBox(height: 10),
+                      _SummaryRow(
+                        label: context.tr('cartScreen.subtotal'),
+                        value: _money(subtotal),
+                      ),
+                      const SizedBox(height: 8),
+                      _SummaryRow(
+                        label: context.tr('cartScreen.vat'),
+                        value: _money(vat),
+                      ),
+                      const SizedBox(height: 8),
+                      _SummaryRow(
+                        label: context.tr('cartScreen.shipping'),
+                        value: _money(shipping),
+                      ),
+                    ],
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
         ],
       ),
     );

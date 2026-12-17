@@ -1,9 +1,10 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
 import 'package:ecommerce_app/model/cart/cart_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:intl/intl.dart';
 
 class CartItemComponent extends StatelessWidget {
   final CartModel cart;
@@ -27,29 +28,32 @@ class CartItemComponent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final hasSimilar = onSimilarProduct != null;
     return Slidable(
       key: ValueKey(cart.id),
       endActionPane: ActionPane(
         motion: const DrawerMotion(),
-        extentRatio: 0.45,
+        extentRatio: hasSimilar ? 0.45 : 0.25,
         children: [
-          SlidableAction(
-            onPressed: (_) => onSimilarProduct?.call(),
-            backgroundColor: const Color(0xFF4C6EF5),
-            foregroundColor: Colors.white,
-            label: 'Similar\nproduct',
-            borderRadius: const BorderRadius.horizontal(
-              left: Radius.circular(14),
+          if (hasSimilar)
+            SlidableAction(
+              onPressed: (_) => onSimilarProduct?.call(),
+              backgroundColor: colors.info,
+              foregroundColor: colors.onAccent,
+              label: tr('cartScreen.similarProduct'),
+              borderRadius: const BorderRadius.horizontal(
+                left: Radius.circular(AppRadii.lg),
+              ),
             ),
-          ),
           SlidableAction(
             onPressed: (_) => onDelete?.call(),
-            backgroundColor: AppColors.statusError,
-            foregroundColor: Colors.white,
+            backgroundColor: colors.danger,
+            foregroundColor: colors.onBadgeDiscount,
             icon: Icons.delete_outline_rounded,
-            label: 'Delete',
+            label: tr('cartScreen.remove'),
             borderRadius: const BorderRadius.horizontal(
-              right: Radius.circular(14),
+              right: Radius.circular(AppRadii.lg),
             ),
           ),
         ],
@@ -57,15 +61,15 @@ class CartItemComponent extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.gray200),
+          color: colors.surface,
+          borderRadius: AppRadii.lgAll,
+          border: Border.all(color: colors.border),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: AppRadii.mdAll,
               child: _CartImage(imagePath: cart.image),
             ),
             const SizedBox(width: 12),
@@ -74,62 +78,52 @@ class CartItemComponent extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
                         child: AppText(
                           text: cart.name,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.gray900,
+                          style: context.appText.titleMedium,
+                          color: colors.textPrimary,
                           maxLines: 1,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: onDelete,
-                        child: Icon(
+                      IconButton(
+                        onPressed: onDelete,
+                        tooltip: tr('cartScreen.remove'),
+                        constraints: const BoxConstraints(
+                          minWidth: AppSizes.minTouchTarget,
+                          minHeight: AppSizes.minTouchTarget,
+                        ),
+                        padding: EdgeInsets.zero,
+                        icon: Icon(
                           Icons.delete_outline_rounded,
-                          color: AppColors.statusError,
-                          size: 24,
+                          color: colors.danger,
+                          size: AppSizes.iconMd,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 2),
                   AppText(
                     text: cart.description,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.gray500,
+                    style: context.appText.bodyMedium,
+                    color: colors.textMuted,
                     maxLines: 1,
                   ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AppText(
-                          text: _formatPrice(cart.price),
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.gray900,
-                        ),
-                      ),
-                      _QtyButton(
-                        icon: Icons.remove_rounded,
-                        onTap: onDecreaseQty,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        child: AppText(
-                          text: '${cart.quantity}',
-                          fontSize: 20,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.gray900,
-                        ),
-                      ),
-                      _QtyButton(icon: Icons.add_rounded, onTap: onIncreaseQty),
-                    ],
+                  const SizedBox(height: 8),
+                  AppText(
+                    text: _formatPrice(cart.price),
+                    style: context.appText.headlineMedium,
+                    fontWeight: FontWeight.w800,
+                    color: colors.textPrimary,
+                  ),
+                  const SizedBox(height: 4),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: _QuantityStepper(
+                      quantity: cart.quantity,
+                      onIncrease: onIncreaseQty,
+                      onDecrease: onDecreaseQty,
+                    ),
                   ),
                 ],
               ),
@@ -141,25 +135,103 @@ class CartItemComponent extends StatelessWidget {
   }
 }
 
+/// Decrease / quantity / increase controls. Each button has a 48dp hit area,
+/// a tooltip, and the decrease button is disabled at quantity 1 (use the
+/// delete action to remove an item).
+class _QuantityStepper extends StatelessWidget {
+  const _QuantityStepper({
+    required this.quantity,
+    this.onIncrease,
+    this.onDecrease,
+  });
+
+  final int quantity;
+  final VoidCallback? onIncrease;
+  final VoidCallback? onDecrease;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _QtyButton(
+          icon: Icons.remove_rounded,
+          tooltip: tr('cartScreen.decreaseQty'),
+          onTap: quantity > 1 ? onDecrease : null,
+        ),
+        Semantics(
+          liveRegion: true,
+          label: tr(
+            'cartScreen.quantityLabel',
+            namedArgs: {'count': '$quantity'},
+          ),
+          excludeSemantics: true,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 36),
+            child: AnimatedSwitcher(
+              duration: AppMotion.duration(context, AppMotion.fast),
+              switchInCurve: AppMotion.curve,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: ScaleTransition(
+                  scale: Tween<double>(begin: 0.8, end: 1).animate(animation),
+                  child: child,
+                ),
+              ),
+              child: AppText(
+                key: ValueKey(quantity),
+                text: '$quantity',
+                textAlign: TextAlign.center,
+                style: context.appText.headlineMedium,
+                fontWeight: FontWeight.w600,
+                color: colors.textPrimary,
+              ),
+            ),
+          ),
+        ),
+        _QtyButton(
+          icon: Icons.add_rounded,
+          tooltip: tr('cartScreen.increaseQty'),
+          onTap: onIncrease,
+        ),
+      ],
+    );
+  }
+}
+
 class _QtyButton extends StatelessWidget {
-  const _QtyButton({required this.icon, this.onTap});
+  const _QtyButton({required this.icon, required this.tooltip, this.onTap});
 
   final IconData icon;
+  final String tooltip;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
+    final colors = context.appColors;
+    final enabled = onTap != null;
+    return IconButton(
+      onPressed: onTap,
+      tooltip: tooltip,
+      constraints: const BoxConstraints(
+        minWidth: AppSizes.minTouchTarget,
+        minHeight: AppSizes.minTouchTarget,
+      ),
+      padding: EdgeInsets.zero,
+      icon: Container(
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.gray300),
-          color: AppColors.white,
+          borderRadius: AppRadii.smAll,
+          border: Border.all(color: colors.borderStrong),
+          color: colors.surface,
         ),
-        child: Icon(icon, color: AppColors.gray900, size: 24),
+        child: Icon(
+          icon,
+          color: enabled ? colors.textPrimary : colors.borderStrong,
+          size: AppSizes.iconMd,
+        ),
       ),
     );
   }
