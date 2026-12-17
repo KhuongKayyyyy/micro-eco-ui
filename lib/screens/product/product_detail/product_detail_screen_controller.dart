@@ -1,13 +1,16 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/common/services/navigation_payload_store.dart';
 import 'package:ecommerce_app/common/services/snack_bar_service.dart';
+import 'package:ecommerce_app/common/utils/auth_guard.dart';
 import 'package:ecommerce_app/screens/tab/cart/cart_screen_controller.dart';
 import 'package:ecommerce_app/screens/tab/tab_controller.dart';
 import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:ecommerce_app/constants/app_routes.dart';
 import 'package:ecommerce_app/data/dio/error/api_exception.dart';
 import 'package:ecommerce_app/data/service/product_service.dart';
+import 'package:ecommerce_app/data/service/review_service.dart';
 import 'package:ecommerce_app/model/product/product_detail_model.dart';
+import 'package:ecommerce_app/model/review/review_model.dart';
 import 'package:ecommerce_app/screens/product/product_detail/components/product_variant_section.dart';
 import 'package:flutter/widgets.dart'
     show GlobalKey, ScrollController, Scrollable;
@@ -30,6 +33,10 @@ class ProductDetailScreenController extends GetxController {
   final descriptionKey = GlobalKey();
   final specsKey = GlobalKey();
   final reviewsKey = GlobalKey();
+
+  /// Reviews of the shown product (unpaginated BE list, newest first).
+  final reviews = <ReviewModel>[].obs;
+  final reviewsLoading = false.obs;
 
   @override
   void onClose() {
@@ -77,6 +84,7 @@ class ProductDetailScreenController extends GetxController {
       final data = await ProductService.getProductDetailById(id);
       detail.value = data;
       _resetColorSelection(data);
+      loadReviews();
     } catch (e) {
       final error = AppException.from(e);
       errorMessage.value = (error.isNetwork || error.isNotFound)
@@ -100,11 +108,47 @@ class ProductDetailScreenController extends GetxController {
       final next = await ProductService.getProductDetailById(target.productId);
       detail.value = next;
       _resetColorSelection(next);
+      loadReviews();
     } catch (_) {
       errorMessage.value = tr('productDetail.errorLoadVariant');
     } finally {
       isLoading.value = false;
     }
+  }
+
+  /// Loads the review list; failures keep the summary from the detail.
+  Future<void> loadReviews() async {
+    final id = detail.value?.id ?? productId;
+    if (id.isEmpty) return;
+    reviewsLoading.value = true;
+    try {
+      reviews.assignAll(await ReviewService.getProductReviews(id));
+    } catch (_) {
+      reviews.clear();
+    } finally {
+      reviewsLoading.value = false;
+    }
+  }
+
+  Future<void> openAllReviews() async {
+    final d = detail.value;
+    if (d == null) return;
+    await Get.toNamed(
+      AppRoutes.reviews,
+      arguments: {'productId': d.id, 'productName': d.name},
+    );
+    loadReviews();
+  }
+
+  Future<void> writeReview() async {
+    final d = detail.value;
+    if (d == null) return;
+    if (!await requireLogin()) return;
+    final result = await Get.toNamed(
+      AppRoutes.writeReview,
+      arguments: {'productId': d.id, 'productName': d.name},
+    );
+    if (result is ReviewModel) loadReviews();
   }
 
   void onSelectColor(int index) {

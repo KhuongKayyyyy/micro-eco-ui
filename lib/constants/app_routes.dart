@@ -43,6 +43,8 @@ class AppRoutes {
   //product routes
   static const String productList = '/productList';
   static const String productDetail = '/productDetail';
+  static const String reviews = '/reviews';
+  static const String writeReview = '/writeReview';
 
   //checkout routes (root navigator)
   static const String checkout = '/checkout';

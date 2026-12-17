@@ -79,7 +79,8 @@ Base = gateway unless stated. Implemented in the UI today are the catalog rows; 
 | `orderById` | GET `api/v1/orders/{orderId}` -> `OrderResponse {id, userId, items[{productId, sku, productName, quantity, unitPrice, lineTotal}], subtotal, shippingFee, discount, total, shippingAddressId, paymentMethod, status, paymentStatus, shippingStatus, timeline[{status, message, at}]}` (no createdAt, no tracking code) | `OrderService.getOrderDetail` |
 | `orderTimeline` | GET `api/v1/orders/{orderId}/timeline` -> `{orderId, events[{status, message, at}]}` | `OrderService.getTimeline` (detail screen uses `OrderResponse.timeline`) |
 | `orderCancel` / `orderConfirmReceived` | POST `api/v1/orders/{orderId}/cancel` / `confirm-received` -> 204 (no state check in BE) | `OrderService.cancel` / `confirmReceived` |
-| `shipping*`, `payment*`, `productReviews` | `api/v1/shipping/...`, `api/v1/payments/...`, `api/v1/products/{productId}/reviews` | planned |
+| `shipping*`, `payment*` | `api/v1/shipping/...`, `api/v1/payments/...` | see checkout phases |
+| `productReviews`, `reviews`, `reviewById`, `reviewVoteHelpful`, `reviewReport` | `GET api/v1/products/{productId}/reviews` (public, unpaginated `List<ReviewResponse>`, excludes only REJECTED), `POST api/v1/reviews` (USER; `{productId, rating 1-5, title?, content?, images?, verifiedPurchase?}`, created as PENDING, no purchase check), `PUT/DELETE api/v1/reviews/{reviewId}` (author only, 403 otherwise; not used by the UI yet), `POST .../vote-helpful` and `POST .../report` (no body, no per-user limit; report sets status REPORTED) | `ReviewService` (Phase 7) |
 | `getAllProvinces`, `provinceByCode` | `{BaseURL.address}/p`, `/p/{code}` | `AddressService` |
 
 ### Known backend mismatches

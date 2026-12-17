@@ -433,6 +433,67 @@ class _ActionBar extends GetView<OrderDetailScreenController> {
     if (ok == true) await controller.cancelOrder();
   }
 
+  /// One reviewable item opens the form directly; several show a picker.
+  Future<void> _pickReviewItem(BuildContext context) async {
+    final items = <String, OrderItem>{};
+    for (final item in order.items) {
+      if (item.productId.isNotEmpty) {
+        items.putIfAbsent(item.productId, () => item);
+      }
+    }
+    if (items.length <= 1) {
+      await controller.writeReview(items.isEmpty ? null : items.values.first);
+      return;
+    }
+    final colors = context.appColors;
+    final picked = await showModalBottomSheet<OrderItem>(
+      context: context,
+      backgroundColor: colors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadii.sheetTop),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Text(
+                tr('review.pickProductTitle'),
+                style: ctx.appText.titleMedium?.copyWith(
+                  color: colors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            for (final item in items.values)
+              ListTile(
+                minTileHeight: AppSizes.minTouchTarget,
+                leading: Icon(
+                  Icons.rate_review_outlined,
+                  color: colors.textSecondary,
+                ),
+                title: Text(
+                  item.productName,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: ctx.appText.bodyMedium?.copyWith(
+                    color: colors.textPrimary,
+                  ),
+                ),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: colors.textMuted,
+                ),
+                onTap: () => Navigator.of(ctx).pop(item),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (picked != null) await controller.writeReview(picked);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
@@ -503,7 +564,7 @@ class _ActionBar extends GetView<OrderDetailScreenController> {
       );
     }
     if (status == OrderStatus.delivered) {
-      buttons.add(outlined(tr('order.writeReview'), controller.writeReview));
+      buttons.add(outlined(tr('order.writeReview'), () => _pickReviewItem(context)));
     }
     if (OrderStatus.canConfirmReceived(status)) {
       buttons.add(filled(tr('order.confirmReceived'), controller.confirmReceived));

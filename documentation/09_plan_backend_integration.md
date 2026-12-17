@@ -92,7 +92,7 @@ All rules from 06 apply: ASCII-only Dart, `tr()` keys in en.json + vi.json, toke
 - `MyOrderScreen`: tabs All / Pending payment (PENDING_PAYMENT) / Processing (PAID, PACKING) / Shipping (SHIPPING) / Delivered (DELIVERED) / Cancelled (CANCELED) / Refund (REFUND_PENDING, REFUNDED), client-side filter of one list, count per tab, pull to refresh, skeleton, empty state per tab, error + retry.
 - `OrderCard` (`lib/components/order/order_component.dart`): short code (first 8 chars of the UUID, uppercase), `StatusPill`, payment status, total. No date / first item because the list has none.
 - Route `/orderDetail` -> `OrderDetailScreen`: status header (big pill + hint, full id with copy), `TimelineStepper` (from `OrderResponse.timeline`, newest first), shipping address (resolved from `users/me/addresses`, fallback text), items, `PriceSummaryCard`, payment method + status, bottom actions. Order success "View order" opens this screen on the Account tab.
-- Actions: Cancel (confirm dialog; UI shows it only for PENDING_PAYMENT/PAID), Confirm received (SHIPPING only), Buy again (`CartService.addItem` per line, then Cart tab), Write review (DELIVERED, snackbar "coming soon", Phase 7). After an action the detail and the list are refreshed.
+- Actions: Cancel (confirm dialog; UI shows it only for PENDING_PAYMENT/PAID), Confirm received (SHIPPING only), Buy again (`CartService.addItem` per line, then Cart tab), Write review (DELIVERED, opens `/writeReview` since Phase 7). After an action the detail and the list are refreshed.
 - Backend findings (verified in `OrderService.java`, `ShippingService.java`):
   - `OrderSummaryResponse` is still `{id, status, total, paymentStatus, shippingStatus}` (no date, no items, no paging); `findByUserId` order is insertion order, the UI reverses it (newest first).
   - `OrderResponse` has no `createdAt`/`updatedAt` and no tracking code; `OrderItemRecord` = `{productId, sku, productName, quantity, unitPrice, lineTotal}` (no thumbnail, no variant label).
@@ -120,10 +120,19 @@ All rules from 06 apply: ASCII-only Dart, `tr()` keys in en.json + vi.json, toke
   - Could not confirm the live index content (Mongo connector timed out); verify on the emulator.
 - Not done: ProductList filter bar/facets on results (BE has no keyword filter on `products/search`).
 
-### Phase 7 - Reviews
+### Phase 7 - Reviews (DONE 2026-12-18, not yet built/tested on device)
 - PDP `ProductRatingSection` real: average + star histogram + 2-3 latest reviews + "Xem tat ca danh gia".
 - `ReviewListScreen` (new): filter chips (All, 5..1 star, with photos if BE supports), paging, helpful vote, report (sheet with reasons).
 - `WriteReviewScreen` (new, logged in + delivered order): stars with labels, attribute chips, text (min length), submit `POST reviews`; 403/verify-purchase error message.
+- Done: `ReviewService` + `ReviewModel`/`ReviewStats`, components `StarRatingBar`, `StarRatingInput`, `RatingHistogram`, `ReviewCard`, routes `/reviews` + `/writeReview`, PDP section, Order detail Write review (picker when several products), 50 `review.*` keys (en/vi).
+- BE findings (reviewService `ReviewController`, `ReviewService`, `ReviewRecord`):
+  - `ReviewResponse` = `{id, productId, userId, rating, title, content, images[], helpfulCount, reportCount, status, verifiedPurchase, createdAt, updatedAt}`; no user name, no attributes, no orderId.
+  - Product list is unpaginated and filters out only REJECTED, so PENDING and REPORTED reviews are public (UI tags PENDING as "Awaiting approval").
+  - `POST reviews` validates only `productId` not blank and `rating` 1-5 (content optional, no length rule; UI enforces 15 chars). Always PENDING. It does NOT call verify-purchase; `verifiedPurchase` is trusted from the client (UI sends true only from an order). No 403 for non-buyers today; the UI still maps 403 to "You can review after buying this product".
+  - Internal `verify-purchase` only checks whether the user already has a review for the product (not orders) - looks like a BE bug.
+  - `vote-helpful` / `report`: no body, no per-user dedupe (UI: once per app session); report has no reason field and moves the review to REPORTED.
+  - `rating-summary` (used for detail `averageRating/totalReviews`) counts every status incl. REJECTED, so it can differ from the client histogram.
+- Not done: edit/delete own review, My reviews screen, image upload (BE takes image URLs only).
 
 ### Phase 8 - Compare
 - "So sanh" button on PDP + checkbox on ProductItem long-press -> `CompareTray` (floating bottom bar, up to 3 thumbnails, "So sanh ngay", clear).

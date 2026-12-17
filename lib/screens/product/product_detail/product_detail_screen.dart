@@ -121,10 +121,18 @@ class ProductDetailScreen extends BaseScreen<ProductDetailScreenController> {
               const SizedBox(height: 14),
               KeyedSubtree(
                 key: controller.reviewsKey,
-                child: ProductRatingSection(
-                  averageRating: detail.averageRating,
-                  totalReviews: detail.totalReviews,
-                ),
+                child: Obx(() {
+                  final reviews = controller.reviews.toList();
+                  final reviewsLoading = controller.reviewsLoading.value;
+                  return ProductRatingSection(
+                    averageRating: detail.averageRating,
+                    totalReviews: detail.totalReviews,
+                    reviews: reviews,
+                    reviewsLoading: reviewsLoading,
+                    onSeeAll: controller.openAllReviews,
+                    onWrite: controller.writeReview,
+                  );
+                }),
               ),
             ],
           ),

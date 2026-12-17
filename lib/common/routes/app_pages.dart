@@ -19,6 +19,10 @@ import 'package:ecommerce_app/screens/product/product_detail/product_detail_scre
 import 'package:ecommerce_app/screens/product/product_detail/product_detail_screen_controller.dart';
 import 'package:ecommerce_app/screens/product/product_list/product_list_page.dart';
 import 'package:ecommerce_app/screens/product/product_list/product_list_page_controller.dart';
+import 'package:ecommerce_app/screens/review/review_list/review_list_screen.dart';
+import 'package:ecommerce_app/screens/review/review_list/review_list_screen_controller.dart';
+import 'package:ecommerce_app/screens/review/write_review/write_review_screen.dart';
+import 'package:ecommerce_app/screens/review/write_review/write_review_screen_controller.dart';
 import 'package:ecommerce_app/screens/search/search_overlay_controller.dart';
 import 'package:ecommerce_app/screens/search/search_overlay_screen.dart';
 import 'package:ecommerce_app/screens/search/search_results_controller.dart';
@@ -208,6 +212,22 @@ class AppPages {
       page: () => const ProductDetailScreen(),
       binding: BindingsBuilder(() {
         Get.lazyPut(() => ProductDetailScreenController(), fenix: true);
+      }),
+    ),
+
+    //review pages
+    GetPage(
+      name: AppRoutes.reviews,
+      page: () => const ReviewListScreen(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut(() => ReviewListScreenController());
+      }),
+    ),
+    GetPage(
+      name: AppRoutes.writeReview,
+      page: () => const WriteReviewScreen(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut(() => WriteReviewScreenController());
       }),
     ),
 

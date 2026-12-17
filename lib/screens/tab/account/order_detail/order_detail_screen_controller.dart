@@ -147,6 +147,23 @@ class OrderDetailScreenController extends GetxController {
     }
   }
 
-  void writeReview() =>
-      SnackBarService.showSnackBar(tr('order.reviewComingSoon'));
+  /// Opens the write-review screen for [item] (first item when null).
+  Future<void> writeReview([OrderItem? item]) async {
+    final current = order.value;
+    if (current == null) return;
+    final target =
+        item ?? current.items.firstWhereOrNull((i) => i.productId.isNotEmpty);
+    if (target == null || target.productId.isEmpty) {
+      SnackBarService.showSnackBar(tr('review.errorMissingProduct'));
+      return;
+    }
+    await Get.toNamed(
+      AppRoutes.writeReview,
+      arguments: {
+        'productId': target.productId,
+        'productName': target.productName,
+        'orderId': current.id,
+      },
+    );
+  }
 }

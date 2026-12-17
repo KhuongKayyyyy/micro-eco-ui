@@ -112,4 +112,9 @@ class ApiPath {
 
   // reviews
   static const String productReviews = 'api/v1/products/{productId}/reviews';
+  static const String reviews = 'api/v1/reviews';
+  static const String reviewById = 'api/v1/reviews/{reviewId}';
+  static const String reviewVoteHelpful =
+      'api/v1/reviews/{reviewId}/vote-helpful';
+  static const String reviewReport = 'api/v1/reviews/{reviewId}/report';
 }
