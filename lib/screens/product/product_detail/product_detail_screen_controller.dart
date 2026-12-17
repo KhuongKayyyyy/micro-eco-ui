@@ -7,6 +7,8 @@ import 'package:ecommerce_app/constants/app_routes.dart';
 import 'package:ecommerce_app/data/service/product_service.dart';
 import 'package:ecommerce_app/model/product/product_detail_model.dart';
 import 'package:ecommerce_app/screens/product/product_detail/components/product_variant_section.dart';
+import 'package:flutter/widgets.dart'
+    show Curves, GlobalKey, MediaQuery, ScrollController, Scrollable;
 import 'package:get/get.dart' hide Trans;
 
 class ProductDetailScreenController extends GetxController {
@@ -18,7 +20,27 @@ class ProductDetailScreenController extends GetxController {
   final selectedColorIndex = 0.obs;
   final selectedColorImage = RxnString();
   final errorMessage = RxnString();
+  final scrollController = ScrollController();
+  final descriptionKey = GlobalKey();
+  final specsKey = GlobalKey();
+  final reviewsKey = GlobalKey();
 
+  @override
+  void onClose() {
+    scrollController.dispose();
+    super.onClose();
+  }
+
+  void scrollToSection(GlobalKey key) {
+    final ctx = key.currentContext;
+    if (ctx == null) return;
+    final reduceMotion = MediaQuery.of(ctx).disableAnimations;
+    Scrollable.ensureVisible(
+      ctx,
+      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
+  }
   @override
   void onInit() {
     super.onInit();

@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/components/base/base_screen.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
+import 'package:ecommerce_app/components/general/back_to_top_scope.dart';
 import 'package:ecommerce_app/components/general/global_app_bar.dart';
 import 'package:ecommerce_app/constants/app_color.dart';
 import 'package:ecommerce_app/screens/product/product_detail/components/product_detail_header.dart';
@@ -45,7 +46,10 @@ class ProductDetailScreen extends BaseScreen<ProductDetailScreenController> {
         );
       }
 
-      return SingleChildScrollView(
+      return BackToTopScope(
+        controller: controller.scrollController,
+        child: SingleChildScrollView(
+        controller: controller.scrollController,
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,10 +70,50 @@ class ProductDetailScreen extends BaseScreen<ProductDetailScreenController> {
               onColorTap: controller.onSelectColor,
             ),
             const SizedBox(height: 14),
-            ProductTechnicalInfoTable(attributes: detail.attributes),
+            _SectionTabs(
+              onDescription: () =>
+                  controller.scrollToSection(controller.descriptionKey),
+              onSpecs: () => controller.scrollToSection(controller.specsKey),
+              onReviews: () =>
+                  controller.scrollToSection(controller.reviewsKey),
+            ),
             const SizedBox(height: 14),
-            const ProductRatingSection(),
+            if (detail.description.trim().isNotEmpty) ...[
+              KeyedSubtree(
+                key: controller.descriptionKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppText(
+                      text: context.tr('productDetail.tabDescription'),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.gray900,
+                    ),
+                    const SizedBox(height: 6),
+                    AppText(
+                      text: detail.description,
+                      fontSize: 14,
+                      color: AppColors.gray700,
+                      textAlign: TextAlign.left,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+            ] else
+              SizedBox.shrink(key: controller.descriptionKey),
+            KeyedSubtree(
+              key: controller.specsKey,
+              child: ProductTechnicalInfoTable(attributes: detail.attributes),
+            ),
+            const SizedBox(height: 14),
+            KeyedSubtree(
+              key: controller.reviewsKey,
+              child: const ProductRatingSection(),
+            ),
           ],
+        ),
         ),
       );
     });
@@ -157,6 +201,56 @@ class ProductDetailScreen extends BaseScreen<ProductDetailScreenController> {
       (_) => '.',
     );
     return '$withSeparatorsđ';
+  }
+}
+
+class _SectionTabs extends StatelessWidget {
+  const _SectionTabs({
+    required this.onDescription,
+    required this.onSpecs,
+    required this.onReviews,
+  });
+
+  final VoidCallback onDescription;
+  final VoidCallback onSpecs;
+  final VoidCallback onReviews;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tab(String key, VoidCallback onTap) => Expanded(
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(
+          height: 48,
+          child: Center(
+            child: AppText(
+              text: context.tr(key),
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppColors.primary,
+              maxLines: 1,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        border: Border(
+          top: BorderSide(color: AppColors.gray200),
+          bottom: BorderSide(color: AppColors.gray200),
+        ),
+      ),
+      child: Row(
+        children: [
+          tab('productDetail.tabDescription', onDescription),
+          tab('productDetail.tabSpecs', onSpecs),
+          tab('productDetail.tabReviews', onReviews),
+        ],
+      ),
+    );
   }
 }
 

@@ -14,8 +14,7 @@ class BrandInCategoryList extends GetView<ProductListPageController> {
   Widget build(BuildContext context) {
     return Obx(() {
       final brands = controller.brands;
-      final topBrands = brands.take(3).toList();
-      final hasMoreThanThreeBrands = brands.length > 3;
+      final topBrands = brands.take(8).toList();
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -30,10 +29,13 @@ class BrandInCategoryList extends GetView<ProductListPageController> {
                       padding: const EdgeInsets.only(right: 8),
                       child: _BrandPill(
                         brand: brand,
+                        minWidth: 88,
+                        maxWidth: 88,
+                        height: 56,
                         onTap: () => controller.onSelectBrand(brand),
                       ),
                     ),
-                  if (hasMoreThanThreeBrands)
+                  if (brands.isNotEmpty)
                     _ViewAllPill(
                       label: context.tr('productList.viewAll'),
                       onTap: () => _openBrandBottomSheet(context),

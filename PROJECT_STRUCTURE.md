@@ -54,7 +54,6 @@ micro-eco-ui/
         ├── auth/             # sign_in, sign_up (empty), forget_password, otp, reset_password
         ├── notifications/
         ├── product/
-        │   ├── components/                # ⚠ DUPLICATE of product_list/components (see documentation/06)
         │   ├── product_list/              # product_list_page(+controller), article_webview_page, components/
         │   └── product_detail/            # product_detail_screen(+controller), components/ (header, rating, tech table, variant)
         └── tab/

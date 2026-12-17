@@ -7,11 +7,12 @@ import 'package:ecommerce_app/data/service/product_service.dart';
 import 'package:ecommerce_app/model/article/article_model.dart';
 import 'package:ecommerce_app/model/brand/brand_model.dart';
 import 'package:ecommerce_app/model/product/product_model.dart';
-import 'package:ecommerce_app/screens/product/components/filter_list.dart';
+import 'package:ecommerce_app/screens/product/product_list/components/filter_list.dart';
 
 import 'package:ecommerce_app/screens/product/product_list/components/filter_pop_up.dart';
 import 'package:ecommerce_app/screens/product/product_list/components/price_filter_pop_up.dart';
 import 'package:get/get.dart';
+import 'package:flutter/widgets.dart' show ScrollController;
 import 'package:decimal/decimal.dart';
 
 class ProductListPageController extends GetxController {
@@ -39,6 +40,14 @@ class ProductListPageController extends GetxController {
   /// Multi-value filters (each list is joined with ", " in the request).
   final appliedAttributes = <String, List<String>>{}.obs;
   final totalElements = 0.obs;
+  final scrollController = ScrollController();
+
+  @override
+  void onClose() {
+    scrollController.dispose();
+    super.onClose();
+  }
+
   bool get hasSelectedBrand =>
       brandId.value != null && brandId.value!.trim().isNotEmpty;
 
@@ -266,6 +275,19 @@ class ProductListPageController extends GetxController {
     appliedAttributes.assignAll(
       apply.attributes.map((k, v) => MapEntry(k, List<String>.from(v))),
     );
+    fetchProducts(reset: true);
+  }
+
+  void toggleUsageNeed(String value) {
+    final current = List<String>.from(
+      appliedAttributes[ProductFilterQueryKeys.usageNeeds] ?? const [],
+    );
+    if (!current.remove(value)) current.add(value);
+    if (current.isEmpty) {
+      appliedAttributes.remove(ProductFilterQueryKeys.usageNeeds);
+    } else {
+      appliedAttributes[ProductFilterQueryKeys.usageNeeds] = current;
+    }
     fetchProducts(reset: true);
   }
 

@@ -103,14 +103,14 @@ Top to bottom:
 4. **Home uses real data** — replace `ProductService.getProducts` mock with `searchProduct(categoryId: …)` and restructure Home as: hero banner carousel → category icon grid (root categories, already from API) → one horizontal rail per root category with "Xem tất cả" → `AppRoutes.productList`.
 
 ### P2 — medium impact
-5. **Brand entry on category level** — show `BrandInCategoryList` as logo tiles + "Xem tất cả" at the top of ProductList when only `categoryId` is set (already loaded via `getBrandsByCategory`).
-6. **"Chọn theo nhu cầu" cards** — surface the `usageNeeds` options (`Chơi game`, `Pin trâu`, `Chụp ảnh đẹp`…) as tappable image cards that call `applyFilterSheet` with `{usageNeeds: [x]}`. No backend change needed.
-7. **PDP jump tabs** (Mô tả / Thông số / Đánh giá) using `Scrollable.ensureVisible` on section keys; move rating summary (stars + count) right under the product name.
-8. **Colour tiles show price + selected check mark** in `ProductVariantSection` to match the familiar pattern.
-9. **Cart badge** on the Cart tab icon (count from `CartScreenController.carts`).
+5. [DONE] **Brand entry on category level** — show `BrandInCategoryList` as logo tiles + "Xem tất cả" at the top of ProductList when only `categoryId` is set (already loaded via `getBrandsByCategory`).
+6. [DONE] **"Chọn theo nhu cầu" cards** — surface the `usageNeeds` options (`Chơi game`, `Pin trâu`, `Chụp ảnh đẹp`…) as tappable image cards that call `applyFilterSheet` with `{usageNeeds: [x]}`. No backend change needed.
+7. [DONE] **PDP jump tabs** (Mô tả / Thông số / Đánh giá) using `Scrollable.ensureVisible` on section keys; move rating summary (stars + count) right under the product name.
+8. [DONE] **Colour tiles show price + selected check mark** in `ProductVariantSection` to match the familiar pattern.
+9. [DONE] **Cart badge** on the Cart tab icon (count from `CartScreenController.carts`).
 
 ### P3 — nice to have
-10. Floating **back-to-top** button on ProductList/PDP after scrolling > 1.5 screens.
+10. [DONE] Floating **back-to-top** button on ProductList/PDP after scrolling > 1.5 screens.
 11. **Compare** checkbox on cards + compare tray (needs a compare screen — larger feature).
 12. Search bar in the Home app bar that routes to the Search tab (keeps the current tab structure but gives the CellphoneS "search first" feel).
 13. Promotions box on PDP and installment price ("Trả góp 0% – x đ/tháng") once backend supplies promo/installment data.

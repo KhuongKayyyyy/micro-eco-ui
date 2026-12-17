@@ -47,17 +47,25 @@ abstract final class ProductFilterQueryKeys {
   static const nfc = 'nfc';
 }
 
+/// Usage-need option values. They must match backend data exactly and are
+/// shared by this sheet and the shop-by-need cards on the product list.
+const List<String> kUsageNeedOptions = [
+  'Chơi game',
+  'Pin trâu',
+  'Dung lượng lớn',
+  'Cấu hình cao',
+  'Mỏng nhẹ',
+  'Chụp ảnh đẹp',
+  'Nhỏ gọn, dễ cầm nắm',
+  'Livestream',
+];
+
 const List<_AttrSection> _kAttributeSections = [
-  _AttrSection('Nhu cầu sử dụng', ProductFilterQueryKeys.usageNeeds, [
-    'Chơi game',
-    'Pin trâu',
-    'Dung lượng lớn',
-    'Cấu hình cao',
-    'Mỏng nhẹ',
-    'Chụp ảnh đẹp',
-    'Nhỏ gọn, dễ cầm nắm',
-    'Livestream',
-  ]),
+  _AttrSection(
+    'Nhu cầu sử dụng',
+    ProductFilterQueryKeys.usageNeeds,
+    kUsageNeedOptions,
+  ),
   _AttrSection('Chip xử lí', ProductFilterQueryKeys.chipset, [
     'Snapdragon',
     'Apple A',

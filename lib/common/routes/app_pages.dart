@@ -166,13 +166,6 @@ class AppPages {
     ),
 
     GetPage(
-      name: AppRoutes.paymentMethods,
-      page: () => PaymentMethodScreen(),
-      binding: BindingsBuilder(() {
-        Get.lazyPut(() => PaymentMethodScreenController());
-      }),
-    ),
-    GetPage(
       name: AppRoutes.addNewCard,
       page: () => AddNewCardScreen(),
       binding: BindingsBuilder(() {

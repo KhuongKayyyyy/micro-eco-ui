@@ -30,5 +30,5 @@ class AppColors {
   static Color gray900 = Color(0xFF10151F);
 
   // ignore: prefer_typing_uninitialized_variables
-  static var black;
+  static const Color black = Color(0xFF000000);
 }

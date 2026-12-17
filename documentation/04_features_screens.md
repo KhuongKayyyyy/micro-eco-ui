@@ -88,3 +88,8 @@ The page body is a `CustomScrollView`: header/brands/criteria scroll away, `Filt
 - `storageOptions` label = last `\d+\s?(TB|GB)` regex match in the product name.
 - Errors: `errorMessage` in Vietnamese ("Không thể tải thông tin sản phẩm" = "Cannot load product information").
 - Components: `ProductDetailHeader` (image gallery + YouTube video from `videoURL`, thumbnails), `ProductVariantSection` (storage + color), `ProductTechnicalInfoTable` (`attributes` grouped by `group`), `ProductRatingSection` (ratings — static data). Sticky bottom purchase bar: price (`displayPrice`, struck `originalPrice` when the selected variant is cheaper), "Add to cart" icon (`addToCart()`) and "Buy now" (`buyNow()` = add to cart, switch to Cart tab via `TabScreenController.updatePage(3)`, `Get.back()`). Both call `CartScreenController.addToCart` when registered and show a snackbar.
+
+### P2 additions
+- ProductList: `UsageNeedList` ("Shop by need" cards, shares `kUsageNeedOptions` with the filter sheet; `toggleUsageNeed` refetches), `BrandInCategoryList` shows brand logo tiles + "View all" when no brand is selected. All list components live in `screens/product/product_list/components/` (single copy).
+- ProductDetail: jump tabs (Description / Specifications / Reviews) via `scrollToSection` + `Scrollable.ensureVisible`; colour tiles show thumbnail, name, price and a check badge when selected.
+- `BackToTopScope` (`lib/components/general/back_to_top_scope.dart`): floating back-to-top button after 1.5 viewport heights, used on ProductList and ProductDetail.

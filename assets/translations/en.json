@@ -200,6 +200,7 @@
         "noBrands": "No brands"
     },
     "productList": {
+        "shopByNeed": "Shop by need",
         "viewAll": "View all",
         "selectByBrand": "Select by brand",
         "close": "Close",
@@ -216,8 +217,12 @@
         "contactToBuy": "Contact to buy",
         "studentDiscount": "Student will get more {amount} discount"
     },
+    "common": { "backToTop": "Back to top" },
     "productDetail": {
         "title": "Product detail",
+        "tabDescription": "Description",
+        "tabSpecs": "Specifications",
+        "tabReviews": "Reviews",
         "addToCart": "Add to cart",
         "buyNow": "Buy now",
         "addedToCart": "Added to cart",

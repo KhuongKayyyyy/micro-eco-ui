@@ -199,6 +199,7 @@
         "noBrands": "Chưa có thương hiệu"
     },
     "productList": {
+        "shopByNeed": "Chọn theo nhu cầu",
         "viewAll": "Xem tất cả",
         "selectByBrand": "Chọn theo thương hiệu",
         "close": "Đóng",
@@ -215,8 +216,12 @@
         "contactToBuy": "Liên hệ để mua",
         "studentDiscount": "Sinh viên được giảm thêm {amount}"
     },
+    "common": { "backToTop": "Lên đầu trang" },
     "productDetail": {
         "title": "Chi tiết sản phẩm",
+        "tabDescription": "Mô tả",
+        "tabSpecs": "Thông số",
+        "tabReviews": "Đánh giá",
         "addToCart": "Thêm vào giỏ",
         "buyNow": "Mua ngay",
         "addedToCart": "Đã thêm vào giỏ hàng",

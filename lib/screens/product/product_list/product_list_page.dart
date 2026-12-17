@@ -1,11 +1,12 @@
 import 'package:ecommerce_app/components/base/base_screen.dart';
 import 'package:ecommerce_app/components/general/app_button.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
+import 'package:ecommerce_app/components/general/back_to_top_scope.dart';
 import 'package:ecommerce_app/components/product/product_item.dart';
 import 'package:ecommerce_app/constants/app_color.dart';
 import 'package:ecommerce_app/model/product/product_model.dart';
-import 'package:ecommerce_app/screens/product/components/brand_in_category_list.dart';
-import 'package:ecommerce_app/screens/product/components/filter_list.dart';
+import 'package:ecommerce_app/screens/product/product_list/components/brand_in_category_list.dart';
+import 'package:ecommerce_app/screens/product/product_list/components/filter_list.dart';
 import 'package:ecommerce_app/screens/product/product_list/article_webview_page.dart';
 import 'package:ecommerce_app/screens/product/product_list/components/article_list.dart';
 import 'package:ecommerce_app/screens/product/product_list/components/criteria_list.dart';
@@ -13,6 +14,7 @@ import 'package:ecommerce_app/screens/product/product_list/components/faq_sectio
 import 'package:ecommerce_app/screens/product/product_list/components/filter_pop_up.dart';
 import 'package:ecommerce_app/screens/product/product_list/components/price_filter_pop_up.dart';
 import 'package:ecommerce_app/screens/product/product_list/components/product_banner.dart';
+import 'package:ecommerce_app/screens/product/product_list/components/usage_need_list.dart';
 import 'package:ecommerce_app/screens/product/product_list/product_list_page_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -36,7 +38,10 @@ class ProductListPage extends BaseScreen<ProductListPageController> {
   @override
   Widget buildBody(BuildContext context) {
     return Obx(
-      () => CustomScrollView(
+      () => BackToTopScope(
+        controller: controller.scrollController,
+        child: CustomScrollView(
+        controller: controller.scrollController,
         slivers: [
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -64,6 +69,14 @@ class ProductListPage extends BaseScreen<ProductListPageController> {
               textAlign: TextAlign.left,
             ),
             if (!controller.hasSelectedBrand) const BrandInCategoryList(),
+            const SizedBox(height: 12),
+            UsageNeedList(
+              selected:
+                  controller.appliedAttributes[ProductFilterQueryKeys
+                      .usageNeeds] ??
+                  const [],
+              onToggle: controller.toggleUsageNeed,
+            ),
             const SizedBox(height: 12),
             CriteriaList(
               isByPriceSelected:
@@ -244,6 +257,7 @@ class ProductListPage extends BaseScreen<ProductListPageController> {
             ),
           ),
         ],
+        ),
       ),
     );
   }
