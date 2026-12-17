@@ -132,9 +132,12 @@ class MyApp extends StatelessWidget {
 
                 return MediaQuery(
                   data: MediaQuery.of(context).copyWith(
+                    // Only cap the upper bound. A lower bound of 1.0 collides with
+                    // widgets that clamp to max 1.0 internally (e.g.
+                    // BottomNavigationBar) and trips the maxScale > minScale assert.
                     textScaler: MediaQuery.textScalerOf(
                       context,
-                    ).clamp(minScaleFactor: 1.0, maxScaleFactor: 1.3),
+                    ).clamp(maxScaleFactor: 1.3),
                   ),
                   child: child!,
                 );

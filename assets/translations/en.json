@@ -65,6 +65,7 @@
         "weWillAlertYou": "We'll alert you when something cool happens."
     },
     "home": {
+        "searchHint": "Search products, brands...",
         "title": "Home",
         "viewAll": "View all",
         "noProducts": "No products in this category yet. Try another category.",

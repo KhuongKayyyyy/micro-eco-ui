@@ -65,6 +65,7 @@
         "weWillAlertYou": "Chúng tôi sẽ báo cho bạn khi có điều thú vị."
     },
     "home": {
+        "searchHint": "Tìm sản phẩm, thương hiệu...",
         "title": "Trang chủ",
         "viewAll": "Xem tất cả",
         "noProducts": "Chưa có sản phẩm trong mục này. Hãy thử danh mục khác.",
