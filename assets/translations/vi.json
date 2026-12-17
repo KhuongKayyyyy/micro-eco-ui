@@ -211,7 +211,8 @@
         "addressTypeLabel": "Loại địa chỉ:",
         "addressTypeOffice": "Văn phòng",
         "addressTypeHome": "Nhà riêng",
-        "finish": "Hoàn tất"
+        "finish": "Hoàn tất",
+        "incomplete": "Vui lòng nhập họ tên, số điện thoại, khu vực và địa chỉ."
     },
     "paymentMethod": {
         "savedCards": "Thẻ đã lưu",
@@ -275,8 +276,7 @@
         "subtotal": "Tạm tính",
         "voucherDiscount": "Giảm giá voucher",
         "total": "Tổng cộng",
-        "buyNow": "Mua ngay ({count})",
-        "checkoutComingSoon": "Tính năng thanh toán sắp ra mắt"
+        "buyNow": "Mua ngay ({count})"
     },
     "searchScreen": {
         "hintText": "Hôm nay bạn muốn mua gì?",
@@ -467,5 +467,68 @@
                 "no": "Không"
             }
         }
+    },
+    "checkout": {
+        "title": "Thanh toán",
+        "stepInfo": "Thông tin",
+        "stepPayment": "Thanh toán",
+        "noItems": "Chưa chọn sản phẩm nào để thanh toán.",
+        "itemsTitle": "Sản phẩm ({count})",
+        "showMoreItems": "Xem thêm {count} sản phẩm",
+        "collapseItems": "Thu gọn",
+        "quantity": "SL: {count}",
+        "customerTitle": "Thông tin khách hàng",
+        "customerName": "Họ tên",
+        "customerPhone": "Số điện thoại",
+        "customerEmail": "Email",
+        "addressTitle": "Địa chỉ nhận hàng",
+        "chooseAddress": "Chọn địa chỉ nhận hàng",
+        "changeAddress": "Thay đổi",
+        "addNewAddress": "Thêm địa chỉ mới",
+        "noAddresses": "Bạn chưa có địa chỉ nào.",
+        "close": "Đóng",
+        "addressRequired": "Vui lòng chọn địa chỉ nhận hàng.",
+        "shippingTitle": "Phương thức vận chuyển",
+        "noProviders": "Chưa có phương thức vận chuyển.",
+        "providerRequired": "Vui lòng chọn phương thức vận chuyển.",
+        "feeNeedsAddress": "Chọn địa chỉ để xem phí",
+        "feeLoading": "Đang tính phí...",
+        "eta": "Giao trong khoảng {days} ngày",
+        "noteTitle": "Ghi chú đơn hàng",
+        "noteHint": "Ghi chú cho cửa hàng hoặc shipper (không bắt buộc)",
+        "continue": "Tiếp tục",
+        "voucherTitle": "Mã giảm giá",
+        "noVoucher": "Chưa áp dụng mã giảm giá",
+        "voucherApplied": "Đã áp dụng mã {code}",
+        "paymentMethodTitle": "Phương thức thanh toán",
+        "methodCod": "Thanh toán khi nhận hàng (COD)",
+        "methodCodHint": "Trả tiền cho shipper khi nhận hàng",
+        "methodOnline": "Thanh toán online (demo)",
+        "methodOnlineHint": "Mô phỏng thanh toán thẻ / ví điện tử",
+        "summaryTitle": "Tóm tắt đơn hàng",
+        "subtotal": "Tạm tính",
+        "subtotalWithCount": "Tạm tính ({count} sản phẩm)",
+        "voucherDiscount": "Giảm giá voucher",
+        "shippingFee": "Phí vận chuyển",
+        "total": "Tổng cộng",
+        "terms": "Khi đặt hàng, bạn đồng ý với điều khoản mua bán của chúng tôi.",
+        "placeOrder": "Đặt hàng",
+        "placingOrder": "Đang đặt hàng...",
+        "outOfStockTitle": "Một số sản phẩm đã hết hàng",
+        "outOfStockBody": "Các sản phẩm sau không đủ hàng:",
+        "outOfStockGeneric": "Một số sản phẩm không đủ hàng. Vui lòng kiểm tra lại giỏ hàng.",
+        "backToCart": "Quay lại giỏ hàng"
+    },
+    "orderSuccess": {
+        "title": "Đặt hàng thành công!",
+        "subtitle": "Cảm ơn bạn. Chúng tôi sẽ liên hệ để xác nhận giao hàng.",
+        "orderCode": "Mã đơn hàng",
+        "total": "Tổng tiền",
+        "payment": "Thanh toán",
+        "paymentPaid": "Đã thanh toán",
+        "paymentCod": "Thanh toán khi nhận hàng",
+        "paymentPendingOnline": "Chưa thanh toán - bạn có thể thanh toán lại sau",
+        "viewOrder": "Xem đơn hàng",
+        "continueShopping": "Tiếp tục mua sắm"
     }
 }

@@ -211,7 +211,8 @@
         "addressTypeLabel": "Address type:",
         "addressTypeOffice": "Office",
         "addressTypeHome": "Home",
-        "finish": "Finish"
+        "finish": "Finish",
+        "incomplete": "Please fill in name, phone, area and street."
     },
     "paymentMethod": {
         "savedCards": "Saved cards",
@@ -275,8 +276,7 @@
         "subtotal": "Subtotal",
         "voucherDiscount": "Voucher discount",
         "total": "Total",
-        "buyNow": "Buy now ({count})",
-        "checkoutComingSoon": "Checkout is coming soon"
+        "buyNow": "Buy now ({count})"
     },
     "searchScreen": {
         "hintText": "What do you want to buy today?",
@@ -467,5 +467,68 @@
                 "no": "No"
             }
         }
+    },
+    "checkout": {
+        "title": "Checkout",
+        "stepInfo": "Information",
+        "stepPayment": "Payment",
+        "noItems": "No items selected for checkout.",
+        "itemsTitle": "Items ({count})",
+        "showMoreItems": "Show {count} more",
+        "collapseItems": "Show less",
+        "quantity": "Qty: {count}",
+        "customerTitle": "Customer",
+        "customerName": "Name",
+        "customerPhone": "Phone",
+        "customerEmail": "Email",
+        "addressTitle": "Delivery address",
+        "chooseAddress": "Choose a delivery address",
+        "changeAddress": "Change",
+        "addNewAddress": "Add new address",
+        "noAddresses": "You have no saved addresses yet.",
+        "close": "Close",
+        "addressRequired": "Please choose a delivery address.",
+        "shippingTitle": "Shipping method",
+        "noProviders": "No shipping methods available.",
+        "providerRequired": "Please choose a shipping method.",
+        "feeNeedsAddress": "Choose an address to see the fee",
+        "feeLoading": "Calculating fee...",
+        "eta": "Delivery in about {days} days",
+        "noteTitle": "Order note",
+        "noteHint": "Notes for the shop or courier (optional)",
+        "continue": "Continue",
+        "voucherTitle": "Voucher",
+        "noVoucher": "No voucher applied",
+        "voucherApplied": "Code {code} applied",
+        "paymentMethodTitle": "Payment method",
+        "methodCod": "Cash on delivery (COD)",
+        "methodCodHint": "Pay the courier when you receive the order",
+        "methodOnline": "Online payment (demo)",
+        "methodOnlineHint": "Simulated card / e-wallet payment",
+        "summaryTitle": "Order summary",
+        "subtotal": "Subtotal",
+        "subtotalWithCount": "Subtotal ({count} items)",
+        "voucherDiscount": "Voucher discount",
+        "shippingFee": "Shipping fee",
+        "total": "Total",
+        "terms": "By placing the order you agree to our terms of sale.",
+        "placeOrder": "Place order",
+        "placingOrder": "Placing order...",
+        "outOfStockTitle": "Some items are out of stock",
+        "outOfStockBody": "These items do not have enough stock:",
+        "outOfStockGeneric": "Some items do not have enough stock. Please review your cart.",
+        "backToCart": "Back to cart"
+    },
+    "orderSuccess": {
+        "title": "Order placed!",
+        "subtitle": "Thank you. We will contact you to confirm the delivery.",
+        "orderCode": "Order code",
+        "total": "Total",
+        "payment": "Payment",
+        "paymentPaid": "Paid",
+        "paymentCod": "Pay on delivery",
+        "paymentPendingOnline": "Payment pending - you can pay again later",
+        "viewOrder": "View order",
+        "continueShopping": "Continue shopping"
     }
 }

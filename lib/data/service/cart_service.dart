@@ -3,6 +3,7 @@ import 'package:ecommerce_app/constants/app_env.dart';
 import 'package:ecommerce_app/data/dio/dio_service.dart';
 import 'package:ecommerce_app/data/dio/error/api_exception.dart';
 import 'package:ecommerce_app/model/cart/cart_model.dart';
+import 'package:ecommerce_app/model/checkout/checkout_preview_model.dart';
 import 'package:get/get.dart';
 
 /// Cart API (`api/v1/cart`). Works with a guest or a user token; the gateway
@@ -89,5 +90,15 @@ class CartService {
       path: ApiPath.cartVoucher,
       baseUrl: AppEnv.apiBaseUrl,
     );
+  }
+
+  /// `GET cart/preview-checkout`: ticked rows with server totals.
+  static Future<CheckoutPreviewModel> previewCheckout() async {
+    final data = await _dio.get<dynamic>(
+      path: ApiPath.cartPreviewCheckout,
+      baseUrl: AppEnv.apiBaseUrl,
+    );
+    if (data is! Map) throw AppException.from(StateError('Invalid preview'));
+    return CheckoutPreviewModel.fromJson(Map<String, dynamic>.from(data));
   }
 }

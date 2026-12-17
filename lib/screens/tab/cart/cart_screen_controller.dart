@@ -1,5 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/common/services/snack_bar_service.dart';
+import 'package:ecommerce_app/common/utils/auth_guard.dart';
+import 'package:ecommerce_app/constants/app_routes.dart';
 import 'package:ecommerce_app/data/auth/auth_session.dart';
 import 'package:ecommerce_app/data/dio/error/api_exception.dart';
 import 'package:ecommerce_app/data/service/cart_service.dart';
@@ -264,9 +266,16 @@ class CartScreenController extends GetxController {
     return error.message;
   }
 
-  /// "Buy now": checkout arrives in phase 3.
-  void checkout() {
-    SnackBarService.showSnackBar(tr('cart.checkoutComingSoon'));
+  /// "Buy now": asks for sign-in, then opens checkout (root navigator) for
+  /// the ticked rows. The checkout reads them from `cart/preview-checkout`.
+  Future<void> checkout() async {
+    final current = cart.value;
+    if (current == null || current.selectedItems.isEmpty) return;
+    if (!await requireLogin()) return;
+    // Signing in merges the guest cart; wait for the reload to finish.
+    await _queue;
+    if ((cart.value?.selectedItems ?? const []).isEmpty) return;
+    await Get.toNamed(AppRoutes.checkout);
   }
 
   /// Empty state action: go to the Home tab.

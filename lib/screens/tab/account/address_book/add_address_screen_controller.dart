@@ -1,4 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:ecommerce_app/common/services/snack_bar_service.dart';
 import 'package:ecommerce_app/constants/app_routes.dart';
+import 'package:ecommerce_app/model/address/user_address_model.dart';
 import 'package:ecommerce_app/model/address_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -56,8 +59,28 @@ class AddAddressScreenController extends GetxController {
     }
   }
 
+  /// Closes the form and returns the entered address as a
+  /// [UserAddressModel] (without id) so callers such as checkout can save it.
   void onFinish() {
-    Get.back();
+    final name = fullNameController.text.trim();
+    final phone = phoneController.text.trim();
+    final line1 = detailAddressController.text.trim();
+    if (name.isEmpty || phone.isEmpty || line1.isEmpty || !hasLocation) {
+      SnackBarService.showSnackBar(tr('addressBook.incomplete'));
+      return;
+    }
+    Get.back(
+      result: UserAddressModel(
+        id: '',
+        recipientName: name,
+        phone: phone,
+        line1: line1,
+        ward: ward.value,
+        district: district.value,
+        city: province.value,
+        isDefault: isDefaultAddress.value,
+      ),
+    );
   }
 
   @override

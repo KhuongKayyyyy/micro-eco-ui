@@ -10,6 +10,9 @@ import 'package:ecommerce_app/screens/auth/sign_in/sign_in_controller.dart';
 import 'package:ecommerce_app/screens/auth/sign_in/sign_in_screen.dart';
 import 'package:ecommerce_app/screens/auth/sign_up/sign_up_screen.dart';
 import 'package:ecommerce_app/screens/auth/sign_up/sign_up_screen_controller.dart';
+import 'package:ecommerce_app/screens/checkout/checkout_screen.dart';
+import 'package:ecommerce_app/screens/checkout/checkout_screen_controller.dart';
+import 'package:ecommerce_app/screens/checkout/order_success_screen.dart';
 import 'package:ecommerce_app/screens/notifications/notification_screen.dart';
 import 'package:ecommerce_app/screens/notifications/notification_screen_controller.dart';
 import 'package:ecommerce_app/screens/product/product_detail/product_detail_screen.dart';
@@ -193,6 +196,19 @@ class AppPages {
       binding: BindingsBuilder(() {
         Get.lazyPut(() => ProductDetailScreenController(), fenix: true);
       }),
+    ),
+
+    //checkout pages
+    GetPage(
+      name: AppRoutes.checkout,
+      page: () => const CheckoutScreen(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut(() => CheckoutScreenController());
+      }),
+    ),
+    GetPage(
+      name: AppRoutes.orderSuccess,
+      page: () => const OrderSuccessScreen(),
     ),
   ];
 }
