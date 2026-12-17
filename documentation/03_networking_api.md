@@ -69,7 +69,11 @@ Base = gateway unless stated. Implemented in the UI today are the catalog rows; 
 | `auth*` | `api/v1/auth/register|login|refresh-token|guest-token|logout|forgot-password|verify-otp|reset-password` | `AuthSession` (guest-token, refresh-token); rest planned |
 | `userMe*` | `api/v1/users/me[/avatar|/password|/addresses[/{addressId}]]` | planned |
 | `cart*` | `api/v1/cart[/items[/{itemId}]|/apply-voucher|/voucher|/select-shipping-address|/preview-checkout]` | cart/items/voucher in use (Phase 2); shipping address + preview planned (Phase 3) |
-| `order*` | `api/v1/orders[/checkout|/{orderId}[/cancel|/confirm-received|/timeline]]` | planned |
+| `orderCheckout` | POST `api/v1/orders/checkout` (`Idempotency-Key`) | `OrderService.checkout` (Phase 3) |
+| `orders` | GET `api/v1/orders` -> `List<OrderSummaryResponse {id, status, total, paymentStatus, shippingStatus}>` (no paging/date/items) | `OrderService.getOrders` (reversed = newest first) |
+| `orderById` | GET `api/v1/orders/{orderId}` -> `OrderResponse {id, userId, items[{productId, sku, productName, quantity, unitPrice, lineTotal}], subtotal, shippingFee, discount, total, shippingAddressId, paymentMethod, status, paymentStatus, shippingStatus, timeline[{status, message, at}]}` (no createdAt, no tracking code) | `OrderService.getOrderDetail` |
+| `orderTimeline` | GET `api/v1/orders/{orderId}/timeline` -> `{orderId, events[{status, message, at}]}` | `OrderService.getTimeline` (detail screen uses `OrderResponse.timeline`) |
+| `orderCancel` / `orderConfirmReceived` | POST `api/v1/orders/{orderId}/cancel` / `confirm-received` -> 204 (no state check in BE) | `OrderService.cancel` / `confirmReceived` |
 | `shipping*`, `payment*`, `productReviews` | `api/v1/shipping/...`, `api/v1/payments/...`, `api/v1/products/{productId}/reviews` | planned |
 | `getAllProvinces`, `provinceByCode` | `{BaseURL.address}/p`, `/p/{code}` | `AddressService` |
 

@@ -78,11 +78,28 @@ All rules from 06 apply: ASCII-only Dart, `tr()` keys in en.json + vi.json, toke
 - Place order: `POST orders/checkout` with `Idempotency-Key` (kept for retries of the same attempt); 409 insufficient stock -> dialog listing SKUs + back to cart; online method -> `payments/intents` + `/confirm`.
 - Route `/orderSuccess` -> `OrderSuccessScreen` (check icon, order code, total, "Xem don hang" / "Tiep tuc mua sam"); cart refreshed.
 - Note: BE does not clear the cart after checkout (known issue) -> UI removes purchased items (`DELETE cart/items/{id}`) after success (open question Q4).
+- Status: DONE (2026-12-17). Backend findings (verified in code):
+  - `CheckoutRequest.paymentMethod` is a free string (no enum validation); the UI sends `COD` / `ONLINE`.
+  - Insufficient stock returns 409 with error code `INSUFFICIENT_RESOURCE`; the failing SKUs are only in the message text ("Insufficient stock for SKUs: ...").
+  - Payment intent confirm does not update the order `paymentStatus` (no call to the order internal payment-status endpoint), so online orders stay `PENDING_PAYMENT` / `PENDING`.
+  - `shipping/fee-estimate` ignores provider and district; only `province` = `Hanoi` or `HCMC` gets the low location fee (5000), every other province pays 12000.
+  - `cart/preview-checkout` returns a placeholder `shippingAddress`; the UI resolves the address itself from `users/me/addresses`.
+  - The order has no note field; the checkout note is not sent.
 
 ### Phase 4 - Orders
-- `OrderService` -> `GET api/v1/orders` (paging), map BE status to tabs: All / Cho thanh toan (PENDING_PAYMENT) / Dang xu ly (PAID, PACKING) / Dang giao (SHIPPING) / Da giao (DELIVERED) / Da huy (CANCELED) / Hoan tien (REFUND_PENDING, REFUNDED).
-- `OrderCard` redesign (code, date, status pill colour token, first item + "+n san pham", total).
-- Route `/orderDetail` -> `OrderDetailScreen` (new): status header, timeline (`orders/{id}/timeline`) as vertical stepper, shipping address, items, payment summary, tracking code -> `ShipmentTrackingSheet` (`shipping/tracking/{code}`), actions: Cancel (confirm dialog, only PENDING_PAYMENT/PAID), Confirm received (SHIPPING), Write review (DELIVERED), Buy again (add items to cart).
+- Status: DONE (2026-12-17).
+- `OrderService.getOrders/getOrderDetail/getTimeline/cancel/confirmReceived` (real API, mock list and 101 demo orders removed). Models in `lib/model/order/order.dart` (`OrderSummary`, `OrderDetail`, `OrderItem`, `OrderTimelineEvent`, `OrderStatus`).
+- `MyOrderScreen`: tabs All / Pending payment (PENDING_PAYMENT) / Processing (PAID, PACKING) / Shipping (SHIPPING) / Delivered (DELIVERED) / Cancelled (CANCELED) / Refund (REFUND_PENDING, REFUNDED), client-side filter of one list, count per tab, pull to refresh, skeleton, empty state per tab, error + retry.
+- `OrderCard` (`lib/components/order/order_component.dart`): short code (first 8 chars of the UUID, uppercase), `StatusPill`, payment status, total. No date / first item because the list has none.
+- Route `/orderDetail` -> `OrderDetailScreen`: status header (big pill + hint, full id with copy), `TimelineStepper` (from `OrderResponse.timeline`, newest first), shipping address (resolved from `users/me/addresses`, fallback text), items, `PriceSummaryCard`, payment method + status, bottom actions. Order success "View order" opens this screen on the Account tab.
+- Actions: Cancel (confirm dialog; UI shows it only for PENDING_PAYMENT/PAID), Confirm received (SHIPPING only), Buy again (`CartService.addItem` per line, then Cart tab), Write review (DELIVERED, snackbar "coming soon", Phase 7). After an action the detail and the list are refreshed.
+- Backend findings (verified in `OrderService.java`, `ShippingService.java`):
+  - `OrderSummaryResponse` is still `{id, status, total, paymentStatus, shippingStatus}` (no date, no items, no paging); `findByUserId` order is insertion order, the UI reverses it (newest first).
+  - `OrderResponse` has no `createdAt`/`updatedAt` and no tracking code; `OrderItemRecord` = `{productId, sku, productName, quantity, unitPrice, lineTotal}` (no thumbnail, no variant label).
+  - `cancel` has no state check (cancels even SHIPPING/DELIVERED orders); `confirm-received` has no state check either (sets DELIVERED from any state). Both return 204. The UI restricts the buttons.
+  - `PaymentStatus` = PENDING, AUTHORIZED, PAID, FAILED, REFUNDED.
+  - Timeline `at` is a `LocalDateTime` without zone; the UI shows it as local time.
+  - Shipment creation is not triggered after checkout and the order exposes no tracking code, so the tracking sheet (`shipping/tracking/{code}`) is not built.
 
 ### Phase 5 - Account
 - MyDetail: `GET/PUT users/me` (fullName, phone; email read-only), save button with validation; avatar `PATCH users/me/avatar` by URL (no image_picker package -> open question Q5).

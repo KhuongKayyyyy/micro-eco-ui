@@ -36,6 +36,8 @@ import 'package:ecommerce_app/screens/tab/account/my_detail/my_detail_screen.dar
 import 'package:ecommerce_app/screens/tab/account/my_detail/my_detail_screen_controller.dart';
 import 'package:ecommerce_app/screens/tab/account/my_order_screen/my_order_screen.dart';
 import 'package:ecommerce_app/screens/tab/account/my_order_screen/my_order_screen_controller.dart';
+import 'package:ecommerce_app/screens/tab/account/order_detail/order_detail_screen.dart';
+import 'package:ecommerce_app/screens/tab/account/order_detail/order_detail_screen_controller.dart';
 import 'package:ecommerce_app/screens/tab/account/payment_method/add_new_card_screen.dart';
 import 'package:ecommerce_app/screens/tab/account/payment_method/add_new_card_screen_controller.dart';
 import 'package:ecommerce_app/screens/tab/account/payment_method/payment_method_screen.dart';
@@ -136,6 +138,13 @@ class AppPages {
       page: () => MyOrderScreen(),
       binding: BindingsBuilder(() {
         Get.lazyPut(() => MyOrderScreenController());
+      }),
+    ),
+    GetPage(
+      name: AppRoutes.orderDetail,
+      page: () => const OrderDetailScreen(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut(() => OrderDetailScreenController(), fenix: true);
       }),
     ),
 

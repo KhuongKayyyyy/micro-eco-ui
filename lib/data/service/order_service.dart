@@ -1,12 +1,10 @@
 import 'package:dio/dio.dart';
-import 'package:ecommerce_app/common/enum/order_status_enum.dart';
 import 'package:ecommerce_app/constants/api_path.dart';
 import 'package:ecommerce_app/constants/app_env.dart';
 import 'package:ecommerce_app/data/dio/dio_service.dart';
 import 'package:ecommerce_app/data/dio/error/api_exception.dart';
 import 'package:ecommerce_app/model/checkout/checkout_result_model.dart';
 import 'package:ecommerce_app/model/order/order.dart';
-import 'package:ecommerce_app/model/order/order_item.dart';
 import 'package:get/get.dart';
 
 /// Payment method values sent as `CheckoutRequest.paymentMethod`. The backend
@@ -67,84 +65,56 @@ class OrderService {
     return CheckoutResultModel.fromJson(Map<String, dynamic>.from(data));
   }
 
-  // ---------------------------------------------------------------------
-  // Mock order list below is replaced in Phase 4.
-  // ---------------------------------------------------------------------
-
-  static final List<String> _allStatuses = [
-    OrderStatusEnum.pending,
-    OrderStatusEnum.processing,
-    OrderStatusEnum.shipping,
-    OrderStatusEnum.delivered,
-    OrderStatusEnum.returned,
-    OrderStatusEnum.cancelled,
-  ];
-
-  static final List<String> _allShopNames = [
-    'Shop 1',
-    'Shop 2',
-    'Shop 3',
-    'Shop 4',
-    'Shop 5',
-  ];
-
-  /// 101 demo orders with varied statuses and 1-4 items.
-  static final List<Order> demoOrders = List.generate(101, (i) {
-    final idx = i + 1;
-
-    // Guarantee all statuses appear, then rotate.
-    final status = _allStatuses[i % _allStatuses.length];
-
-    final shopName = _allShopNames[i % _allShopNames.length];
-    final createdAt = DateTime.now().subtract(Duration(days: i % 120));
-
-    // Varied item count: 1..4
-    final itemCount = (i % 4) + 1;
-
-    // Pick different items across orders (deterministic, no randomness).
-    final base = (i * 3) % OrderItem.demoItems.length;
-    final items = List.generate(itemCount, (j) {
-      final item = OrderItem.demoItems[(base + j) % OrderItem.demoItems.length];
-
-      // Vary quantity 1..3
-      final qty = ((i + j) % 3) + 1;
-
-      return OrderItem(
-        productId: item.productId,
-        productName: item.productName,
-        productImage: item.productImage,
-        productDescription: item.productDescription,
-        quantity: qty,
-        price: item.price,
-      );
-    });
-
-    return Order(
-      id: 'ORD-${idx.toString().padLeft(4, '0')}',
-      createdAt: createdAt,
-      items: items,
-      status: status,
-      shopName: shopName,
+  /// `GET orders`: every order of the signed-in user. The summary has no
+  /// date; the backend returns insertion order, so the list is reversed to
+  /// show the newest order first.
+  static Future<List<OrderSummary>> getOrders() async {
+    final data = await _dio.get<dynamic>(
+      path: ApiPath.orders,
+      baseUrl: AppEnv.apiBaseUrl,
     );
-  });
-
-  static List<Order> _filterByType(String? type) {
-    if (type == null || type.isEmpty || type == 'all') {
-      return demoOrders;
-    }
-    return demoOrders.where((o) => o.status == type).toList();
+    if (data is! List) throw AppException.from(StateError('Invalid orders'));
+    return data
+        .whereType<Map>()
+        .map((e) => OrderSummary.fromJson(Map<String, dynamic>.from(e)))
+        .toList()
+        .reversed
+        .toList();
   }
 
-  static Future<List<Order>> getOrders({
-    String? type,
-    int page = 1,
-    int limit = 101,
-  }) async {
-    await Future.delayed(const Duration(milliseconds: 800));
-    final filtered = _filterByType(type);
-    final safePage = page < 1 ? 1 : page;
-    final safeLimit = limit < 1 ? 0 : limit;
-    if (safeLimit == 0) return [];
-    return filtered.skip((safePage - 1) * safeLimit).take(safeLimit).toList();
+  /// `GET orders/{orderId}`.
+  static Future<OrderDetail> getOrderDetail(String orderId) async {
+    final data = await _dio.get<dynamic>(
+      path: ApiPath.fill(ApiPath.orderById, {'orderId': orderId}),
+      baseUrl: AppEnv.apiBaseUrl,
+    );
+    if (data is! Map) throw AppException.from(StateError('Invalid order'));
+    return OrderDetail.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  /// `GET orders/{orderId}/timeline`.
+  static Future<List<OrderTimelineEvent>> getTimeline(String orderId) async {
+    final data = await _dio.get<dynamic>(
+      path: ApiPath.fill(ApiPath.orderTimeline, {'orderId': orderId}),
+      baseUrl: AppEnv.apiBaseUrl,
+    );
+    if (data is! Map) throw AppException.from(StateError('Invalid timeline'));
+    return OrderTimelineEvent.listFrom(data['events']);
+  }
+
+  /// `POST orders/{orderId}/cancel` (204). The backend accepts any state.
+  static Future<void> cancel(String orderId) async {
+    await _dio.post<dynamic>(
+      path: ApiPath.fill(ApiPath.orderCancel, {'orderId': orderId}),
+      baseUrl: AppEnv.apiBaseUrl,
+    );
+  }
+
+  /// `POST orders/{orderId}/confirm-received` (204). Sets DELIVERED.
+  static Future<void> confirmReceived(String orderId) async {
+    await _dio.post<dynamic>(
+      path: ApiPath.fill(ApiPath.orderConfirmReceived, {'orderId': orderId}),
+      baseUrl: AppEnv.apiBaseUrl,
+    );
   }
 }

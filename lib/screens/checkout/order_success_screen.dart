@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:ecommerce_app/common/services/navigation_payload_store.dart';
 import 'package:ecommerce_app/common/utils/price_format.dart';
 import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:ecommerce_app/constants/app_routes.dart';
@@ -27,14 +28,23 @@ class OrderSuccessScreen extends StatelessWidget {
     }
   }
 
-  void _viewOrders() {
+  /// Opens the new order's detail on the Account tab (falls back to the
+  /// order list when the id is unknown).
+  void _viewOrder(String? orderId) {
     _backToTabs();
     if (!Get.isRegistered<TabScreenController>()) return;
     final tabs = Get.find<TabScreenController>();
     tabs.updatePage(_accountTabIndex);
+    final id = (orderId ?? '').trim();
+    final route = id.isEmpty ? AppRoutes.myOrders : AppRoutes.orderDetail;
+    final params = id.isEmpty ? null : {'orderId': id};
+    if (params != null) {
+      Get.find<NavigationPayloadStore>().save(route, params);
+    }
     Get.toNamed(
-      AppRoutes.myOrders,
+      route,
       id: tabs.tabNavigatorIds[_accountTabIndex],
+      parameters: params,
       preventDuplicates: false,
     );
   }
@@ -128,7 +138,7 @@ class OrderSuccessScreen extends StatelessWidget {
                   width: double.infinity,
                   height: 56,
                   child: FilledButton(
-                    onPressed: _viewOrders,
+                    onPressed: () => _viewOrder(result?.orderId),
                     style: FilledButton.styleFrom(
                       backgroundColor: colors.accent,
                       foregroundColor: colors.onAccent,
