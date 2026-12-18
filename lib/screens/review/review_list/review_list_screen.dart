@@ -5,19 +5,18 @@ import 'package:ecommerce_app/components/review/review_card.dart';
 import 'package:ecommerce_app/components/review/star_rating_bar.dart';
 import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:ecommerce_app/constants/app_semantic_colors.dart';
+import 'package:ecommerce_app/data/service/review_service.dart';
 import 'package:ecommerce_app/model/review/review_model.dart';
 import 'package:ecommerce_app/screens/review/review_list/review_list_screen_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide Trans;
 
-/// Report reasons shown in the sheet (translation keys). The backend takes
-/// no reason, so the choice only confirms the intent.
-const List<String> _reportReasonKeys = [
-  'review.reportReasonSpam',
-  'review.reportReasonOffensive',
-  'review.reportReasonIrrelevant',
-  'review.reportReasonFake',
-  'review.reportReasonOther',
+/// Report choices shown in the sheet (translation key -> backend reason).
+const List<(String, ReviewReportReason)> _reportReasons = [
+  ('review.reportReasonSpam', ReviewReportReason.spam),
+  ('review.reportReasonOffensive', ReviewReportReason.offensive),
+  ('review.reportReasonIncorrect', ReviewReportReason.incorrect),
+  ('review.reportReasonOther', ReviewReportReason.other),
 ];
 
 class ReviewListScreen extends GetView<ReviewListScreenController> {
@@ -184,7 +183,7 @@ class ReviewListScreen extends GetView<ReviewListScreenController> {
     ReviewModel review,
   ) async {
     final colors = context.appColors;
-    final reason = await showModalBottomSheet<String>(
+    final reason = await showModalBottomSheet<ReviewReportReason>(
       context: context,
       backgroundColor: colors.surface,
       shape: const RoundedRectangleBorder(borderRadius: AppRadii.sheetTop),
@@ -203,7 +202,7 @@ class ReviewListScreen extends GetView<ReviewListScreenController> {
                 ),
               ),
             ),
-            for (final key in _reportReasonKeys)
+            for (final (key, value) in _reportReasons)
               ListTile(
                 minTileHeight: AppSizes.minTouchTarget,
                 leading: Icon(Icons.flag_outlined, color: colors.textSecondary),
@@ -213,14 +212,14 @@ class ReviewListScreen extends GetView<ReviewListScreenController> {
                     color: colors.textPrimary,
                   ),
                 ),
-                onTap: () => Navigator.of(ctx).pop(key),
+                onTap: () => Navigator.of(ctx).pop(value),
               ),
             const SizedBox(height: 8),
           ],
         ),
       ),
     );
-    if (reason != null) await controller.report(review);
+    if (reason != null) await controller.report(review, reason);
   }
 }
 

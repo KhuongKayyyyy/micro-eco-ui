@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 /// My Details: `GET/PUT users/me` (full name, phone; email read-only) and
-/// `PATCH users/me/avatar` by URL. The backend has no date of birth or
+/// `PATCH` / `DELETE users/me/avatar`. The backend has no date of birth or
 /// gender, so those fields were removed.
 class MyDetailScreenController extends GetxController {
   final RxBool isLoading = true.obs;
@@ -134,6 +134,23 @@ class MyDetailScreenController extends GetxController {
 
   void goToChangePassword() {
     Get.toNamed(AppRoutes.changePassword);
+  }
+
+  /// `DELETE users/me/avatar`. Returns true on success so the sheet can
+  /// close.
+  Future<bool> removeAvatar() async {
+    if (isSavingAvatar.value) return false;
+    isSavingAvatar.value = true;
+    try {
+      _apply(await UserService.removeAvatar());
+      SnackBarService.showSnackBar(tr('myDetail.avatarRemoved'));
+      return true;
+    } catch (e) {
+      SnackBarService.showSnackBar(AppException.from(e).message);
+      return false;
+    } finally {
+      isSavingAvatar.value = false;
+    }
   }
 
   @override

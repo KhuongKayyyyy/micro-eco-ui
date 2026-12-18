@@ -33,8 +33,9 @@ class ApiPath {
   /// Optional query params: `categoryId`, `brandId`
   static const String productHighestPrice = 'api/v1/products/highest-price';
 
-  // search (searchService). Its index (`search_documents`) is only filled by
-  // internal index endpoints, so results can be empty; see SearchService.
+  // search (searchService). Its index (`search_documents`) is filled by
+  // productService on create/update/delete and by its full reindex; it can
+  // still be empty on a fresh database. See SearchService.
   /// Query: keyword, brandId, categoryId, minPrice, maxPrice, sortBy
   /// (price | name, default updatedAt), sortDirection, page, size.
   static const String searchProducts = 'api/v1/search/products';
@@ -89,8 +90,14 @@ class ApiPath {
       'api/v1/cart/select-shipping-address';
   static const String cartPreviewCheckout = 'api/v1/cart/preview-checkout';
 
+  /// USER token only. Body `{guestId}` (`GUEST_<uuid>`); merges the guest
+  /// cart by SKU and deletes it. Idempotent.
+  static const String cartMergeFromGuest = 'api/v1/cart/merge-from-guest';
+
   // orders
   static const String orderCheckout = 'api/v1/orders/checkout';
+
+  /// Plain list by default; `?paged=true&page=&size=` returns a page object.
   static const String orders = 'api/v1/orders';
   static const String orderById = 'api/v1/orders/{orderId}';
   static const String orderCancel = 'api/v1/orders/{orderId}/cancel';

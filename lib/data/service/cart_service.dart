@@ -44,17 +44,20 @@ class CartService {
     return _parse(data);
   }
 
-  /// The backend requires `quantity` on every update (`@NotNull @Min(1)`),
-  /// so a selection change must send the current quantity as well.
+  /// `PUT items/{id}`: both fields are optional but one is required; a
+  /// selection change sends only `selected`. The backend recomputes the
+  /// voucher discount. 409 `CART_LOCKED` while a checkout holds the cart,
+  /// 404 when the item is gone.
   static Future<CartModel> updateItem(
     String itemId, {
-    required int quantity,
+    int? quantity,
     bool? selected,
   }) async {
+    assert(quantity != null || selected != null);
     final data = await _dio.put<dynamic>(
       path: _itemPath(itemId),
       data: {
-        'quantity': quantity,
+        if (quantity != null) 'quantity': quantity,
         if (selected != null) 'selected': selected,
       },
       baseUrl: AppEnv.apiBaseUrl,
@@ -62,6 +65,7 @@ class CartService {
     return _parse(data);
   }
 
+  /// `DELETE items/{id}` (204). 404 when the item is not in the cart.
   static Future<void> removeItem(String itemId) async {
     await _dio.delete<dynamic>(
       path: _itemPath(itemId),
@@ -92,7 +96,20 @@ class CartService {
     );
   }
 
-  /// `GET cart/preview-checkout`: ticked rows with server totals.
+  /// `POST cart/merge-from-guest` (USER token). Moves the guest cart owned by
+  /// [guestId] into the user cart (same SKU: quantities summed) and returns
+  /// the merged cart. Repeating the call is harmless.
+  static Future<CartModel> mergeFromGuest(String guestId) async {
+    final data = await _dio.post<dynamic>(
+      path: ApiPath.cartMergeFromGuest,
+      data: {'guestId': guestId},
+      baseUrl: AppEnv.apiBaseUrl,
+    );
+    return _parse(data);
+  }
+
+  /// `GET cart/preview-checkout`: ticked rows with server totals and the
+  /// address saved by select-shipping-address (resolved from userService).
   static Future<CheckoutPreviewModel> previewCheckout() async {
     final data = await _dio.get<dynamic>(
       path: ApiPath.cartPreviewCheckout,

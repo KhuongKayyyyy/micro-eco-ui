@@ -15,8 +15,8 @@ import 'package:get/get.dart';
 /// callers (Address Book, checkout picker) only reload and select it.
 ///
 /// Picker mapping: province -> `city`, ward -> `ward`, `district` = ''
-/// (Vietnam removed the district level). The backend has no address type,
-/// so the old Home/Office chips were dropped.
+/// (Vietnam removed the district level). The address type (HOME / OFFICE /
+/// OTHER) is sent as `type`.
 class AddAddressScreenController extends GetxController {
   final fullNameController = TextEditingController();
   final phoneController = TextEditingController();
@@ -24,6 +24,7 @@ class AddAddressScreenController extends GetxController {
 
   final RxBool isDefaultAddress = false.obs;
   final RxBool isSaving = false.obs;
+  final Rx<AddressType> addressType = AddressType.home.obs;
 
   final RxString province = ''.obs;
   final RxString district = ''.obs;
@@ -39,7 +40,7 @@ class AddAddressScreenController extends GetxController {
   bool get isEdit => _editing != null;
 
   /// True when editing the current default address; the backend cannot
-  /// clear the flag, so the switch is locked on.
+  /// clear the flag (400), so the switch is locked on.
   bool get defaultLocked => _editing?.isDefault ?? false;
 
   @override
@@ -55,6 +56,7 @@ class AddAddressScreenController extends GetxController {
       district.value = args.district;
       ward.value = args.ward;
       isDefaultAddress.value = args.isDefault;
+      addressType.value = args.type;
     }
   }
 
@@ -73,6 +75,8 @@ class AddAddressScreenController extends GetxController {
     if (defaultLocked) return;
     isDefaultAddress.value = value;
   }
+
+  void selectType(AddressType type) => addressType.value = type;
 
   void clearError(RxnString error) {
     if (error.value != null) error.value = null;
@@ -132,7 +136,8 @@ class AddAddressScreenController extends GetxController {
       ward: ward.value,
       district: district.value,
       city: province.value,
-      isDefault: isDefaultAddress.value,
+      isDefault: defaultLocked || isDefaultAddress.value,
+      type: addressType.value,
     );
     try {
       final saved = isEdit

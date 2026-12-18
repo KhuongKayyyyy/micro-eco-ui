@@ -108,6 +108,14 @@ class CartItemComponent extends StatelessWidget {
                         style: context.appText.bodyMedium,
                         color: colors.textMuted,
                       ),
+                    if (item.exceedsStock)
+                      AppText(
+                        text: tr('cart.onlyLeft', namedArgs: {
+                          'count': '${item.availableQuantity}',
+                        }),
+                        style: context.appText.bodySmall,
+                        color: colors.warningText,
+                      ),
                   ],
                   Row(
                     children: [

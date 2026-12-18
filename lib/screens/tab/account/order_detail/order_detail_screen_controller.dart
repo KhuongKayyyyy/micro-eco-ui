@@ -102,7 +102,13 @@ class OrderDetailScreenController extends GetxController {
       await load(silent: true);
       _refreshList();
     } catch (e) {
-      SnackBarService.showSnackBar(AppException.from(e).message);
+      final error = AppException.from(e);
+      SnackBarService.showSnackBar(error.message);
+      // 409 INVALID_ORDER_STATE: the status changed elsewhere; show it.
+      if (error.isInvalidOrderState) {
+        await load(silent: true);
+        _refreshList();
+      }
     } finally {
       isActing.value = false;
     }

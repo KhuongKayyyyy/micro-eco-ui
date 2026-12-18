@@ -34,18 +34,25 @@ Lists the JSON keys the client reads — this is the **contract with the backend
 - `ProvinceModel` — `name, code, division_type, phone_code` (open-api.vn v2).
 - `WardModel` — `name, code, division_type, province_code`.
 - `AddressModel` — `id, name, phone, address, addressType ('home'|'office'), isDefault` (no fromJson; `mockAddresses` has 5 records).
+- `UserAddressModel` (`model/address/user_address_model.dart`) — `AddressResponse`: `id, recipientName, phone, line1, ward, district, city, isDefault (defaultAddress), type (AddressType HOME|OFFICE|OTHER, unknown -> HOME)`; `toRequestJson()` sends the same fields plus `type`; `fullAddress` joins the non-empty parts.
 
 ## Cart / Orders
-- `CartModel` — from `CartResponse`: `cartId, items[CartItemModel], totalItems, subtotal, voucherCode, voucherDiscount, total, locked`. `CartItemModel` — `itemId, productId, sku, name (productName), thumbnail, unitPrice, quantity, lineTotal, selected`; `soldOut` = `unitPrice <= 0` (BE `inStock` is ignored). Amounts are `num` VND.
-- `Order` — `id, createdAt (ISO), items [OrderItem], shopName, status`; `totalAmount`.
-- `OrderItem` — `productId, productName, productImage, productDescription, quantity, price`; `total`. `demoItems` has 10 items.
-- `OrderStatusEnum` (string constants): `pending, processing, shipping, delivered, returned, cancelled`.
+- `CartModel` — from `CartResponse`: `cartId, items[CartItemModel], totalItems, subtotal, voucherCode, voucherDiscount, total, locked`. `CartItemModel` — `itemId, productId, sku, name (productName), thumbnail, unitPrice, quantity, lineTotal, selected, availableQuantity (int?), inStock (bool?)`; `soldOut` = no price or `availableQuantity == 0` (unknown stock is not sold out), `exceedsStock`, `maxQuantity` (stepper cap). Amounts are `num` VND.
+- `OrderSummary` (`model/order/order.dart`) — `GET orders` row: `id, status, total, paymentStatus, shippingStatus, createdAt, itemCount, firstItem {productId, sku, productName, thumbnail}`; `otherUnits` = `itemCount - 1` for "+n products"; `listFrom` accepts a list or a `{content}` page.
+- `OrderDetail` — `OrderResponse`: items (`OrderItem` with `thumbnail`, `variantLabel`), amounts, `shippingAddressId, paymentMethod, status, paymentStatus, shippingStatus, timeline [OrderTimelineEvent], note, trackingCode, shippingProvider, createdAt, updatedAt`; `hasTracking`. Dates accept ISO strings or Jackson arrays (`parseBackendDate`).
+- `OrderStatus` — backend values + `canCancel` (PENDING_PAYMENT, PAID) and `canConfirmReceived` (SHIPPING), same rules as the backend.
+- Checkout: `CheckoutPreviewModel` (`items, subtotal, voucherDiscount, shippingFee (fixed mock), total, shippingAddress CheckoutPreviewAddress?`), `ShippingFeeEstimate` (`shippingFee, currency, estimatedDays, providerCode, baseFee, weightFee, locationFee`), `ShipmentTracking` (`orderId, trackingCode, provider, status, eta, events`).
+- Errors: `ApiErrorBody` (`code, message, details List<Object?>, fieldErrors`), `StockShortage {sku, requested, available}` from 409 details, `AppException.messageKeyFor` maps codes/status to `error.*` keys.
+
+## Reviews / Compare
+- `ReviewModel` — `id, productId, userId, rating, authorName, title, content, images, helpfulCount, reportCount, status, verifiedPurchase (server-side), createdAt, updatedAt`; `displayName` = `authorName` or masked user id. `ReviewStats.from(list)` = total, average, histogram 1..5.
+- `CompareProduct` — `id, name, brandName, categoryId, categoryName, price, listPrice, thumbnail, averageRating, attributes`; `hasDiscount`.
 
 ## Others
 - `CardModel` — `id, name, number, expiryDate, cvv`; `lastFourDigits`. `mockCards` has 3 cards.
 - `FaqModel` — `question, answer, type` (general/account/service/payment/order); `faqs` list has 12 entries.
 - `Notification` — `id, title, message, type (NotificationType {order, promotion, billing, delivery}), notiTime, createdAt`. (Clashes with Flutter's `Notification` widget class — watch your imports.)
-- `UserDetail` — `name, email, phone, address, gender, dateOfBirth`.
+- `UserProfileModel` — `GET users/me`: `id, email, fullName, phone, avatarUrl, status` (the old mock `UserDetail` was removed).
 - `TokenResponseDTO` — `value, expiredAt`.
 
 ## Models defined in UI files (not under `model/`)

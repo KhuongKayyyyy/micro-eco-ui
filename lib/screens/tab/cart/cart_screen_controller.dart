@@ -93,10 +93,11 @@ class CartScreenController extends GetxController {
 
   /// Runs a write. [optimistic] changes the UI at once; when [request] fails
   /// the cart goes back to the server state. Returns the failure, or null.
+  /// The backend recomputes the voucher discount on every write, so the
+  /// server cart is applied as-is.
   Future<AppException?> _mutate({
     CartModel Function(CartModel)? optimistic,
     required Future<CartModel> Function() request,
-    bool resyncVoucher = true,
   }) async {
     final before = cart.value;
     if (optimistic != null && before != null) cart.value = optimistic(before);
@@ -104,16 +105,7 @@ class CartScreenController extends GetxController {
     AppException? failure;
     await _enqueue(() async {
       try {
-        var result = await request();
-        // The backend keeps the discount computed when the voucher was
-        // applied, so re-apply it to follow selection / quantity changes.
-        if (resyncVoucher && _pendingOps == 1 && result.voucherCode != null) {
-          try {
-            result = await CartService.applyVoucher(result.voucherCode!);
-          } catch (_) {
-            // Keep the cart as returned by the write.
-          }
-        }
+        final result = await request();
         if (_pendingOps == 1) {
           cart.value = result;
           errorMessage.value = null;
@@ -154,6 +146,11 @@ class CartScreenController extends GetxController {
 
   Future<void> updateQuantity(CartItemModel item, int quantity) async {
     if (quantity < 1 || quantity == item.quantity) return;
+    final max = item.maxQuantity;
+    if (max != null && quantity > item.quantity && quantity > max) {
+      SnackBarService.showSnackBar(tr('error.insufficientStock'));
+      return;
+    }
     final error = await _mutate(
       optimistic: (c) => _replaceItem(c, item.copyWith(quantity: quantity)),
       request: () => CartService.updateItem(item.itemId, quantity: quantity),
@@ -184,11 +181,7 @@ class CartScreenController extends GetxController {
   Future<AppException?> _setSelected(CartItemModel item, bool selected) {
     return _mutate(
       optimistic: (c) => _replaceItem(c, item.copyWith(selected: selected)),
-      request: () => CartService.updateItem(
-        item.itemId,
-        quantity: item.quantity,
-        selected: selected,
-      ),
+      request: () => CartService.updateItem(item.itemId, selected: selected),
     );
   }
 
@@ -233,7 +226,6 @@ class CartScreenController extends GetxController {
     voucherError.value = null;
     final error = await _mutate(
       request: () => CartService.applyVoucher(code),
-      resyncVoucher: false,
     );
     isApplyingVoucher.value = false;
     if (error == null) {
@@ -251,16 +243,15 @@ class CartScreenController extends GetxController {
         await CartService.removeVoucher();
         return CartService.getCart();
       },
-      resyncVoucher: false,
     );
     if (error != null) SnackBarService.showSnackBar(error.message);
   }
 
-  /// The backend rejects unknown codes with a 400 that its error handler turns
-  /// into a 500 (`ResponseStatusException`), so both mean "invalid code".
+  /// Unknown or blank codes are a 400 `VALIDATION_ERROR`; a locked cart is a
+  /// 409 `CART_LOCKED` with its own message.
   String _voucherMessage(AppException error) {
-    if (error.isNetwork) return error.message;
-    if (error.status == 400 || error.status == 500) {
+    if (error.isNetwork || error.isCartLocked) return error.message;
+    if (error.status == 400) {
       return tr('cart.voucherInvalid');
     }
     return error.message;

@@ -5,18 +5,29 @@ import 'package:ecommerce_app/data/dio/error/api_exception.dart';
 import 'package:ecommerce_app/model/review/review_model.dart';
 import 'package:get/get.dart';
 
+/// Report reasons accepted by `POST reviews/{id}/report`.
+enum ReviewReportReason {
+  spam('SPAM'),
+  offensive('OFFENSIVE'),
+  incorrect('INCORRECT'),
+  other('OTHER');
+
+  const ReviewReportReason(this.code);
+
+  final String code;
+}
+
 /// reviewService endpoints (behind the API gateway).
 ///
-/// Backend notes: the product list is unpaginated and excludes only REJECTED
-/// reviews; new reviews are created as PENDING; create does not verify the
-/// purchase (verify-purchase is internal only); vote-helpful and report have
-/// no body and no once-per-user check.
+/// Backend notes: the public list returns APPROVED reviews (plus the caller's
+/// own), newest first; `rating`, `withImages` and `paged=true` are optional.
+/// The app loads the full list once so the summary and the filter counts
+/// stay exact, then filters and pages it locally. New reviews are APPROVED at
+/// once; verifiedPurchase is set by the server; one review per user per
+/// product (409). Helpful vote and report count once per user (repeats
+/// return 200 unchanged).
 class ReviewService {
   static DioService get _dio => Get.find<DioService>();
-
-  /// Review ids voted helpful in this app session (the backend does not
-  /// stop repeated votes, so the UI allows one vote per session).
-  static final Set<String> votedThisSession = <String>{};
 
   /// `GET products/{productId}/reviews` (public), newest first.
   static Future<List<ReviewModel>> getProductReviews(String productId) async {
@@ -40,14 +51,14 @@ class ReviewService {
     return list;
   }
 
-  /// `POST reviews` (USER). Returns the created review (status PENDING).
+  /// `POST reviews` (USER). Returns the created review (APPROVED). Content
+  /// must be empty or 15-2000 characters; 409 when already reviewed.
   static Future<ReviewModel> create({
     required String productId,
     required int rating,
     required String content,
     String? title,
     List<String>? images,
-    bool? verifiedPurchase,
   }) async {
     final data = await _dio.post<dynamic>(
       path: ApiPath.reviews,
@@ -57,7 +68,6 @@ class ReviewService {
         'content': content,
         if (title != null && title.trim().isNotEmpty) 'title': title.trim(),
         if (images != null && images.isNotEmpty) 'images': images,
-        if (verifiedPurchase != null) 'verifiedPurchase': verifiedPurchase,
       },
       baseUrl: AppEnv.apiBaseUrl,
     );
@@ -65,7 +75,7 @@ class ReviewService {
     return ReviewModel.fromJson(Map<String, dynamic>.from(data));
   }
 
-  /// `POST reviews/{reviewId}/vote-helpful`.
+  /// `POST reviews/{reviewId}/vote-helpful`. Idempotent per user.
   static Future<ReviewModel?> voteHelpful(String reviewId) async {
     final data = await _dio.post<dynamic>(
       path: ApiPath.fill(ApiPath.reviewVoteHelpful, {'reviewId': reviewId}),
@@ -76,11 +86,25 @@ class ReviewService {
         : null;
   }
 
-  /// `POST reviews/{reviewId}/report`. The backend takes no reason; the
-  /// reason picked in the UI is not sent.
-  static Future<void> report(String reviewId) async {
+  /// Request body of `POST reviews/{reviewId}/report`.
+  static Map<String, dynamic> reportBody(
+    ReviewReportReason reason, {
+    String? text,
+  }) => {
+    'reason': reason.code,
+    if (text != null && text.trim().isNotEmpty) 'text': text.trim(),
+  };
+
+  /// `POST reviews/{reviewId}/report` with `{reason, text}`. One report per
+  /// user; hidden from public lists after 3 reports.
+  static Future<void> report(
+    String reviewId,
+    ReviewReportReason reason, {
+    String? text,
+  }) async {
     await _dio.post<dynamic>(
       path: ApiPath.fill(ApiPath.reviewReport, {'reviewId': reviewId}),
+      data: reportBody(reason, text: text),
       baseUrl: AppEnv.apiBaseUrl,
     );
   }

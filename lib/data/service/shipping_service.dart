@@ -25,12 +25,15 @@ class ShippingService {
         .toList();
   }
 
-  /// [weight] is in kg. The backend only adds a lower location fee when
-  /// [province] is exactly `Hanoi` or `HCMC`.
+  /// [weight] is in kg. The fee depends on [providerCode] (GHN by default),
+  /// the weight and the destination: urban districts of Hanoi / HCMC are
+  /// cheapest and one day faster; diacritics in [province] / [district] are
+  /// ignored by the backend. Unknown provider -> 400.
   static Future<ShippingFeeEstimate> estimateFee({
     num? weight,
     String? province,
     String? district,
+    String? providerCode,
   }) async {
     final data = await _dio.get<dynamic>(
       path: ApiPath.shippingFeeEstimate,
@@ -38,10 +41,24 @@ class ShippingService {
         if (weight != null) 'weight': weight,
         if (province != null && province.isNotEmpty) 'province': province,
         if (district != null && district.isNotEmpty) 'district': district,
+        if (providerCode != null && providerCode.isNotEmpty)
+          'providerCode': providerCode,
       },
       baseUrl: AppEnv.apiBaseUrl,
     );
     if (data is! Map) throw AppException.from(StateError('Invalid fee'));
     return ShippingFeeEstimate.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  /// `GET shipping/tracking/{trackingCode}`.
+  static Future<ShipmentTracking> track(String trackingCode) async {
+    final data = await _dio.get<dynamic>(
+      path: ApiPath.fill(ApiPath.shippingTracking, {
+        'trackingCode': trackingCode,
+      }),
+      baseUrl: AppEnv.apiBaseUrl,
+    );
+    if (data is! Map) throw AppException.from(StateError('Invalid tracking'));
+    return ShipmentTracking.fromJson(Map<String, dynamic>.from(data));
   }
 }

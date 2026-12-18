@@ -1,9 +1,75 @@
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 
+/// One entry of the 409 `INSUFFICIENT_RESOURCE` details list
+/// (`{sku, requested, available}`) sent by orderService checkout.
+class StockShortage {
+  const StockShortage({
+    required this.sku,
+    required this.requested,
+    required this.available,
+  });
+
+  final String sku;
+  final int requested;
+  final int available;
+
+  static int _int(dynamic v) =>
+      v is num ? v.toInt() : int.tryParse(v?.toString() ?? '') ?? 0;
+
+  /// Returns null when [raw] is not a shortage object (e.g. a plain string).
+  static StockShortage? tryParse(dynamic raw) {
+    if (raw is! Map) return null;
+    final sku = raw['sku']?.toString().trim() ?? '';
+    if (sku.isEmpty) return null;
+    return StockShortage(
+      sku: sku,
+      requested: _int(raw['requested']),
+      available: _int(raw['available']),
+    );
+  }
+}
+
+/// Parsed backend error envelope (`ApiResponse.error` = `ApiError {code,
+/// message, status, path, details, fieldErrors}`). Pure Dart, no
+/// localization, so it can be unit tested.
+class ApiErrorBody {
+  const ApiErrorBody({
+    this.code = '',
+    this.message,
+    this.details = const [],
+    this.fieldErrors = const {},
+  });
+
+  final String code;
+  final String? message;
+
+  /// Raw details: strings or objects (e.g. stock shortages).
+  final List<Object?> details;
+  final Map<String, String> fieldErrors;
+
+  /// Accepts `{success:false, error:{...}}` or a bare ApiError map.
+  factory ApiErrorBody.parse(dynamic data) {
+    if (data is! Map) return const ApiErrorBody();
+    final rawError = data['error'];
+    final source = rawError is Map ? rawError : data;
+    final rawDetails = source['details'];
+    final rawFields = source['fieldErrors'];
+    return ApiErrorBody(
+      code: source['code']?.toString().trim() ?? '',
+      message: source['message']?.toString(),
+      details: rawDetails is List ? List<Object?>.from(rawDetails) : const [],
+      fieldErrors: rawFields is Map
+          ? rawFields.map(
+              (key, value) => MapEntry(key.toString(), value.toString()),
+            )
+          : const {},
+    );
+  }
+}
+
 /// Application-level error built from a [DioException] and the backend error
-/// envelope (`ApiResponse.error` = `ApiError {code, message, status, path,
-/// details, fieldErrors}`).
+/// envelope.
 ///
 /// [message] is always a localized, user-presentable text. The raw backend
 /// text (English, for logs/diagnostics) is kept in [serverMessage].
@@ -23,10 +89,20 @@ class AppException implements Exception {
   static const String codeUnknown = 'UNKNOWN';
   static const String codeInsufficientStock = 'INSUFFICIENT_STOCK';
 
+  /// Backend codes (shared `ApplicationException` subclasses).
+  static const String codeInsufficientResource = 'INSUFFICIENT_RESOURCE';
+  static const String codeCartLocked = 'CART_LOCKED';
+  static const String codeInvalidOrderState = 'INVALID_ORDER_STATE';
+  static const String codeConflict = 'CONFLICT';
+  static const String codeValidation = 'VALIDATION_ERROR';
+  static const String codeNotFound = 'NOT_FOUND';
+
   final String code;
   final String message;
   final int? status;
-  final List<String> details;
+
+  /// Raw `details` of the error envelope: strings or objects.
+  final List<Object?> details;
   final Map<String, String> fieldErrors;
   final String? serverMessage;
 
@@ -34,7 +110,17 @@ class AppException implements Exception {
   bool get isUnauthorized => status == 401;
   bool get isForbidden => status == 403;
   bool get isNotFound => status == 404;
-  bool get isInsufficientStock => code == codeInsufficientStock;
+  bool get isConflict => status == 409;
+  bool get isInsufficientStock =>
+      code == codeInsufficientStock || code == codeInsufficientResource;
+  bool get isCartLocked => code == codeCartLocked;
+  bool get isInvalidOrderState => code == codeInvalidOrderState;
+
+  /// Structured stock shortages from `details` (empty when none).
+  List<StockShortage> get stockShortages => details
+      .map(StockShortage.tryParse)
+      .whereType<StockShortage>()
+      .toList();
 
   /// Converts any thrown object into an [AppException].
   static AppException from(Object error) {
@@ -57,7 +143,10 @@ class AppException implements Exception {
       case DioExceptionType.cancel:
         return AppException(code: codeCancelled, message: tr('error.unknown'));
       case DioExceptionType.badResponse:
-        return AppException._fromResponse(error.response);
+        return AppException.fromResponse(
+          status: error.response?.statusCode,
+          data: error.response?.data,
+        );
       case DioExceptionType.badCertificate:
       case DioExceptionType.unknown:
       default:
@@ -68,68 +157,50 @@ class AppException implements Exception {
     }
   }
 
-  factory AppException._fromResponse(Response<dynamic>? response) {
-    final status = response?.statusCode;
-    final data = response?.data;
-
-    var code = '';
-    String? serverMessage;
-    var details = <String>[];
-    var fieldErrors = <String, String>{};
-
-    if (data is Map) {
-      // Envelope: {success:false, error:{...}}; also accept a bare ApiError.
-      final rawError = data['error'];
-      final source = rawError is Map ? rawError : data;
-      code = source['code']?.toString().trim() ?? '';
-      serverMessage = source['message']?.toString();
-      final rawDetails = source['details'];
-      if (rawDetails is List) {
-        details = rawDetails.map((e) => e.toString()).toList();
-      }
-      final rawFields = source['fieldErrors'];
-      if (rawFields is Map) {
-        fieldErrors = rawFields.map(
-          (key, value) => MapEntry(key.toString(), value.toString()),
-        );
-      }
-    }
-
+  /// Builds the exception from an HTTP status and response body.
+  factory AppException.fromResponse({int? status, dynamic data}) {
+    final body = ApiErrorBody.parse(data);
+    var code = body.code;
     // A bare 409 without an error code is treated as a stock conflict.
     if (status == 409 && code.isEmpty) code = codeInsufficientStock;
 
     return AppException(
       code: code.isEmpty ? 'HTTP_${status ?? 0}' : code,
-      message: _localizedMessage(status: status, code: code),
+      message: tr(messageKeyFor(status: status, code: code)),
       status: status,
-      details: details,
-      fieldErrors: fieldErrors,
-      serverMessage: serverMessage,
+      details: body.details,
+      fieldErrors: body.fieldErrors,
+      serverMessage: body.message,
     );
   }
 
-  static String _localizedMessage({int? status, required String code}) {
+  /// Translation key of the user message for a status / backend code.
+  static String messageKeyFor({int? status, required String code}) {
     final upperCode = code.toUpperCase();
-    if (upperCode == codeInsufficientStock || upperCode.contains('STOCK')) {
-      return tr('error.insufficientStock');
+    if (upperCode == codeInsufficientStock ||
+        upperCode == codeInsufficientResource ||
+        upperCode.contains('STOCK')) {
+      return 'error.insufficientStock';
     }
+    if (upperCode == codeCartLocked) return 'error.cartLocked';
+    if (upperCode == codeInvalidOrderState) return 'error.invalidOrderState';
     switch (status) {
       case 400:
       case 422:
-        return tr('error.validation');
+        return 'error.validation';
       case 401:
-        return tr('error.unauthorized');
+        return 'error.unauthorized';
       case 403:
-        return tr('error.forbidden');
+        return 'error.forbidden';
       case 404:
-        return tr('error.notFound');
+        return 'error.notFound';
       case 408:
-        return tr('error.timeout');
+        return 'error.timeout';
       case 409:
-        return tr('error.unknown');
+        return 'error.conflict';
     }
-    if (status != null && status >= 500) return tr('error.server');
-    return tr('error.unknown');
+    if (status != null && status >= 500) return 'error.server';
+    return 'error.unknown';
   }
 
   @override

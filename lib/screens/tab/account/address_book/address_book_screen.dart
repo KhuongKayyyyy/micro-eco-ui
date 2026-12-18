@@ -194,6 +194,22 @@ class _AddressCard extends StatelessWidget {
                             color: colors.textSecondary,
                           ),
                         ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: colors.border),
+                          borderRadius: AppRadii.smAll,
+                        ),
+                        child: Text(
+                          context.tr(address.type.labelKey),
+                          style: context.appText.labelSmall?.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ),
                       if (address.isDefault)
                         Container(
                           padding: const EdgeInsets.symmetric(

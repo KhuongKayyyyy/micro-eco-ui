@@ -46,7 +46,7 @@
             "phoneRequired": "Hãy nhập số điện thoại.",
             "phoneInvalid": "Số điện thoại Việt Nam không hợp lệ, ví dụ 0912345678.",
             "passwordRequired": "Hãy nhập mật khẩu.",
-            "passwordTooShort": "Mật khẩu cần ít nhất 8 ký tự.",
+            "passwordTooShort": "Mật khẩu cần ít nhất 8 ký tự, gồm ít nhất một chữ cái và một chữ số.",
             "passwordMismatch": "Mật khẩu xác nhận không khớp.",
             "termsRequired": "Hãy đồng ý với điều khoản để tiếp tục.",
             "otpIncomplete": "Hãy nhập đủ 6 chữ số của mã."
@@ -68,7 +68,7 @@
             "phone": "Số điện thoại",
             "phoneHint": "0912345678",
             "password": "Mật khẩu",
-            "passwordHint": "Ít nhất 8 ký tự",
+            "passwordHint": "Từ 8 ký tự, có chữ cái và chữ số",
             "confirmPassword": "Xác nhận mật khẩu",
             "confirmPasswordHint": "Nhập lại mật khẩu",
             "terms": "Tôi đồng ý với Điều khoản sử dụng và Chính sách bảo mật",
@@ -106,7 +106,7 @@
         "title": "Đặt lại mật khẩu",
         "subtitle": "Đặt mật khẩu mới cho tài khoản để bạn có thể đăng nhập và sử dụng đầy đủ tính năng.",
         "password": "Mật khẩu mới",
-        "passwordHint": "Ít nhất 8 ký tự",
+        "passwordHint": "Từ 8 ký tự, có chữ cái và chữ số",
         "confirmPassword": "Xác nhận mật khẩu",
         "confirmPasswordHint": "Nhập lại mật khẩu mới",
         "continue": "Đặt lại mật khẩu"
@@ -168,7 +168,9 @@
         "avatarUrlRequired": "Nhập đường dẫn hình ảnh.",
         "avatarUrlInvalid": "Nhập đường dẫn bắt đầu bằng http:// hoặc https://.",
         "saveAvatar": "Lưu ảnh đại diện",
-        "avatarSaved": "Đã cập nhật ảnh đại diện."
+        "avatarSaved": "Đã cập nhật ảnh đại diện.",
+        "removeAvatar": "Xóa ảnh đại diện",
+        "avatarRemoved": "Đã xóa ảnh đại diện."
     },
     "changePassword": {
         "title": "Đổi mật khẩu",
@@ -176,11 +178,12 @@
         "current": "Mật khẩu hiện tại",
         "currentHint": "Mật khẩu bạn đang dùng",
         "newPassword": "Mật khẩu mới",
-        "newHint": "Tối thiểu 8 ký tự",
+        "newHint": "Từ 8 ký tự, có chữ cái và chữ số",
         "confirm": "Xác nhận mật khẩu mới",
         "confirmHint": "Nhập lại mật khẩu mới",
         "submit": "Đổi mật khẩu",
         "success": "Đã đổi mật khẩu.",
+        "successSignIn": "Đã đổi mật khẩu. Hãy đăng nhập lại bằng mật khẩu mới.",
         "error": {
             "currentRequired": "Nhập mật khẩu hiện tại.",
             "sameAsCurrent": "Chọn mật khẩu khác với mật khẩu hiện tại.",
@@ -232,7 +235,13 @@
         "updated": "Đã cập nhật địa chỉ.",
         "loadFailed": "Không tải được địa chỉ của bạn. Kiểm tra kết nối rồi thử lại.",
         "locationRequired": "Chọn tỉnh/thành phố và phường/xã.",
-        "streetRequired": "Nhập địa chỉ cụ thể."
+        "streetRequired": "Nhập địa chỉ cụ thể.",
+        "typeLabel": "Loại địa chỉ",
+        "type": {
+            "HOME": "Nhà riêng",
+            "OFFICE": "Văn phòng",
+            "OTHER": "Khác"
+        }
     },
     "paymentMethod": {
         "savedCards": "Thẻ đã lưu",
@@ -281,6 +290,7 @@
         "select": "Chọn sản phẩm",
         "itemCount": "{count} sản phẩm",
         "soldOut": "Hết hàng",
+        "onlyLeft": "Chỉ còn {count} sản phẩm",
         "remove": "Xóa",
         "decreaseQty": "Giảm số lượng",
         "increaseQty": "Tăng số lượng",
@@ -371,6 +381,9 @@
         "notFound": "Không tìm thấy nội dung bạn cần.",
         "insufficientStock": "Số lượng trong kho không đủ. Hãy giảm số lượng rồi thử lại.",
         "validation": "Một số thông tin chưa hợp lệ. Kiểm tra lại các mục được đánh dấu rồi thử lại.",
+        "cartLocked": "Giỏ hàng đang được thanh toán. Vui lòng đợi một lát rồi thử lại.",
+        "invalidOrderState": "Đơn hàng này không thể thay đổi nữa. Hãy làm mới để xem trạng thái mới nhất.",
+        "conflict": "Thao tác này xung đột với dữ liệu mới nhất. Hãy làm mới rồi thử lại.",
         "unknown": "Đã xảy ra lỗi. Hãy thử lại."
     },
     "common": {
@@ -539,6 +552,7 @@
         "providerRequired": "Vui lòng chọn phương thức vận chuyển.",
         "feeNeedsAddress": "Chọn địa chỉ để xem phí",
         "feeLoading": "Đang tính phí...",
+        "feeUnavailable": "Không tính được phí cho địa chỉ này",
         "eta": "Giao trong khoảng {days} ngày",
         "noteTitle": "Ghi chú đơn hàng",
         "noteHint": "Ghi chú cho cửa hàng hoặc shipper (không bắt buộc)",
@@ -563,6 +577,7 @@
         "outOfStockTitle": "Một số sản phẩm đã hết hàng",
         "outOfStockBody": "Các sản phẩm sau không đủ hàng:",
         "outOfStockGeneric": "Một số sản phẩm không đủ hàng. Vui lòng kiểm tra lại giỏ hàng.",
+        "outOfStockLine": "{name}: còn {available}, bạn đặt {requested}",
         "backToCart": "Quay lại giỏ hàng"
     },
     "orderSuccess": {
@@ -646,7 +661,26 @@
         "buyAgainPartial": "Đã thêm vào giỏ hàng; {count} sản phẩm không thể thêm",
         "buyAgainFailed": "Không thể thêm các sản phẩm này vào giỏ hàng",
         "writeReview": "Viết đánh giá",
-        "reviewComingSoon": "Tính năng đánh giá sắp ra mắt"
+        "reviewComingSoon": "Tính năng đánh giá sắp ra mắt",
+        "moreProducts": "+{count} sản phẩm khác",
+        "createdAt": "Ngày đặt",
+        "updatedAt": "Cập nhật lần cuối",
+        "noteTitle": "Ghi chú đơn hàng",
+        "shipmentTitle": "Vận chuyển",
+        "shippingProvider": "Đơn vị vận chuyển",
+        "trackingCode": "Mã vận đơn",
+        "trackShipment": "Theo dõi vận đơn",
+        "trackingTitle": "Theo dõi vận đơn",
+        "trackingCodeLabel": "Mã vận đơn: {code}",
+        "trackingEta": "Dự kiến giao: {date}",
+        "trackingError": "Không tải được thông tin vận đơn. Hãy thử lại.",
+        "shipmentStatus": {
+            "CREATED": "Đã tạo vận đơn",
+            "PACKING": "Đang đóng gói",
+            "SHIPPING": "Đang vận chuyển",
+            "DELIVERED": "Đã giao",
+            "CANCELED": "Đã hủy"
+        }
     },
     "review": {
         "listTitle": "Đánh giá sản phẩm",
@@ -668,13 +702,13 @@
         "contentLabel": "Nhận xét của bạn",
         "contentHint": "Chia sẻ điều bạn thích hoặc chưa thích về sản phẩm",
         "contentMinHelper": "Tối thiểu {count} ký tự",
-        "moderationNote": "Đánh giá của bạn sẽ hiển thị sau khi được duyệt.",
+        "publishNote": "Đánh giá sẽ được đăng ngay. Mỗi sản phẩm bạn chỉ đánh giá được một lần.",
         "submit": "Gửi đánh giá",
         "submitSuccess": "Cảm ơn bạn! Đánh giá đã được đăng",
-        "submitPending": "Cảm ơn bạn! Đánh giá đã được gửi và đang chờ duyệt",
         "errorRatingRequired": "Vui lòng chọn số sao",
         "errorContentShort": "Vui lòng viết ít nhất {count} ký tự",
         "errorNotPurchased": "Bạn có thể đánh giá sau khi mua sản phẩm này",
+        "errorAlreadyReviewed": "Bạn đã đánh giá sản phẩm này rồi",
         "errorMissingProduct": "Không tìm thấy sản phẩm",
         "errorLoad": "Không thể tải đánh giá",
         "emptyTitle": "Chưa có đánh giá",
@@ -692,10 +726,11 @@
         "reportTitle": "Báo cáo đánh giá này",
         "reportReasonSpam": "Spam hoặc quảng cáo",
         "reportReasonOffensive": "Ngôn từ xúc phạm",
-        "reportReasonIrrelevant": "Không liên quan đến sản phẩm",
-        "reportReasonFake": "Sai sự thật hoặc gây hiểu lầm",
+        "reportReasonIncorrect": "Sai sự thật hoặc gây hiểu lầm",
         "reportReasonOther": "Lý do khác",
         "reportSuccess": "Cảm ơn bạn, chúng tôi sẽ xem xét đánh giá này",
+        "alreadyVoted": "Bạn đã đánh dấu đánh giá này là hữu ích",
+        "alreadyReported": "Bạn đã báo cáo đánh giá này rồi",
         "pickProductTitle": "Chọn sản phẩm để đánh giá",
         "timeJustNow": "Vừa xong",
         "timeMinutes": "{count} phút trước",
@@ -723,6 +758,8 @@
         "emptySlot": "Ô so sánh trống",
         "errorTitle": "Không tải được bảng so sánh",
         "errorLoad": "Không tải được thông số sản phẩm. Vui lòng thử lại.",
+        "errorCategory": "Không thể so sánh các sản phẩm này. Hãy chọn 2 hoặc 3 sản phẩm cùng danh mục.",
+        "productRemoved": "Một sản phẩm không còn tồn tại và đã được bỏ khỏi danh sách so sánh.",
         "emptyTitle": "Chọn ít nhất 2 sản phẩm",
         "emptyMessage": "Nhấn biểu tượng so sánh trên sản phẩm để thêm vào danh sách so sánh.",
         "emptyAction": "Chọn sản phẩm",

@@ -6,11 +6,11 @@ import 'package:flutter/widgets.dart' show TextEditingController;
 import 'package:get/get.dart' hide Trans;
 
 /// Write a review for one product. Arguments: `productId`, `productName`,
-/// optional `orderId` (only used to mark a verified purchase; the backend
-/// has no orderId field).
+/// optional `orderId` (context only; the server decides verifiedPurchase).
+/// Reviews are published at once; one review per user per product.
 class WriteReviewScreenController extends GetxController {
   static const int minContentLength = 15;
-  static const int maxContentLength = 1000;
+  static const int maxContentLength = 2000;
 
   String productId = '';
   String productName = '';
@@ -45,7 +45,13 @@ class WriteReviewScreenController extends GetxController {
   void setRating(int value) => rating.value = value;
 
   bool get ratingValid => rating.value >= 1 && rating.value <= 5;
-  bool get contentValid => contentLength.value >= minContentLength;
+
+  /// Backend rule: content is empty or 15-2000 characters.
+  bool get contentValid => isContentLengthValid(contentLength.value);
+
+  static bool isContentLengthValid(int length) =>
+      length == 0 ||
+      (length >= minContentLength && length <= maxContentLength);
 
   Future<void> submit() async {
     if (isSubmitting.value) return;
@@ -61,19 +67,20 @@ class WriteReviewScreenController extends GetxController {
         productId: productId,
         rating: rating.value,
         content: contentController.text.trim(),
-        verifiedPurchase: orderId.isNotEmpty ? true : null,
       );
       Get.back(result: created);
-      SnackBarService.showSnackBar(
-        created.isPending
-            ? tr('review.submitPending')
-            : tr('review.submitSuccess'),
-      );
+      SnackBarService.showSnackBar(tr('review.submitSuccess'));
     } catch (e) {
       final error = AppException.from(e);
-      SnackBarService.showSnackBar(
-        error.isForbidden ? tr('review.errorNotPurchased') : error.message,
-      );
+      final String message;
+      if (error.isConflict) {
+        message = tr('review.errorAlreadyReviewed');
+      } else if (error.isForbidden) {
+        message = tr('review.errorNotPurchased');
+      } else {
+        message = error.message;
+      }
+      SnackBarService.showSnackBar(message);
     } finally {
       isSubmitting.value = false;
     }

@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/common/services/snack_bar_service.dart';
+import 'package:ecommerce_app/common/utils/form_validators.dart';
 import 'package:ecommerce_app/components/dialog/success_dialog.dart';
 import 'package:ecommerce_app/constants/app_routes.dart';
 import 'package:ecommerce_app/data/dio/error/api_exception.dart';
@@ -8,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class ResetPasswordScreenController extends GetxController {
-  static const int minPasswordLength = 8;
+  static const int minPasswordLength = FormValidators.minPasswordLength;
 
   final AuthService _authService = Get.find<AuthService>();
 
@@ -50,9 +51,8 @@ class ResetPasswordScreenController extends GetxController {
 
   bool _validate() {
     final password = newPasswordController.text;
-    passwordError.value = password.length < minPasswordLength
-        ? tr('auth.validation.passwordTooShort')
-        : null;
+    final passwordKey = FormValidators.passwordErrorKey(password);
+    passwordError.value = passwordKey == null ? null : tr(passwordKey);
     confirmError.value = confirmPasswordController.text != password
         ? tr('auth.validation.passwordMismatch')
         : null;

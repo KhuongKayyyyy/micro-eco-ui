@@ -38,9 +38,14 @@ class CheckoutItemRequest {
 class OrderService {
   static DioService get _dio => Get.find<DioService>();
 
+  /// Max length of `CheckoutRequest.note` on the backend (`@Size(max=500)`).
+  static const int maxNoteLength = 500;
+
   /// `POST orders/checkout`. Reuse the same [idempotencyKey] for retries of one
   /// attempt; the backend then returns the original order. A 409 means
-  /// insufficient stock (`INSUFFICIENT_RESOURCE`, SKUs listed in the message).
+  /// insufficient stock (`INSUFFICIENT_RESOURCE`, `details` = list of
+  /// `{sku, requested, available}`). On success the backend removes the
+  /// purchased lines from the cart and, for COD, creates the shipment.
   static Future<CheckoutResultModel> checkout({
     required List<CheckoutItemRequest> items,
     required String shippingAddressId,
@@ -48,7 +53,10 @@ class OrderService {
     required String idempotencyKey,
     num? shippingFee,
     num? discount,
+    String? note,
+    String? shippingProvider,
   }) async {
+    final cleanNote = note?.trim() ?? '';
     final data = await _dio.post<dynamic>(
       path: ApiPath.orderCheckout,
       data: {
@@ -57,6 +65,12 @@ class OrderService {
         'paymentMethod': paymentMethod,
         if (shippingFee != null) 'shippingFee': shippingFee,
         if (discount != null) 'discount': discount,
+        if (cleanNote.isNotEmpty)
+          'note': cleanNote.length > maxNoteLength
+              ? cleanNote.substring(0, maxNoteLength)
+              : cleanNote,
+        if (shippingProvider != null && shippingProvider.isNotEmpty)
+          'shippingProvider': shippingProvider,
       },
       options: Options(headers: {'Idempotency-Key': idempotencyKey}),
       baseUrl: AppEnv.apiBaseUrl,
@@ -65,21 +79,17 @@ class OrderService {
     return CheckoutResultModel.fromJson(Map<String, dynamic>.from(data));
   }
 
-  /// `GET orders`: every order of the signed-in user. The summary has no
-  /// date; the backend returns insertion order, so the list is reversed to
-  /// show the newest order first.
+  /// `GET orders`: every order of the signed-in user, newest first (backend
+  /// sorts by `createdAt`), with date, unit count and first item.
   static Future<List<OrderSummary>> getOrders() async {
     final data = await _dio.get<dynamic>(
       path: ApiPath.orders,
       baseUrl: AppEnv.apiBaseUrl,
     );
-    if (data is! List) throw AppException.from(StateError('Invalid orders'));
-    return data
-        .whereType<Map>()
-        .map((e) => OrderSummary.fromJson(Map<String, dynamic>.from(e)))
-        .toList()
-        .reversed
-        .toList();
+    if (data is! List && data is! Map) {
+      throw AppException.from(StateError('Invalid orders'));
+    }
+    return OrderSummary.listFrom(data);
   }
 
   /// `GET orders/{orderId}`.
@@ -102,7 +112,8 @@ class OrderService {
     return OrderTimelineEvent.listFrom(data['events']);
   }
 
-  /// `POST orders/{orderId}/cancel` (204). The backend accepts any state.
+  /// `POST orders/{orderId}/cancel` (204). Only from PENDING_PAYMENT / PAID;
+  /// otherwise 409 `INVALID_ORDER_STATE`.
   static Future<void> cancel(String orderId) async {
     await _dio.post<dynamic>(
       path: ApiPath.fill(ApiPath.orderCancel, {'orderId': orderId}),
@@ -110,7 +121,8 @@ class OrderService {
     );
   }
 
-  /// `POST orders/{orderId}/confirm-received` (204). Sets DELIVERED.
+  /// `POST orders/{orderId}/confirm-received` (204). Only from SHIPPING;
+  /// otherwise 409 `INVALID_ORDER_STATE`.
   static Future<void> confirmReceived(String orderId) async {
     await _dio.post<dynamic>(
       path: ApiPath.fill(ApiPath.orderConfirmReceived, {'orderId': orderId}),

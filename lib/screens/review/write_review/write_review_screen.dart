@@ -105,7 +105,7 @@ class WriteReviewScreen extends GetView<WriteReviewScreenController> {
                 final length = controller.contentLength.value;
                 final showError =
                     controller.showErrors.value &&
-                    length < WriteReviewScreenController.minContentLength;
+                    !WriteReviewScreenController.isContentLengthValid(length);
                 return TextField(
                   controller: controller.contentController,
                   minLines: 5,
@@ -144,7 +144,7 @@ class WriteReviewScreen extends GetView<WriteReviewScreenController> {
             ),
             const SizedBox(height: 12),
             Text(
-              tr('review.moderationNote'),
+              tr('review.publishNote'),
               style: context.appText.labelSmall?.copyWith(
                 color: colors.textMuted,
               ),

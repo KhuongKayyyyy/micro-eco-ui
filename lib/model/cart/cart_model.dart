@@ -18,6 +18,8 @@ class CartItemModel {
     required this.quantity,
     required this.lineTotal,
     required this.selected,
+    this.availableQuantity,
+    this.inStock,
   });
 
   final String itemId;
@@ -30,9 +32,27 @@ class CartItemModel {
   final num lineTotal;
   final bool selected;
 
-  /// The backend `inStock` flag is `selected && unitPrice != null`, so it turns
-  /// false for every unticked row. A row is only sold out when it has no price.
-  bool get soldOut => unitPrice <= 0;
+  /// Live units in inventory; null when the inventory service is down.
+  final int? availableQuantity;
+
+  /// `availableQuantity >= quantity`; null when the inventory service is down.
+  final bool? inStock;
+
+  /// No price, or no unit left in inventory. Stock unknown (null) is not
+  /// treated as sold out.
+  bool get soldOut => unitPrice <= 0 || availableQuantity == 0;
+
+  /// Some units are left but fewer than the quantity in the cart.
+  bool get exceedsStock =>
+      !soldOut &&
+      availableQuantity != null &&
+      availableQuantity! < quantity;
+
+  /// Upper bound of the quantity stepper (null = unknown).
+  int? get maxQuantity =>
+      availableQuantity == null || availableQuantity! <= 0
+      ? null
+      : availableQuantity;
 
   factory CartItemModel.fromJson(Map<String, dynamic> json) {
     final unitPrice = _toNum(json['unitPrice']);
@@ -40,6 +60,8 @@ class CartItemModel {
     final lineTotal = json['lineTotal'] == null
         ? unitPrice * quantity
         : _toNum(json['lineTotal']);
+    final available = json['availableQuantity'];
+    final inStock = json['inStock'];
     return CartItemModel(
       itemId: json['itemId']?.toString() ?? '',
       productId: json['productId']?.toString() ?? '',
@@ -50,6 +72,8 @@ class CartItemModel {
       quantity: quantity,
       lineTotal: lineTotal,
       selected: json['selected'] != false,
+      availableQuantity: available == null ? null : _toNum(available).toInt(),
+      inStock: inStock is bool ? inStock : null,
     );
   }
 
@@ -65,13 +89,15 @@ class CartItemModel {
       quantity: newQuantity,
       lineTotal: unitPrice * newQuantity,
       selected: selected ?? this.selected,
+      availableQuantity: availableQuantity,
+      inStock: availableQuantity == null ? null : availableQuantity! >= newQuantity,
     );
   }
 }
 
 /// The cart of the current session (`CartResponse`). `subtotal` only counts
-/// ticked rows; `voucherDiscount` is the amount stored when the voucher was
-/// applied.
+/// ticked rows; the backend recomputes `voucherDiscount` on every cart write
+/// (capped at the subtotal).
 class CartModel {
   const CartModel({
     required this.cartId,
@@ -132,19 +158,22 @@ class CartModel {
   int get selectedQuantity =>
       selectedItems.fold(0, (sum, item) => sum + item.quantity);
 
-  /// Same cart with new rows; totals are recomputed locally (optimistic UI).
+  /// Same cart with new rows; totals are recomputed locally (optimistic UI)
+  /// until the server response arrives. The discount is capped at the new
+  /// subtotal like on the backend.
   CartModel withItems(List<CartItemModel> newItems) {
     final newSubtotal = newItems
         .where((e) => e.selected && !e.soldOut)
         .fold<num>(0, (sum, item) => sum + item.lineTotal);
+    final discount = math.min<num>(voucherDiscount, newSubtotal);
     return CartModel(
       cartId: cartId,
       items: newItems,
       totalItems: newItems.length,
       subtotal: newSubtotal,
       voucherCode: voucherCode,
-      voucherDiscount: voucherDiscount,
-      total: math.max<num>(0, newSubtotal - voucherDiscount),
+      voucherDiscount: discount,
+      total: math.max<num>(0, newSubtotal - discount),
       locked: locked,
     );
   }

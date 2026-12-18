@@ -5,6 +5,7 @@ import 'package:ecommerce_app/components/general/app_textfield.dart';
 import 'package:ecommerce_app/components/general/global_app_bar.dart';
 import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:ecommerce_app/constants/app_semantic_colors.dart';
+import 'package:ecommerce_app/model/address/user_address_model.dart';
 import 'package:ecommerce_app/screens/tab/account/address_book/add_address_screen_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide Trans;
@@ -32,6 +33,7 @@ class AddAddressScreen extends BaseScreen<AddAddressScreenController> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             child: Obx(() {
               final saving = controller.isSaving.value;
+              final type = controller.addressType.value;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -77,6 +79,13 @@ class AddAddressScreen extends BaseScreen<AddAddressScreenController> {
                     onChanged: (_) => controller.clearError(controller.lineError),
                   ),
                   const SizedBox(height: 16),
+                  AuthFieldLabel(context.tr('addressBook.typeLabel')),
+                  _TypeChips(
+                    selected: type,
+                    enabled: !saving,
+                    onSelect: controller.selectType,
+                  ),
+                  const SizedBox(height: 16),
                   _DefaultSwitch(
                     value: controller.isDefaultAddress.value,
                     locked: controller.defaultLocked,
@@ -97,6 +106,58 @@ class AddAddressScreen extends BaseScreen<AddAddressScreenController> {
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// HOME / OFFICE / OTHER choice chips (48dp tap targets).
+class _TypeChips extends StatelessWidget {
+  const _TypeChips({
+    required this.selected,
+    required this.enabled,
+    required this.onSelect,
+  });
+
+  final AddressType selected;
+  final bool enabled;
+  final ValueChanged<AddressType> onSelect;
+
+  static IconData _icon(AddressType type) => switch (type) {
+    AddressType.home => Icons.home_outlined,
+    AddressType.office => Icons.business_outlined,
+    AddressType.other => Icons.place_outlined,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final type in AddressType.values)
+          ChoiceChip(
+            avatar: Icon(
+              _icon(type),
+              size: AppSizes.iconSm,
+              color: type == selected ? colors.accent : colors.textSecondary,
+            ),
+            label: Text(context.tr(type.labelKey)),
+            selected: type == selected,
+            onSelected: enabled ? (_) => onSelect(type) : null,
+            showCheckmark: false,
+            materialTapTargetSize: MaterialTapTargetSize.padded,
+            backgroundColor: colors.surface,
+            selectedColor: colors.surface,
+            side: BorderSide(
+              color: type == selected ? colors.accent : colors.border,
+            ),
+            labelStyle: context.appText.labelLarge?.copyWith(
+              color: type == selected ? colors.accent : colors.textPrimary,
+            ),
+            shape: RoundedRectangleBorder(borderRadius: AppRadii.smAll),
+          ),
       ],
     );
   }

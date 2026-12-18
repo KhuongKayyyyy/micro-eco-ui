@@ -55,9 +55,12 @@ class OrderSuccessScreen extends StatelessWidget {
     final args = Get.arguments;
     final result = args is OrderSuccessArgs ? args : null;
     final paid = result?.paymentStatus == 'PAID';
+    final failed = result?.paymentStatus == 'FAILED';
     final online = result?.paymentMethod == PaymentMethodCode.online;
     final paymentText = paid
         ? tr('orderSuccess.paymentPaid')
+        : failed
+        ? tr('order.payment.FAILED')
         : (online
               ? tr('orderSuccess.paymentPendingOnline')
               : tr('orderSuccess.paymentCod'));
@@ -128,7 +131,9 @@ class OrderSuccessScreen extends StatelessWidget {
                       _InfoRow(
                         label: tr('orderSuccess.payment'),
                         value: paymentText,
-                        valueColor: paid ? colors.successText : colors.warningText,
+                        valueColor: paid
+                            ? colors.successText
+                            : (failed ? colors.dangerText : colors.warningText),
                       ),
                     ],
                   ),

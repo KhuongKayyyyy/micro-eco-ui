@@ -51,7 +51,7 @@ class CompareScreenController extends GetxController {
     load();
   }
 
-  Future<void> load() async {
+  Future<void> load({int retries = CompareController.maxItems}) async {
     final ids = _tray.items.map((e) => e.productId).toList();
     errorMessage.value = null;
     if (ids.length < CompareController.minToCompare) {
@@ -61,25 +61,48 @@ class CompareScreenController extends GetxController {
     isLoading.value = true;
     try {
       final result = await ProductService.compareProducts(ids);
-      // The backend uses findAllById: unknown ids are dropped and the order
-      // is not guaranteed, so keep the tray order.
+      // The backend keeps the id order; map by id anyway to stay safe.
       final byId = {for (final p in result) p.id: p};
       products.assignAll([
         for (final id in ids)
           if (byId[id] != null) byId[id]!,
       ]);
-      // Drop tray items the backend no longer knows.
-      for (final id in ids) {
-        if (!byId.containsKey(id)) _tray.remove(id);
+      // Backfill the root category so the same-category rule works for
+      // items added from product grids.
+      for (final p in result) {
+        _tray.updateCategory(p.id, p.categoryId);
       }
     } catch (e) {
       final error = AppException.from(e);
-      errorMessage.value = error.isNetwork
-          ? error.message
-          : tr('compare.errorLoad');
+      if (error.isNotFound && retries > 0) {
+        // 404 "Product not found: <id>": drop that id from the tray, retry.
+        final unknown = compareUnknownId(error.serverMessage, ids);
+        if (unknown != null) {
+          _tray.remove(unknown);
+          SnackBarService.showSnackBar(tr('compare.productRemoved'));
+          isLoading.value = false;
+          await load(retries: retries - 1);
+          return;
+        }
+      }
+      if (error.status == 400) {
+        // Fewer than 2 / more than 3 ids, or different root categories.
+        errorMessage.value = tr('compare.errorCategory');
+      } else {
+        errorMessage.value = error.isNetwork
+            ? error.message
+            : tr('compare.errorLoad');
+      }
     } finally {
       isLoading.value = false;
     }
+  }
+
+  /// Id from [ids] named in a backend 404 message, or null.
+  static String? compareUnknownId(String? serverMessage, List<String> ids) {
+    final message = serverMessage ?? '';
+    if (message.isEmpty) return null;
+    return ids.firstWhereOrNull((id) => id.isNotEmpty && message.contains(id));
   }
 
   void removeProduct(String productId) {

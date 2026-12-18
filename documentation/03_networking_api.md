@@ -62,9 +62,10 @@ Base = gateway unless stated. Implemented in the UI today are the catalog rows; 
 | `productHighestPrice` | GET `api/v1/products/highest-price` | `ProductService.getHighestPrice` (bare number) |
 | `productDetailById` | GET `api/v1/products/{id}/detail` | `ProductService.getProductDetailById` |
 | `productStorageVariants` | GET `api/v1/products/storage-variants?name=` | `ProductService.getStorageVariantsByName` |
-| `productSuggest` | GET `api/v1/products/suggest?keyword=` -> `{suggestions: [{type: PRODUCT, id, text, thumbnail}]}` (max 10, name regex, no price) | `SearchService.suggestProducts` |
-| `products` | GET `api/v1/products` -> `List<ProductSummaryResponse>` (not paginated) | `SearchService.loadCatalog` (5 min cache: suggestion prices + keyword fallback) |
-| `searchProducts` | GET `api/v1/search/products?keyword&brandId&categoryId&minPrice&maxPrice&sortBy(price|name)&sortDirection&page&size` -> `{items[{productId,name,brandName,categoryName,thumbnail,price}], total, page, size}` | `SearchService.searchProducts` (falls back to the catalog when empty) |
+| `productSuggest` | GET `api/v1/products/suggest?keyword=` -> `{suggestions: [{type: PRODUCT, id, text, thumbnail, price, listPrice, sku}]}` (max 10, case- and accent-insensitive) | `SearchService.suggestProducts` |
+| `products` | GET `api/v1/products` -> `List<ProductSummaryResponse>` (not paginated) | `SearchService.loadCatalog` (5 min cache; keyword fallback only when `products/search` fails) |
+| `productSearch` (keyword) | GET `api/v1/products/search?keyword&page&size&sortBy(id|name|price)&sortDirection` -> Spring `Page<ProductSummaryResponse>` (keyword matches name/description, accent-insensitive) | `SearchService.searchProducts` -> `ProductService.searchProduct(keyword:)` |
+| `searchProducts` | GET `api/v1/search/products` (searchService index, kept up to date by the backend) | not used for results any more; `search/suggest` and trending keywords still come from searchService |
 | `searchSuggest` / `searchTrendingKeywords` | GET `api/v1/search/suggest?keyword=` -> `{suggestions: [String]}`; GET `api/v1/search/trending-keywords` -> `{items[{keyword, hits}]}` | `SearchService.suggestKeywords` / `trendingKeywords` |
 | `searchFilterMetadata` | GET `api/v1/search/filter-metadata` -> `{brands, categories, minPrice, maxPrice}` (names only) | defined, not used |
 | `productById`, `productConfigs` | `api/v1/products...` | planned |
@@ -77,11 +78,12 @@ Base = gateway unless stated. Implemented in the UI today are the catalog rows; 
 | `cart*` | `api/v1/cart[/items[/{itemId}]|/apply-voucher|/voucher|/select-shipping-address|/preview-checkout]` | cart/items/voucher in use (Phase 2); shipping address + preview planned (Phase 3) |
 | `orderCheckout` | POST `api/v1/orders/checkout` (`Idempotency-Key`) | `OrderService.checkout` (Phase 3) |
 | `orders` | GET `api/v1/orders` -> `List<OrderSummaryResponse {id, status, total, paymentStatus, shippingStatus}>` (no paging/date/items) | `OrderService.getOrders` (reversed = newest first) |
-| `orderById` | GET `api/v1/orders/{orderId}` -> `OrderResponse {id, userId, items[{productId, sku, productName, quantity, unitPrice, lineTotal}], subtotal, shippingFee, discount, total, shippingAddressId, paymentMethod, status, paymentStatus, shippingStatus, timeline[{status, message, at}]}` (no createdAt, no tracking code) | `OrderService.getOrderDetail` |
+| `orderById` | GET `api/v1/orders/{orderId}` -> `OrderResponse {id, userId, items[{productId, sku, productName, quantity, unitPrice, lineTotal, thumbnail, variantLabel}], subtotal, shippingFee, discount, total, shippingAddressId, paymentMethod, status, paymentStatus, shippingStatus, timeline[{status, message, at}], note, trackingCode, shippingProvider, createdAt, updatedAt}`. Cancel only from PENDING_PAYMENT/PAID, confirm-received only from SHIPPING, else 409 `INVALID_ORDER_STATE` | `OrderService.getOrderDetail` |
+| `shippingTracking` | GET `api/v1/shipping/tracking/{trackingCode}` -> `{orderId, trackingCode, provider, status, eta, events[{status, message, at}]}` | `ShippingService.track` (`ShipmentTrackingSheet`) |
 | `orderTimeline` | GET `api/v1/orders/{orderId}/timeline` -> `{orderId, events[{status, message, at}]}` | `OrderService.getTimeline` (detail screen uses `OrderResponse.timeline`) |
 | `orderCancel` / `orderConfirmReceived` | POST `api/v1/orders/{orderId}/cancel` / `confirm-received` -> 204 (no state check in BE) | `OrderService.cancel` / `confirmReceived` |
 | `shipping*`, `payment*` | `api/v1/shipping/...`, `api/v1/payments/...` | see checkout phases |
-| `productReviews`, `reviews`, `reviewById`, `reviewVoteHelpful`, `reviewReport` | `GET api/v1/products/{productId}/reviews` (public, unpaginated `List<ReviewResponse>`, excludes only REJECTED), `POST api/v1/reviews` (USER; `{productId, rating 1-5, title?, content?, images?, verifiedPurchase?}`, created as PENDING, no purchase check), `PUT/DELETE api/v1/reviews/{reviewId}` (author only, 403 otherwise; not used by the UI yet), `POST .../vote-helpful` and `POST .../report` (no body, no per-user limit; report sets status REPORTED) | `ReviewService` (Phase 7) |
+| `productReviews`, `reviews`, `reviewById`, `reviewVoteHelpful`, `reviewReport` | `GET api/v1/products/{productId}/reviews` (public; APPROVED plus the caller's own, newest first; optional `rating`, `withImages`, `paged=true&page&size` -> `{items, page, size, totalElements, totalPages, hasNext}`; UI uses the plain list), `POST api/v1/reviews` (USER; `{productId, rating 1-5, title?, content? (empty or 15-2000), images? (max 5 http(s))}`, APPROVED at once, `verifiedPurchase` set by the server, 409 when the user already reviewed the product), `PUT/DELETE api/v1/reviews/{reviewId}` (author only; not used by the UI yet), `POST .../vote-helpful` (once per user, repeat = 200 unchanged), `POST .../report` (body `{reason: SPAM|OFFENSIVE|INCORRECT|OTHER, text?}`, once per user, hidden after 3 reports). Responses carry `authorName` | `ReviewService` |
 | `getAllProvinces`, `provinceByCode` | `{BaseURL.address}/p`, `/p/{code}` | `AddressService` |
 
 ### Known backend mismatches
@@ -89,7 +91,7 @@ Base = gateway unless stated. Implemented in the UI today are the catalog rows; 
 - `docs/ai-context/02-endpoints.md` lists `/api/v1/brands/**` as public, but the controller path is `/brand`.
 - `ProductSummaryResponse` is `{id, image, name, price, description}`: no rating, discount or brand, so product cards show no rating and no discount badge for real data.
 - Search `size` is capped at 100; the list screen stops "load more" at 100 items (a real `page` parameter is needed for more).
-- `products/search` has **no keyword parameter**, so keyword search cannot use it.
+- `products/search` accepts `keyword` (case- and accent-insensitive, name and description) since 2026-12-18 and is the keyword results path.
 - searchService reads `search_documents`, filled only by the internal `POST /internal/v1/search/index/products` (no caller in productService), so `search/*` may return empty data. The UI falls back to productService (`products/suggest`, `GET products`).
 
 ### `products/search` conventions

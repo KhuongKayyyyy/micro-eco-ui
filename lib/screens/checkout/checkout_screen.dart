@@ -514,15 +514,18 @@ class _ShippingSection extends StatelessWidget {
     return Obx(() {
       final providers = controller.providers.toList();
       final selected = controller.selectedProviderCode.value;
-      final estimate = controller.feeEstimate.value;
+      // Read the map so the tiles rebuild when per-provider estimates arrive.
+      final estimates = Map.of(controller.feeEstimates);
       final loadingFee = controller.isLoadingFee.value;
       final error = controller.providerError.value;
       final hasAddress = controller.selectedAddressId.value != null;
 
-      String? subtitle() {
+      String? subtitle(String code) {
         if (!hasAddress) return tr('checkout.feeNeedsAddress');
         if (loadingFee) return tr('checkout.feeLoading');
-        final days = estimate?.estimatedDays;
+        final estimate = estimates[code];
+        if (estimate == null) return tr('checkout.feeUnavailable');
+        final days = estimate.estimatedDays;
         if (days == null) return null;
         return tr('checkout.eta', namedArgs: {'days': '$days'});
       }
@@ -542,13 +545,15 @@ class _ShippingSection extends StatelessWidget {
             for (final provider in providers) ...[
               PaymentMethodTile(
                 title: provider.name.isEmpty ? provider.code : provider.name,
-                subtitle: subtitle(),
+                subtitle: subtitle(provider.code),
                 icon: Icons.local_shipping_outlined,
                 selected: provider.code == selected,
                 onTap: () => controller.selectProvider(provider.code),
-                trailing: hasAddress && !loadingFee
+                trailing: hasAddress &&
+                        !loadingFee &&
+                        estimates[provider.code] != null
                     ? Text(
-                        formatPrice(controller.shippingFee),
+                        formatPrice(estimates[provider.code]!.shippingFee),
                         style: context.appText.titleSmall?.copyWith(
                           color: colors.textPrimary,
                         ),
@@ -579,7 +584,7 @@ class _NoteSection extends StatelessWidget {
         controller: controller.noteController,
         minLines: 2,
         maxLines: 4,
-        maxLength: 200,
+        maxLength: 500,
         style: context.appText.bodyMedium?.copyWith(color: colors.textPrimary),
         decoration: InputDecoration(
           hintText: tr('checkout.noteHint'),

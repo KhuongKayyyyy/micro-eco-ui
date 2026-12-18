@@ -41,6 +41,9 @@ class ReviewListScreenController extends GetxController {
   final RxInt visibleCount = pageSize.obs;
   final RxBool isLoading = false.obs;
   final RxnString errorMessage = RxnString();
+
+  /// Reviews voted helpful on this screen. The backend counts one vote per
+  /// user, so this only drives the button state.
   final RxSet<String> voted = <String>{}.obs;
 
   @override
@@ -51,7 +54,6 @@ class ReviewListScreenController extends GetxController {
       productId = (args['productId'] ?? '').toString().trim();
       productName = (args['productName'] ?? '').toString().trim();
     }
-    voted.addAll(ReviewService.votedThisSession);
     load();
   }
 
@@ -103,7 +105,8 @@ class ReviewListScreenController extends GetxController {
     }
   }
 
-  /// Optimistic helpful vote, once per review per app session.
+  /// Optimistic helpful vote. A repeat vote returns the review unchanged
+  /// (or 409 on older builds); both show the "already voted" message.
   Future<void> voteHelpful(ReviewModel review) async {
     if (voted.contains(review.id)) return;
     if (!await requireLogin()) return;
@@ -111,30 +114,39 @@ class ReviewListScreenController extends GetxController {
     if (index < 0) return;
     final before = all[index];
     voted.add(review.id);
-    ReviewService.votedThisSession.add(review.id);
     all[index] = before.copyWith(helpfulCount: before.helpfulCount + 1);
     try {
       final updated = await ReviewService.voteHelpful(review.id);
       if (updated != null) {
         final i = all.indexWhere((r) => r.id == review.id);
         if (i >= 0) all[i] = updated;
+        if (updated.helpfulCount <= before.helpfulCount) {
+          SnackBarService.showSnackBar(tr('review.alreadyVoted'));
+        }
       }
     } catch (e) {
+      final error = AppException.from(e);
       final i = all.indexWhere((r) => r.id == review.id);
       if (i >= 0) all[i] = before;
-      voted.remove(review.id);
-      ReviewService.votedThisSession.remove(review.id);
-      SnackBarService.showSnackBar(AppException.from(e).message);
+      if (error.isConflict) {
+        SnackBarService.showSnackBar(tr('review.alreadyVoted'));
+      } else {
+        voted.remove(review.id);
+        SnackBarService.showSnackBar(error.message);
+      }
     }
   }
 
-  Future<void> report(ReviewModel review) async {
+  Future<void> report(ReviewModel review, ReviewReportReason reason) async {
     if (!await requireLogin()) return;
     try {
-      await ReviewService.report(review.id);
+      await ReviewService.report(review.id, reason);
       SnackBarService.showSnackBar(tr('review.reportSuccess'));
     } catch (e) {
-      SnackBarService.showSnackBar(AppException.from(e).message);
+      final error = AppException.from(e);
+      SnackBarService.showSnackBar(
+        error.isConflict ? tr('review.alreadyReported') : error.message,
+      );
     }
   }
 

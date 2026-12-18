@@ -16,6 +16,7 @@ class CheckoutResultModel {
     required this.discount,
     required this.paymentStatus,
     required this.shippingStatus,
+    this.note = '',
   });
 
   final String orderId;
@@ -26,6 +27,7 @@ class CheckoutResultModel {
   final num discount;
   final String paymentStatus;
   final String shippingStatus;
+  final String note;
 
   factory CheckoutResultModel.fromJson(Map<String, dynamic> json) {
     return CheckoutResultModel(
@@ -37,6 +39,7 @@ class CheckoutResultModel {
       discount: _toNum(json['discount']),
       paymentStatus: json['paymentStatus']?.toString() ?? '',
       shippingStatus: json['shippingStatus']?.toString() ?? '',
+      note: json['note']?.toString() ?? '',
     );
   }
 }
@@ -56,6 +59,8 @@ class PaymentIntentModel {
     );
   }
 
-  /// The confirm call returns a payment with status AUTHORIZED (or PAID).
+  /// The confirm call returns a PAID payment and sets the order
+  /// `paymentStatus` to PAID on the backend; callers re-read the order for
+  /// the real state.
   bool get isSuccessful => status == 'AUTHORIZED' || status == 'PAID';
 }

@@ -49,6 +49,7 @@ class ProductService {
   static Future<ProductSearchResult> searchProduct({
     String? categoryId,
     String? brandId,
+    String? keyword,
     Decimal? minPrice,
     Decimal? maxPrice,
     bool? available,
@@ -63,6 +64,8 @@ class ProductService {
         'categoryId': categoryId.trim(),
       if (brandId != null && brandId.trim().isNotEmpty)
         'brandId': brandId.trim(),
+      if (keyword != null && keyword.trim().isNotEmpty)
+        'keyword': keyword.trim(),
       if (minPrice != null) 'minPrice': minPrice.toString(),
       if (maxPrice != null) 'maxPrice': maxPrice.toString(),
       if (available != null) 'available': available,

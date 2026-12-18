@@ -3,6 +3,8 @@ import 'package:ecommerce_app/common/utils/price_format.dart';
 import 'package:ecommerce_app/components/checkout/price_summary_card.dart';
 import 'package:ecommerce_app/components/general/empty_state.dart';
 import 'package:ecommerce_app/components/order/order_component.dart';
+import 'package:ecommerce_app/components/order/order_thumbnail.dart';
+import 'package:ecommerce_app/components/order/shipment_tracking_sheet.dart';
 import 'package:ecommerce_app/components/order/status_pill.dart';
 import 'package:ecommerce_app/components/order/timeline_stepper.dart';
 import 'package:ecommerce_app/constants/app_design_tokens.dart';
@@ -14,9 +16,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
-/// Detail of one order: status, timeline, address, items, amounts, actions.
-/// The backend exposes no tracking code on the order, so there is no
-/// tracking section yet.
+/// Detail of one order: status, dates, timeline, shipment (provider and
+/// tracking), address, note, items, amounts, actions.
 class OrderDetailScreen extends GetView<OrderDetailScreenController> {
   const OrderDetailScreen({super.key});
 
@@ -91,6 +92,57 @@ class OrderDetailScreen extends GetView<OrderDetailScreenController> {
                       ),
               ),
               const SizedBox(height: 12),
+              if (order.shippingProvider.isNotEmpty || order.hasTracking) ...[
+                _Section(
+                  title: tr('order.shipmentTitle'),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (order.shippingProvider.isNotEmpty)
+                        _InfoRow(
+                          label: tr('order.shippingProvider'),
+                          value: order.shippingProvider,
+                        ),
+                      if (order.hasTracking) ...[
+                        const SizedBox(height: 8),
+                        _InfoRow(
+                          label: tr('order.trackingCode'),
+                          value: order.trackingCode,
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          height: AppSizes.minTouchTarget,
+                          child: OutlinedButton.icon(
+                            onPressed: () => ShipmentTrackingSheet.show(
+                              context,
+                              order.trackingCode,
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: colors.textPrimary,
+                              side: BorderSide(color: colors.borderStrong),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: AppRadii.mdAll,
+                              ),
+                            ),
+                            icon: Icon(
+                              Icons.local_shipping_outlined,
+                              size: AppSizes.iconSm,
+                              color: colors.textPrimary,
+                            ),
+                            label: Text(
+                              tr('order.trackShipment'),
+                              style: context.appText.titleSmall?.copyWith(
+                                color: colors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               _Section(
                 title: tr('order.addressTitle'),
                 child: address == null
@@ -120,6 +172,18 @@ class OrderDetailScreen extends GetView<OrderDetailScreenController> {
                       ),
               ),
               const SizedBox(height: 12),
+              if (order.note.isNotEmpty) ...[
+                _Section(
+                  title: tr('order.noteTitle'),
+                  child: Text(
+                    order.note,
+                    style: context.appText.bodyMedium?.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               _Section(
                 title: tr(
                   'order.itemsTitle',
@@ -190,6 +254,8 @@ class _StatusHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final hint = OrderStatusStyle.hint(order.status);
+    final createdAt = order.createdAt;
+    final updatedAt = order.updatedAt;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -256,6 +322,20 @@ class _StatusHeader extends StatelessWidget {
               ),
             ],
           ),
+          if (createdAt != null) ...[
+            const SizedBox(height: 8),
+            _InfoRow(
+              label: tr('order.createdAt'),
+              value: formatOrderDate(context, createdAt),
+            ),
+          ],
+          if (updatedAt != null) ...[
+            const SizedBox(height: 4),
+            _InfoRow(
+              label: tr('order.updatedAt'),
+              value: formatOrderDate(context, updatedAt),
+            ),
+          ],
         ],
       ),
     );
@@ -306,21 +386,7 @@ class _ItemRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            color: colors.surfaceMuted,
-            borderRadius: AppRadii.smAll,
-          ),
-          child: ExcludeSemantics(
-            child: Icon(
-              Icons.inventory_2_outlined,
-              color: colors.textMuted,
-              size: AppSizes.iconMd,
-            ),
-          ),
-        ),
+        OrderThumbnail(url: item.thumbnail),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -334,6 +400,17 @@ class _ItemRow extends StatelessWidget {
                   color: colors.textPrimary,
                 ),
               ),
+              if (item.variantLabel.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  item.variantLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.appText.bodySmall?.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ],
               const SizedBox(height: 2),
               Text(
                 tr('order.skuLabel', namedArgs: {'sku': item.sku}),
@@ -388,10 +465,14 @@ class _InfoRow extends StatelessWidget {
             style: context.appText.bodyMedium?.copyWith(color: colors.textMuted),
           ),
         ),
-        Text(
-          value,
-          style: context.appText.titleSmall?.copyWith(
-            color: valueColor ?? colors.textPrimary,
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: context.appText.titleSmall?.copyWith(
+              color: valueColor ?? colors.textPrimary,
+            ),
           ),
         ),
       ],

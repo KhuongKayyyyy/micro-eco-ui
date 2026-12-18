@@ -12,29 +12,64 @@ class SearchSuggestProduct {
   final String name;
   final String image;
   final double? price;
+  final double? listPrice;
+  final String sku;
 
   const SearchSuggestProduct({
     required this.id,
     required this.name,
     required this.image,
     this.price,
+    this.listPrice,
+    this.sku = '',
   });
 }
 
 /// Sort options of the search results screen.
 enum SearchSort { popular, priceAsc, priceDesc, newest }
 
+double? _toDouble(dynamic v) =>
+    v is num ? v.toDouble() : double.tryParse(v?.toString() ?? '');
+
+/// Sorts keyword matches on the client (fallback path only). Items without a
+/// price (sold out / contact) always go last for the price sorts.
+List<ProductModel> sortSearchMatches(
+  List<ProductModel> items,
+  SearchSort sort,
+) {
+  final list = List<ProductModel>.of(items);
+  int byPrice(ProductModel a, ProductModel b, {required bool asc}) {
+    final ap = a.price <= 0, bp = b.price <= 0;
+    if (ap != bp) return ap ? 1 : -1;
+    return asc ? a.price.compareTo(b.price) : b.price.compareTo(a.price);
+  }
+
+  switch (sort) {
+    case SearchSort.priceAsc:
+      list.sort((a, b) => byPrice(a, b, asc: true));
+    case SearchSort.priceDesc:
+      list.sort((a, b) => byPrice(a, b, asc: false));
+    case SearchSort.newest:
+      // Mongo ObjectIds grow with creation time.
+      list.sort((a, b) => b.id.compareTo(a.id));
+    case SearchSort.popular:
+      break;
+  }
+  return list;
+}
+
 /// Search endpoints.
 ///
 /// Backend facts (verified in micro-eco-be):
-/// - `products/search` (productService) has NO keyword parameter.
-/// - `products/suggest?keyword=` returns up to 10 products whose name
-///   contains the keyword (case-insensitive regex); items have id, text and
-///   thumbnail but no price.
-/// - `search/*` (searchService) reads the `search_documents` index which is
-///   only filled through internal index endpoints, so it may be empty.
-/// - `GET products` returns every product summary (id, image, name, price);
-///   it is used as a fallback catalog for keyword results and prices.
+/// - `products/search?keyword=` (productService) matches name and
+///   description, case- and accent-insensitive, with paging and
+///   `sortBy` in {id, name, price}. This is the main results path.
+/// - `products/suggest?keyword=` returns up to 10 products with id, text,
+///   thumbnail, price, listPrice and the cheapest sku.
+/// - `search/*` (searchService) serves keyword suggestions and trending
+///   keywords.
+/// - `GET products` (full catalog) is only used as an offline fallback when
+///   `products/search` fails.
 class SearchService {
   static List<ProductModel>? _catalogCache;
   static DateTime? _catalogLoadedAt;
@@ -42,7 +77,7 @@ class SearchService {
 
   static DioService get _dio => Get.find<DioService>();
 
-  /// Product name suggestions from productService.
+  /// Product suggestions (with price) from productService.
   static Future<List<SearchSuggestProduct>> suggestProducts(
     String keyword,
   ) async {
@@ -55,25 +90,17 @@ class SearchService {
     );
     final raw = response['suggestions'];
     if (raw is! List) return const [];
-
-    Map<String, double> prices = const {};
-    try {
-      final catalog = await loadCatalog();
-      prices = {for (final p in catalog) p.id: p.price};
-    } catch (_) {
-      // Prices are optional on suggestion rows.
-    }
-
     return raw
         .whereType<Map>()
         .where((e) => (e['type'] ?? 'PRODUCT').toString() == 'PRODUCT')
         .map((e) {
-          final id = (e['id'] ?? '').toString();
           return SearchSuggestProduct(
-            id: id,
+            id: (e['id'] ?? '').toString(),
             name: (e['text'] ?? '').toString(),
             image: (e['thumbnail'] ?? '').toString(),
-            price: prices[id],
+            price: _toDouble(e['price']),
+            listPrice: _toDouble(e['listPrice']),
+            sku: (e['sku'] ?? '').toString(),
           );
         })
         .where((e) => e.id.isNotEmpty && e.name.isNotEmpty)
@@ -114,7 +141,7 @@ class SearchService {
         .toList();
   }
 
-  /// All product summaries, cached for a few minutes.
+  /// All product summaries, cached for a few minutes (fallback only).
   static Future<List<ProductModel>> loadCatalog() async {
     final cached = _catalogCache;
     final loadedAt = _catalogLoadedAt;
@@ -137,9 +164,9 @@ class SearchService {
     return list;
   }
 
-  /// Keyword search. Uses searchService first; when its index returns no
-  /// result for the first page, falls back to an accent-insensitive match on
-  /// the product catalog (sorted and paged on the client).
+  /// Keyword search through `products/search?keyword=` (server-side paging
+  /// and sort). Only when that call fails does it fall back to an
+  /// accent-insensitive match on the cached catalog, sorted on the client.
   static Future<ProductSearchResult> searchProducts({
     required String keyword,
     required SearchSort sort,
@@ -149,7 +176,8 @@ class SearchService {
     final q = keyword.trim();
     final sortBy = switch (sort) {
       SearchSort.priceAsc || SearchSort.priceDesc => 'price',
-      SearchSort.popular || SearchSort.newest => null,
+      SearchSort.newest => 'id',
+      SearchSort.popular => null,
     };
     final sortDirection = switch (sort) {
       SearchSort.priceAsc => 'asc',
@@ -158,48 +186,17 @@ class SearchService {
     };
 
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
-        baseUrl: AppEnv.apiBaseUrl,
-        path: ApiPath.searchProducts,
-        parameters: {
-          'keyword': q,
-          'page': page,
-          'size': size,
-          if (sortBy != null) 'sortBy': sortBy,
-          if (sortDirection != null) 'sortDirection': sortDirection,
-        },
+      return await ProductService.searchProduct(
+        keyword: q,
+        page: page,
+        size: size,
+        sortBy: sortBy,
+        sortDirection: sortDirection,
       );
-      final raw = response['items'];
-      final items = raw is List
-          ? raw
-                .whereType<Map>()
-                .map(
-                  (e) => ProductModel.fromJson({
-                    'id': e['productId'],
-                    'name': e['name'],
-                    'image': e['thumbnail'],
-                    'price': e['price'],
-                    'brand': e['brandName'],
-                    'category': e['categoryName'],
-                  }),
-                )
-                .where((e) => e.id.isNotEmpty)
-                .toList()
-          : <ProductModel>[];
-      final total = response['total'];
-      final totalElements = total is num ? total.toInt() : items.length;
-      if (totalElements > 0 || page > 0) {
-        return ProductSearchResult(
-          items: items,
-          totalElements: totalElements,
-          isLastPage: (page + 1) * size >= totalElements,
-        );
-      }
     } catch (_) {
-      // searchService down or unreachable: use the catalog fallback below.
+      // productService search failed: use the catalog fallback below.
+      return _searchCatalog(q, sort: sort, page: page, size: size);
     }
-
-    return _searchCatalog(q, sort: sort, page: page, size: size);
   }
 
   static Future<ProductSearchResult> _searchCatalog(
@@ -212,27 +209,10 @@ class SearchService {
     final tokens = normalizeVietnameseForSearch(
       keyword,
     ).split(' ').where((e) => e.isNotEmpty).toList();
-    final matches = catalog.where((p) {
+    final matches = sortSearchMatches(catalog.where((p) {
       final text = normalizeVietnameseForSearch('${p.name} ${p.description}');
       return tokens.every(text.contains);
-    }).toList();
-
-    switch (sort) {
-      case SearchSort.priceAsc:
-        // Items without a price (sold out / contact) go last.
-        matches.sort((a, b) {
-          final ap = a.price <= 0, bp = b.price <= 0;
-          if (ap != bp) return ap ? 1 : -1;
-          return a.price.compareTo(b.price);
-        });
-      case SearchSort.priceDesc:
-        matches.sort((a, b) => b.price.compareTo(a.price));
-      case SearchSort.newest:
-        // Mongo ObjectIds grow with creation time.
-        matches.sort((a, b) => b.id.compareTo(a.id));
-      case SearchSort.popular:
-        break;
-    }
+    }).toList(), sort);
 
     final start = page * size;
     final pageItems = start >= matches.length

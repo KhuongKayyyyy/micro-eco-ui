@@ -1,14 +1,15 @@
 /// One review from reviewService `ReviewResponse`.
 ///
-/// The backend has no user name, attributes or paging; the public list
-/// excludes only REJECTED reviews, so PENDING and REPORTED reviews are listed
-/// too.
+/// Reviews are published at once (APPROVED). The public list holds APPROVED
+/// reviews plus the caller's own non-approved ones. [verifiedPurchase] is
+/// decided by the server from order history.
 class ReviewModel {
   const ReviewModel({
     required this.id,
     required this.productId,
     required this.userId,
     required this.rating,
+    this.authorName = '',
     this.title = '',
     this.content = '',
     this.images = const [],
@@ -27,6 +28,9 @@ class ReviewModel {
   final String productId;
   final String userId;
   final int rating;
+
+  /// Display name resolved by the backend ("Customer" when unknown).
+  final String authorName;
   final String title;
   final String content;
   final List<String> images;
@@ -40,8 +44,10 @@ class ReviewModel {
   bool get isPending => status.toUpperCase() == statusPending;
   bool get hasImages => images.isNotEmpty;
 
-  /// Short masked user id shown instead of a name (BE has no user name).
+  /// [authorName], or a short masked user id when the name is missing.
   String get displayName {
+    final name = authorName.trim();
+    if (name.isNotEmpty) return name;
     final clean = userId.replaceAll('-', '').trim();
     if (clean.isEmpty) return '***';
     final head = clean.length > 4 ? clean.substring(0, 4) : clean;
@@ -50,8 +56,8 @@ class ReviewModel {
 
   /// Letter for the avatar circle.
   String get initial {
-    final clean = userId.trim();
-    return clean.isEmpty ? '?' : clean[0].toUpperCase();
+    final name = displayName;
+    return name.isEmpty || name.startsWith('*') ? '?' : name[0].toUpperCase();
   }
 
   ReviewModel copyWith({int? helpfulCount}) => ReviewModel(
@@ -59,6 +65,7 @@ class ReviewModel {
     productId: productId,
     userId: userId,
     rating: rating,
+    authorName: authorName,
     title: title,
     content: content,
     images: images,
@@ -77,6 +84,7 @@ class ReviewModel {
       productId: json['productId']?.toString() ?? '',
       userId: json['userId']?.toString() ?? '',
       rating: _int(json['rating']).clamp(0, 5),
+      authorName: json['authorName']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
       content: json['content']?.toString() ?? '',
       images: rawImages is List

@@ -10,6 +10,23 @@ class FormValidators {
 
   static const int minPasswordLength = 8;
 
+  static final RegExp _letter = RegExp(r'[A-Za-z]');
+  static final RegExp _digit = RegExp(r'\d');
+
+  /// Backend rule: at least [minPasswordLength] characters with at least one
+  /// letter and one digit.
+  static bool isValidPassword(String value) =>
+      value.length >= minPasswordLength &&
+      _letter.hasMatch(value) &&
+      _digit.hasMatch(value);
+
+  /// Translation key of the password error, or null when [value] is valid.
+  static String? passwordErrorKey(String value) {
+    if (value.isEmpty) return 'auth.validation.passwordRequired';
+    if (!isValidPassword(value)) return 'auth.validation.passwordTooShort';
+    return null;
+  }
+
   /// Vietnamese mobile numbers: 0 or +84, then 3/5/7/8/9 and 8 more digits.
   static final RegExp vnPhonePattern = RegExp(r'^(0|\+84)(3|5|7|8|9)\d{8}$');
 

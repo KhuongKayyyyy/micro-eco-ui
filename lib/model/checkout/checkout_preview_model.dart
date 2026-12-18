@@ -41,9 +41,55 @@ class CheckoutPreviewItem {
   }
 }
 
+/// `CheckoutPreviewResponse.AddressInfo`: the address selected on the cart,
+/// resolved by cartService from userService. Only [addressId] is set when
+/// the user service could not be reached.
+class CheckoutPreviewAddress {
+  const CheckoutPreviewAddress({
+    required this.addressId,
+    this.fullName = '',
+    this.phone = '',
+    this.fullAddress = '',
+    this.line1 = '',
+    this.ward = '',
+    this.district = '',
+    this.city = '',
+  });
+
+  final String addressId;
+  final String fullName;
+  final String phone;
+  final String fullAddress;
+  final String line1;
+  final String ward;
+  final String district;
+  final String city;
+
+  /// True when the backend resolved more than the id.
+  bool get isResolved => fullAddress.isNotEmpty || line1.isNotEmpty;
+
+  static CheckoutPreviewAddress? fromJson(dynamic raw) {
+    if (raw is! Map) return null;
+    String text(String key) => raw[key]?.toString().trim() ?? '';
+    final id = text('addressId');
+    if (id.isEmpty) return null;
+    return CheckoutPreviewAddress(
+      addressId: id,
+      fullName: text('fullName'),
+      phone: text('phone'),
+      fullAddress: text('fullAddress'),
+      line1: text('line1'),
+      ward: text('ward'),
+      district: text('district'),
+      city: text('city'),
+    );
+  }
+}
+
 /// `GET cart/preview-checkout`: the ticked cart rows with server totals.
-/// The backend `shippingFee` is a fixed mock (30000) and `shippingAddress`
-/// is a placeholder, so the UI uses its own fee estimate and address list.
+/// The backend `shippingFee` is a fixed mock (30000), so the UI uses its own
+/// fee estimate per provider. `shippingAddress` is the address saved by
+/// select-shipping-address (null when none).
 class CheckoutPreviewModel {
   const CheckoutPreviewModel({
     required this.cartId,
@@ -52,7 +98,7 @@ class CheckoutPreviewModel {
     required this.voucherDiscount,
     required this.shippingFee,
     required this.total,
-    this.shippingAddressId,
+    this.shippingAddress,
   });
 
   final String cartId;
@@ -61,12 +107,12 @@ class CheckoutPreviewModel {
   final num voucherDiscount;
   final num shippingFee;
   final num total;
-  final String? shippingAddressId;
+  final CheckoutPreviewAddress? shippingAddress;
+
+  String? get shippingAddressId => shippingAddress?.addressId;
 
   factory CheckoutPreviewModel.fromJson(Map<String, dynamic> json) {
     final rawItems = json['items'];
-    final address = json['shippingAddress'];
-    final addressId = address is Map ? address['addressId']?.toString() : null;
     return CheckoutPreviewModel(
       cartId: json['cartId']?.toString() ?? '',
       items: rawItems is List
@@ -83,9 +129,7 @@ class CheckoutPreviewModel {
       voucherDiscount: _toNum(json['voucherDiscount']),
       shippingFee: _toNum(json['shippingFee']),
       total: _toNum(json['total']),
-      shippingAddressId: (addressId == null || addressId.isEmpty)
-          ? null
-          : addressId,
+      shippingAddress: CheckoutPreviewAddress.fromJson(json['shippingAddress']),
     );
   }
 

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/common/services/snack_bar_service.dart';
 import 'package:ecommerce_app/common/utils/idempotency_key.dart';
@@ -31,8 +33,9 @@ class OrderSuccessArgs {
   final num total;
   final String paymentMethod;
 
-  /// `PAID` when the simulated online payment went through, `PENDING`
-  /// otherwise (COD or failed online payment).
+  /// The order `paymentStatus` re-read from the backend after checkout (and
+  /// after the online payment confirm): PAID, PENDING, FAILED... Falls back
+  /// to PENDING when the order could not be re-read.
   final String paymentStatus;
 }
 
@@ -50,9 +53,6 @@ class CheckoutScreenController extends GetxController {
   final profile = Rxn<UserProfileModel>();
   final voucherCode = RxnString();
 
-  /// Cart rows that are checked out (ids are needed to clear them later).
-  List<CartItemModel> _cartItems = const [];
-
   final addresses = <UserAddressModel>[].obs;
   final selectedAddressId = RxnString();
   final isLoadingAddresses = false.obs;
@@ -60,7 +60,12 @@ class CheckoutScreenController extends GetxController {
 
   final providers = <ShippingProviderModel>[].obs;
   final selectedProviderCode = RxnString();
+
+  /// Estimate of the selected provider (kept for the screen's Obx reads).
   final feeEstimate = Rxn<ShippingFeeEstimate>();
+
+  /// Estimate per provider code for the selected address.
+  final feeEstimates = <String, ShippingFeeEstimate>{}.obs;
   final isLoadingFee = false.obs;
 
   final itemsExpanded = false.obs;
@@ -100,8 +105,8 @@ class CheckoutScreenController extends GetxController {
     return providers.firstWhereOrNull((e) => e.code == code);
   }
 
-  /// Fee of the chosen provider; the backend estimate is the same for every
-  /// provider. Falls back to the preview fee while no estimate is loaded.
+  /// Fee of the chosen provider. Falls back to the preview fee while no
+  /// estimate is loaded.
   num get shippingFee =>
       feeEstimate.value?.shippingFee ?? preview.value?.shippingFee ?? 0;
 
@@ -109,9 +114,13 @@ class CheckoutScreenController extends GetxController {
   num get voucherDiscount => preview.value?.voucherDiscount ?? 0;
 
   num get total {
-    final value = subtotal - voucherDiscount + shippingFee;
+    final value =
+        math.max<num>(0, subtotal - voucherDiscount) + shippingFee;
     return value < 0 ? 0 : value;
   }
+
+  ShippingFeeEstimate? estimateFor(String providerCode) =>
+      feeEstimates[providerCode];
 
   Future<void> load() async {
     isLoading.value = true;
@@ -132,7 +141,6 @@ class CheckoutScreenController extends GetxController {
 
       preview.value = previewResult;
       voucherCode.value = cart.voucherCode;
-      _cartItems = cart.selectedItems;
 
       if (previewResult.items.isEmpty) {
         errorMessage.value = tr('checkout.noItems');
@@ -165,7 +173,7 @@ class CheckoutScreenController extends GetxController {
   }
 
   /// Picks [address] for the order, stores it on the cart and refreshes the
-  /// fee estimate for its city/district.
+  /// fee estimates of every provider for its city/district.
   Future<void> selectAddress(
     UserAddressModel address, {
     bool silent = false,
@@ -181,24 +189,47 @@ class CheckoutScreenController extends GetxController {
     await _loadFee(address);
   }
 
+  /// One estimate per provider (fee and ETA differ per carrier). A failed
+  /// provider is left out; its tile shows no price.
   Future<void> _loadFee(UserAddressModel address) async {
     isLoadingFee.value = true;
     try {
-      feeEstimate.value = await ShippingService.estimateFee(
-        weight: preview.value?.totalQuantity,
-        province: address.city,
-        district: address.district,
+      final codes = providers.map((e) => e.code).toList();
+      final results = await Future.wait(
+        codes.map((code) async {
+          try {
+            return await ShippingService.estimateFee(
+              weight: preview.value?.totalQuantity,
+              province: address.city,
+              district: address.district,
+              providerCode: code,
+            );
+          } catch (_) {
+            return null;
+          }
+        }),
       );
-    } catch (_) {
-      feeEstimate.value = null;
+      final map = <String, ShippingFeeEstimate>{};
+      for (var i = 0; i < codes.length; i++) {
+        final estimate = results[i];
+        if (estimate != null) map[codes[i]] = estimate;
+      }
+      feeEstimates.assignAll(map);
+      _syncSelectedEstimate();
     } finally {
       isLoadingFee.value = false;
     }
   }
 
+  void _syncSelectedEstimate() {
+    final code = selectedProviderCode.value;
+    feeEstimate.value = code == null ? null : feeEstimates[code];
+  }
+
   void selectProvider(String code) {
     selectedProviderCode.value = code;
     providerError.value = null;
+    _syncSelectedEstimate();
     _resetKeys();
   }
 
@@ -281,15 +312,20 @@ class CheckoutScreenController extends GetxController {
         paymentMethod: method,
         shippingFee: shippingFee,
         discount: voucherDiscount,
+        note: noteController.text,
+        shippingProvider: selectedProviderCode.value,
         idempotencyKey: _checkoutKey!,
       );
 
-      var paymentStatus = 'PENDING';
       if (method == PaymentMethodCode.online) {
-        paymentStatus = await _payOnline(order.orderId, order.total);
+        await _payOnline(order.orderId, order.total);
       }
+      final paymentStatus = await _readPaymentStatus(
+        order.orderId,
+        fallback: order.paymentStatus,
+      );
 
-      await _clearPurchasedItems(previewValue);
+      await _refreshCart();
       _resetKeys();
       Get.offNamed(
         AppRoutes.orderSuccess,
@@ -302,7 +338,7 @@ class CheckoutScreenController extends GetxController {
       );
     } catch (e) {
       final error = AppException.from(e);
-      if (error.status == 409) {
+      if (error.isInsufficientStock) {
         _resetKeys();
         await _showOutOfStock(error);
       } else {
@@ -313,8 +349,10 @@ class CheckoutScreenController extends GetxController {
     }
   }
 
-  /// Simulated online payment. Any failure leaves the order pending.
-  Future<String> _payOnline(String orderId, num amount) async {
+  /// Simulated online payment. The confirm call sets the order payment
+  /// status on the backend (PAID, or FAILED when processing fails); any
+  /// failure here leaves the order to be read back by [_readPaymentStatus].
+  Future<void> _payOnline(String orderId, num amount) async {
     _paymentKey ??= generateIdempotencyKey();
     try {
       final intent = await PaymentService.createIntent(
@@ -322,49 +360,62 @@ class CheckoutScreenController extends GetxController {
         amount: amount,
         idempotencyKey: _paymentKey!,
       );
-      final payment = await PaymentService.confirmIntent(intent.id);
-      return payment.isSuccessful ? 'PAID' : 'PENDING';
+      await PaymentService.confirmIntent(intent.id);
     } catch (_) {
-      return 'PENDING';
+      // The order keeps its backend payment status (PENDING or FAILED).
     }
   }
 
-  /// The backend keeps purchased rows in the cart (decision Q4), so remove
-  /// them here. Failures are ignored.
-  Future<void> _clearPurchasedItems(CheckoutPreviewModel previewValue) async {
-    final skus = previewValue.items.map((e) => e.sku).toSet();
-    final ids = _cartItems
-        .where((e) => skus.contains(e.sku))
-        .map((e) => e.itemId)
-        .toList();
-    await Future.wait(
-      ids.map((id) async {
-        try {
-          await CartService.removeItem(id);
-        } catch (_) {
-          // Ignored on purpose.
-        }
-      }),
-    );
+  /// Re-reads the order so the success screen shows the real payment status.
+  Future<String> _readPaymentStatus(
+    String orderId, {
+    required String fallback,
+  }) async {
+    try {
+      final detail = await OrderService.getOrderDetail(orderId);
+      if (detail.paymentStatus.isNotEmpty) return detail.paymentStatus;
+    } catch (_) {
+      // Use the checkout response below.
+    }
+    final value = fallback.trim().toUpperCase();
+    return value.isEmpty ? 'PENDING' : value;
+  }
+
+  /// The backend removes the purchased lines from the cart after checkout,
+  /// so the cart tab only needs a reload.
+  Future<void> _refreshCart() async {
     if (Get.isRegistered<CartScreenController>()) {
       await Get.find<CartScreenController>().fetchCart();
     }
   }
 
-  /// Names of the rows whose SKU appears in the 409 message, e.g.
-  /// "Insufficient stock for SKUs: SKU1 (reason), SKU2 (reason)".
-  List<String> _outOfStockNames(AppException error) {
-    final text = [error.serverMessage ?? '', ...error.details].join(' ');
+  /// Lines of the out-of-stock dialog built from the 409 details
+  /// (`{sku, requested, available}`); falls back to SKUs found in the
+  /// message text for older backends.
+  List<String> _outOfStockLines(AppException error) {
     final items = preview.value?.items ?? const <CheckoutPreviewItem>[];
-    final matches = items
+    String nameOf(String sku) =>
+        items.firstWhereOrNull((e) => e.sku == sku)?.name ?? sku;
+    final shortages = error.stockShortages;
+    if (shortages.isNotEmpty) {
+      return [
+        for (final s in shortages)
+          tr('checkout.outOfStockLine', namedArgs: {
+            'name': nameOf(s.sku),
+            'available': '${s.available}',
+            'requested': '${s.requested}',
+          }),
+      ];
+    }
+    final text = error.serverMessage ?? '';
+    return items
         .where((e) => e.sku.isNotEmpty && text.contains(e.sku))
         .map((e) => e.name)
         .toList();
-    return matches;
   }
 
   Future<void> _showOutOfStock(AppException error) async {
-    final names = _outOfStockNames(error);
+    final names = _outOfStockLines(error);
     await Get.dialog<void>(
       Builder(
         builder: (context) => AlertDialog(

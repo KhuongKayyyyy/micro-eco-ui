@@ -2,16 +2,24 @@
 
 ## Plan status: all phases done (2026-12-18)
 Phases 0-9 are implemented in code (Phase 5 last, 2026-12-18). Every phase still needs a build + emulator pass by the user.
-Remaining backend gaps collected from the findings sections below:
-- Cart: `PUT items/{id}` needs `quantity` even for `selected`; voucher discount not recomputed on cart changes; `inStock` is not real stock; locked cart / not found surface as 500; guest cart stays orphaned after login.
-- Checkout / payment: insufficient-stock SKUs only in the 409 message text; payment confirm does not update the order `paymentStatus`; fee estimate ignores provider/district; preview returns a placeholder address; no order note field; cart not cleared after checkout (UI does it).
-- Orders: list has no date/items/paging; detail has no timestamps, thumbnail or tracking code; `cancel` and `confirm-received` have no state checks; shipment is never created after checkout.
-- Search: `products/search` has no keyword; the search index is never filled (only internal index endpoints); `products/suggest` has no price.
-- Reviews: PENDING/REPORTED reviews are public; `verifiedPurchase` trusted from the client and `verify-purchase` checks reviews, not orders; vote/report have no dedupe and no reason; `rating-summary` counts REJECTED.
-- Compare: no max count / same-category check; unknown ids dropped silently, order not guaranteed.
-- PDP: `warrantyMonths` hard-coded to 12.
-- Account: `PUT users/me` accepts `email` without format validation (UI never sends it); avatar cannot be removed (`@NotBlank`); `changePassword` does not revoke refresh tokens although its API description says so, and enforces no password rule; addresses have no field validation and no address type; `PUT` cannot clear `defaultAddress`.
+
+### Contract update (2026-12-18): resolved backend gaps, UI updated
+The micro-eco-be rollout of 2026-12-18 closed most gaps; the UI now follows the new contract (code done, not yet built or run on a device):
+- Cart: `PUT items/{id}` quantity optional; voucher recomputed on every write (UI no longer re-applies it); live `availableQuantity`/`inStock` (cart shows "Only n left" and caps the stepper); `CART_LOCKED` 409 mapped to `error.cartLocked`; guest cart merged by `cart/merge-from-guest` (USER) after sign-in.
+- Checkout / payment: 409 `INSUFFICIENT_RESOURCE` details `[{sku, requested, available}]` shown per line; payment confirm sets `paymentStatus` PAID (FAILED on error, shown on the success screen); fee and ETA per provider (GHN/GHTK/VNP) and urban district, shown on each provider tile; `note` (max 500) and `shippingProvider` sent at checkout; backend clears purchased cart lines (UI DELETE loop removed).
+- Orders: list newest first with `createdAt`, `itemCount`, `firstItem` (card shows date, thumbnail, name, "+n products"); detail has `note`, `trackingCode`, `shippingProvider`, `createdAt`/`updatedAt`, item `thumbnail`/`variantLabel`; COD creates the shipment at checkout; tracking sheet (`shipping/tracking/{code}`) built; cancel / confirm-received state checks return 409 `INVALID_ORDER_STATE` (mapped, detail reloads).
+- Search: `products/search?keyword=` (accent-insensitive) is the main results path with server sort/paging; client catalog match kept only as a fallback when that call fails; `products/suggest` returns price/listPrice/sku (catalog price lookup removed).
+- Reviews: published at once (APPROVED); `verifiedPurchase` decided by the server; one review per user per product (409 -> "You already reviewed this product"); content empty or 15-2000; `authorName` shown; vote/report once per user; report body `{reason: SPAM|OFFENSIVE|INCORRECT|OTHER}`; public list APPROVED only.
+- Compare: 2-3 ids of the same root category (400 -> `compare.errorCategory`), id order kept, unknown id 404 (removed from the tray, then reload); `categoryId` and `listPrice` returned and backfilled into the tray.
+- PDP: warranty read from attributes.
+- Account: avatar removable (`DELETE users/me/avatar`); password rule 8+ chars with a letter and a digit (sign up, reset, change); change password revokes refresh tokens (UI signs out and opens Sign in); address `type` HOME/OFFICE/OTHER restored; create validates recipient, VN phone, line1, city; the default flag cannot be cleared on the default address (switch stays locked); `PUT users/me` validates email/phone.
+
+Still open:
+- `cart/preview-checkout` `shippingFee` is still a fixed mock; the UI shows the per-provider estimate instead.
 - No user API for wishlist, user notifications, FAQ, saved cards, banners, installment (section 6).
+- The legacy guest-cart / merge-to-user endpoint still exists next to `merge-from-guest`.
+- Reviews list loads the full list (server `rating`/`withImages`/`paged` filters exist but the UI filters locally so the summary and chip counts stay exact).
+- Not verified on a device: all of the above.
 
 History: drafted 2026-12-17, approved with the decisions in section 7.
 

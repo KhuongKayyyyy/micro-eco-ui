@@ -240,9 +240,15 @@ class _AvatarUrlSheetState extends State<_AvatarUrlSheet> {
     if (ok && mounted) Navigator.of(context).pop();
   }
 
+  Future<void> _remove() async {
+    final ok = await widget.controller.removeAvatar();
+    if (ok && mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final hasAvatar = widget.initial.trim().isNotEmpty;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Container(
@@ -310,6 +316,29 @@ class _AvatarUrlSheetState extends State<_AvatarUrlSheet> {
                           onPressed: _submit,
                         ),
                       ),
+                      if (hasAvatar) ...[
+                        const SizedBox(height: 8),
+                        Obx(() {
+                          final busy = widget.controller.isSavingAvatar.value;
+                          return SizedBox(
+                            height: AppSizes.minTouchTarget,
+                            child: TextButton(
+                              onPressed: busy ? null : _remove,
+                              style: TextButton.styleFrom(
+                                foregroundColor: colors.dangerText,
+                              ),
+                              child: Text(
+                                context.tr('myDetail.removeAvatar'),
+                                style: context.appText.titleSmall?.copyWith(
+                                  color: busy
+                                      ? colors.textMuted
+                                      : colors.dangerText,
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      ],
                     ],
                   ),
                 ),

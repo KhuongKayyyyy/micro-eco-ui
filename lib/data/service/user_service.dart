@@ -33,8 +33,7 @@ class UserService {
     return _profile(data);
   }
 
-  /// `PATCH users/me/avatar`. The backend requires a non-blank URL, so an
-  /// avatar cannot be removed.
+  /// `PATCH users/me/avatar`. The URL must be http(s).
   static Future<UserProfileModel> updateAvatar(String url) async {
     final data = await _dio.patch<dynamic>(
       path: ApiPath.userMeAvatar,
@@ -44,9 +43,20 @@ class UserService {
     return _profile(data);
   }
 
-  /// `PATCH users/me/password` (204). A wrong current password is a 400
-  /// `VALIDATION_ERROR` "Current password is invalid"; it is mapped to
-  /// `changePassword.error.wrongCurrent`.
+  /// `DELETE users/me/avatar` (204), then reloads the profile.
+  static Future<UserProfileModel> removeAvatar() async {
+    await _dio.delete<dynamic>(
+      path: ApiPath.userMeAvatar,
+      baseUrl: AppEnv.apiBaseUrl,
+    );
+    return getMe();
+  }
+
+  /// `PATCH users/me/password` (204, no tokens). The new password needs at
+  /// least 8 characters with a letter and a digit. On success the backend
+  /// revokes every refresh token, so callers sign the user out. A wrong
+  /// current password is a 400 "Current password is invalid"; it is mapped
+  /// to `changePassword.error.wrongCurrent`.
   static Future<void> changePassword({
     required String currentPassword,
     required String newPassword,

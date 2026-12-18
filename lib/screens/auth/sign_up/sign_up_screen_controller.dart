@@ -83,11 +83,8 @@ class SignUpScreenController extends GetxController {
         : (FormValidators.vnPhonePattern.hasMatch(phone)
               ? null
               : tr('auth.validation.phoneInvalid'));
-    passwordError.value = password.isEmpty
-        ? tr('auth.validation.passwordRequired')
-        : (password.length < minPasswordLength
-              ? tr('auth.validation.passwordTooShort')
-              : null);
+    final passwordKey = FormValidators.passwordErrorKey(password);
+    passwordError.value = passwordKey == null ? null : tr(passwordKey);
     confirmError.value = confirmController.text != password
         ? tr('auth.validation.passwordMismatch')
         : null;

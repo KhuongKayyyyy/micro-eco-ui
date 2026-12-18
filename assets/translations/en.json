@@ -46,7 +46,7 @@
             "phoneRequired": "Enter your phone number.",
             "phoneInvalid": "Enter a valid Vietnamese phone number, for example 0912345678.",
             "passwordRequired": "Enter a password.",
-            "passwordTooShort": "Use at least 8 characters.",
+            "passwordTooShort": "Use at least 8 characters with at least one letter and one digit.",
             "passwordMismatch": "Passwords do not match.",
             "termsRequired": "Accept the terms to continue.",
             "otpIncomplete": "Enter all 6 digits of the code."
@@ -68,7 +68,7 @@
             "phone": "Phone number",
             "phoneHint": "0912345678",
             "password": "Password",
-            "passwordHint": "At least 8 characters",
+            "passwordHint": "8+ characters, a letter and a digit",
             "confirmPassword": "Confirm password",
             "confirmPasswordHint": "Re-enter your password",
             "terms": "I agree to the Terms of Use and Privacy Policy",
@@ -106,7 +106,7 @@
         "title": "Reset Password",
         "subtitle": "Set the new password for your account so you can login and access all the features.",
         "password": "New Password",
-        "passwordHint": "At least 8 characters",
+        "passwordHint": "8+ characters, a letter and a digit",
         "confirmPassword": "Confirm Password",
         "confirmPasswordHint": "Re-enter your new password",
         "continue": "Reset Password"
@@ -168,7 +168,9 @@
         "avatarUrlRequired": "Enter an image link.",
         "avatarUrlInvalid": "Enter a link that starts with http:// or https://.",
         "saveAvatar": "Save avatar",
-        "avatarSaved": "Avatar updated."
+        "avatarSaved": "Avatar updated.",
+        "removeAvatar": "Remove avatar",
+        "avatarRemoved": "Avatar removed."
     },
     "changePassword": {
         "title": "Change password",
@@ -176,11 +178,12 @@
         "current": "Current password",
         "currentHint": "Your current password",
         "newPassword": "New password",
-        "newHint": "At least 8 characters",
+        "newHint": "8+ characters, a letter and a digit",
         "confirm": "Confirm new password",
         "confirmHint": "Re-enter your new password",
         "submit": "Change password",
         "success": "Password changed.",
+        "successSignIn": "Password changed. Sign in again with your new password.",
         "error": {
             "currentRequired": "Enter your current password.",
             "sameAsCurrent": "Choose a password different from your current one.",
@@ -232,7 +235,13 @@
         "updated": "Address updated.",
         "loadFailed": "Couldn't load your addresses. Check your connection and try again.",
         "locationRequired": "Select a province and ward.",
-        "streetRequired": "Enter the street address."
+        "streetRequired": "Enter the street address.",
+        "typeLabel": "Address type",
+        "type": {
+            "HOME": "Home",
+            "OFFICE": "Office",
+            "OTHER": "Other"
+        }
     },
     "paymentMethod": {
         "savedCards": "Saved cards",
@@ -281,6 +290,7 @@
         "select": "Select item",
         "itemCount": "{count} items",
         "soldOut": "Sold out",
+        "onlyLeft": "Only {count} left",
         "remove": "Remove",
         "decreaseQty": "Decrease quantity",
         "increaseQty": "Increase quantity",
@@ -371,6 +381,9 @@
         "notFound": "We couldn't find what you were looking for.",
         "insufficientStock": "Not enough stock for this quantity. Lower the quantity and try again.",
         "validation": "Some information is invalid. Check the highlighted fields and try again.",
+        "cartLocked": "Your cart is being checked out. Wait a moment and try again.",
+        "invalidOrderState": "This order can no longer be changed. Refresh to see its latest status.",
+        "conflict": "This action conflicts with the latest data. Refresh and try again.",
         "unknown": "Something went wrong. Try again."
     },
     "common": {
@@ -539,6 +552,7 @@
         "providerRequired": "Please choose a shipping method.",
         "feeNeedsAddress": "Choose an address to see the fee",
         "feeLoading": "Calculating fee...",
+        "feeUnavailable": "Fee unavailable for this address",
         "eta": "Delivery in about {days} days",
         "noteTitle": "Order note",
         "noteHint": "Notes for the shop or courier (optional)",
@@ -563,6 +577,7 @@
         "outOfStockTitle": "Some items are out of stock",
         "outOfStockBody": "These items do not have enough stock:",
         "outOfStockGeneric": "Some items do not have enough stock. Please review your cart.",
+        "outOfStockLine": "{name}: {available} left, you requested {requested}",
         "backToCart": "Back to cart"
     },
     "orderSuccess": {
@@ -646,7 +661,26 @@
         "buyAgainPartial": "Added to your cart; {count} product(s) could not be added",
         "buyAgainFailed": "Could not add these products to your cart",
         "writeReview": "Write a review",
-        "reviewComingSoon": "Reviews are coming soon"
+        "reviewComingSoon": "Reviews are coming soon",
+        "moreProducts": "+{count} more products",
+        "createdAt": "Placed on",
+        "updatedAt": "Last updated",
+        "noteTitle": "Order note",
+        "shipmentTitle": "Shipment",
+        "shippingProvider": "Carrier",
+        "trackingCode": "Tracking code",
+        "trackShipment": "Track shipment",
+        "trackingTitle": "Shipment tracking",
+        "trackingCodeLabel": "Tracking code: {code}",
+        "trackingEta": "Estimated delivery: {date}",
+        "trackingError": "Could not load the tracking details. Try again.",
+        "shipmentStatus": {
+            "CREATED": "Shipment created",
+            "PACKING": "Packing",
+            "SHIPPING": "In transit",
+            "DELIVERED": "Delivered",
+            "CANCELED": "Cancelled"
+        }
     },
     "review": {
         "listTitle": "Product reviews",
@@ -668,13 +702,13 @@
         "contentLabel": "Your review",
         "contentHint": "Share what you liked or disliked about the product",
         "contentMinHelper": "At least {count} characters",
-        "moderationNote": "Your review is shown after it is approved.",
+        "publishNote": "Your review is published right away. You can review each product once.",
         "submit": "Submit review",
         "submitSuccess": "Thanks! Your review has been posted",
-        "submitPending": "Thanks! Your review was submitted and is waiting for approval",
         "errorRatingRequired": "Please choose a rating",
         "errorContentShort": "Please write at least {count} characters",
         "errorNotPurchased": "You can review after buying this product",
+        "errorAlreadyReviewed": "You already reviewed this product",
         "errorMissingProduct": "Product not found",
         "errorLoad": "Could not load reviews",
         "emptyTitle": "No reviews yet",
@@ -692,10 +726,11 @@
         "reportTitle": "Report this review",
         "reportReasonSpam": "Spam or advertising",
         "reportReasonOffensive": "Offensive language",
-        "reportReasonIrrelevant": "Not about the product",
-        "reportReasonFake": "Fake or misleading",
+        "reportReasonIncorrect": "Incorrect or misleading",
         "reportReasonOther": "Other reason",
         "reportSuccess": "Thanks, we will look into this review",
+        "alreadyVoted": "You already marked this review as helpful",
+        "alreadyReported": "You already reported this review",
         "pickProductTitle": "Choose a product to review",
         "timeJustNow": "Just now",
         "timeMinutes": "{count} minutes ago",
@@ -723,6 +758,8 @@
         "emptySlot": "Empty compare slot",
         "errorTitle": "Could not load the comparison",
         "errorLoad": "Could not load product specifications. Try again.",
+        "errorCategory": "These products can't be compared. Pick 2 or 3 products from the same category.",
+        "productRemoved": "A product is no longer available and was removed from the compare list.",
         "emptyTitle": "Pick at least 2 products",
         "emptyMessage": "Tap the compare icon on a product to add it to the compare list.",
         "emptyAction": "Choose products",

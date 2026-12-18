@@ -44,8 +44,12 @@ class CompareProduct {
   final String id;
   final String name;
   final String brandName;
+  final String categoryId;
   final String categoryName;
   final double price;
+
+  /// Price before discount; equals [price] when there is no discount.
+  final double listPrice;
   final String thumbnail;
   final double? averageRating;
   final List<CompareAttribute> attributes;
@@ -54,25 +58,33 @@ class CompareProduct {
     required this.id,
     required this.name,
     required this.brandName,
+    this.categoryId = '',
     required this.categoryName,
     required this.price,
+    double? listPrice,
     required this.thumbnail,
     required this.averageRating,
     required this.attributes,
-  });
+  }) : listPrice = listPrice ?? price;
+
+  static double _double(dynamic v) =>
+      v is num ? v.toDouble() : double.tryParse(v?.toString() ?? '') ?? 0;
+
+  /// True when a list price above the sale price is known.
+  bool get hasDiscount => listPrice > price && price > 0;
 
   factory CompareProduct.fromJson(Map<String, dynamic> json) {
-    final price = json['price'];
+    final price = _double(json['price']);
     final rating = json['averageRating'];
     final attrs = json['attributes'];
     return CompareProduct(
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
       brandName: json['brandName']?.toString() ?? '',
+      categoryId: json['categoryId']?.toString() ?? '',
       categoryName: json['categoryName']?.toString() ?? '',
-      price: price is num
-          ? price.toDouble()
-          : double.tryParse(price?.toString() ?? '') ?? 0,
+      price: price,
+      listPrice: json['listPrice'] == null ? price : _double(json['listPrice']),
       thumbnail: json['thumbnail']?.toString() ?? '',
       averageRating: rating is num ? rating.toDouble() : null,
       attributes: attrs is List
