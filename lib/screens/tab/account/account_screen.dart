@@ -44,6 +44,11 @@ class AccountScreen extends BaseScreen<AccountScreenController> {
             onTap: () => controller.goToAddressBook(),
           ),
           AppFeatureItem(
+            title: context.tr('account.changePassword'),
+            icon: Icons.lock_outline,
+            onTap: () => controller.goToChangePassword(),
+          ),
+          AppFeatureItem(
             title: context.tr('account.myReviews'),
             icon: Icons.reviews_outlined,
           ),
@@ -242,7 +247,7 @@ class _AccountHeader extends StatelessWidget {
 
     return Row(
       children: [
-        _avatar(context, profile.initial),
+        _avatar(context, profile.initial, url: profile.avatarUrl),
         const SizedBox(width: 16),
         Expanded(
           child: Column(
@@ -272,13 +277,15 @@ class _AccountHeader extends StatelessWidget {
     );
   }
 
-  Widget _avatar(BuildContext context, String initial) {
+  Widget _avatar(BuildContext context, String initial, {String? url}) {
     final colors = context.appColors;
     return Semantics(
       label: context.tr('account.avatarLabel'),
       child: CircleAvatar(
         radius: 28,
         backgroundColor: colors.accent,
+        foregroundImage: url == null ? null : NetworkImage(url),
+        onForegroundImageError: url == null ? null : (error, stack) {},
         child: Text(
           initial,
           style: context.appText.titleLarge?.copyWith(color: colors.onAccent),

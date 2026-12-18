@@ -9,13 +9,6 @@ import 'package:get/get.dart';
 class AddressService {
   final DioService dioService = Get.find<DioService>();
 
-  /// Mock list still used by the Address Book screen (not migrated yet).
-  static Future<List<AddressModel>> getAddresses() async {
-    // Simulate fetching delay
-    await Future.delayed(const Duration(milliseconds: 1500));
-    return mockAddresses;
-  }
-
   /// `GET users/me/addresses` (signed-in user). Default address first.
   static Future<List<UserAddressModel>> getMyAddresses() async {
     final data = await Get.find<DioService>().get<dynamic>(
@@ -36,7 +29,9 @@ class AddressService {
     return list;
   }
 
-  /// `POST users/me/addresses`. Returns the saved address with its id.
+  /// `POST users/me/addresses`. Returns the saved address with its id. The
+  /// backend makes the first address default and clears the flag on the
+  /// others when `defaultAddress` is true.
   static Future<UserAddressModel> addMyAddress(UserAddressModel address) async {
     final data = await Get.find<DioService>().post<dynamic>(
       path: ApiPath.userMeAddresses,
@@ -45,6 +40,32 @@ class AddressService {
     );
     if (data is! Map) throw AppException.from(StateError('Invalid address'));
     return UserAddressModel.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  /// `PUT users/me/addresses/{addressId}`. Sending `defaultAddress: false`
+  /// does not clear the flag on the backend; only `true` changes it.
+  static Future<UserAddressModel> updateMyAddress(
+    UserAddressModel address,
+  ) async {
+    final data = await Get.find<DioService>().put<dynamic>(
+      path: ApiPath.fill(ApiPath.userMeAddressById, {
+        'addressId': address.id,
+      }),
+      data: address.toRequestJson(),
+      baseUrl: AppEnv.apiBaseUrl,
+    );
+    if (data is! Map) throw AppException.from(StateError('Invalid address'));
+    return UserAddressModel.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  /// `DELETE users/me/addresses/{addressId}` (204). When the default address
+  /// is deleted the backend makes the first remaining address default, so
+  /// callers reload the list.
+  static Future<void> deleteMyAddress(String addressId) async {
+    await Get.find<DioService>().delete<dynamic>(
+      path: ApiPath.fill(ApiPath.userMeAddressById, {'addressId': addressId}),
+      baseUrl: AppEnv.apiBaseUrl,
+    );
   }
 
   /// `POST cart/select-shipping-address`. The cart only stores the id.

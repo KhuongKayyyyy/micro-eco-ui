@@ -122,6 +122,12 @@ class AccountScreenController extends GetxController {
     Get.toNamed(AppRoutes.addressBook, id: null);
   }
 
+  Future<void> goToChangePassword() async {
+    if (!await requireLogin()) return;
+    Get.toNamed(AppRoutes.changePassword);
+  }
+
+  // Still mock screens (not part of the backend plan).
   Future<void> goToPaymentMethods() async {
     if (!await requireLogin()) return;
     Get.toNamed(AppRoutes.paymentMethods, id: null);

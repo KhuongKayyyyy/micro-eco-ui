@@ -1,46 +1,24 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:ecommerce_app/components/auth/auth_widgets.dart';
 import 'package:ecommerce_app/components/base/base_screen.dart';
-import 'package:ecommerce_app/components/general/app_button.dart';
-import 'package:ecommerce_app/components/general/app_text.dart';
-import 'package:ecommerce_app/constants/app_color.dart';
-import 'package:ecommerce_app/constants/string_constant.dart';
+import 'package:ecommerce_app/components/general/app_textfield.dart';
+import 'package:ecommerce_app/components/general/global_app_bar.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
+import 'package:ecommerce_app/constants/app_semantic_colors.dart';
 import 'package:ecommerce_app/screens/tab/account/address_book/add_address_screen_controller.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart' hide Trans;
 
 class AddAddressScreen extends BaseScreen<AddAddressScreenController> {
   const AddAddressScreen({super.key});
 
-  static const Color _accentCoral = Color(0xFFFF5C4D);
-  static const Color _pasteCardBg = Color(0xFFFFF5F5);
-  static const Color _pasteCardBorder = Color(0xFFFFE0E0);
-  static const double _hPad = 16;
-  static const double _cardRadius = 12;
-
-  @override
-  Color? get backgroundColor => AppColors.gray100;
-
   @override
   PreferredSizeWidget? buildAppBar(BuildContext context) {
-    return AppBar(
-      backgroundColor: AppColors.white,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      centerTitle: true,
-      title: AppText(
-        text: context.tr('addressBook.newAddress'),
-        fontSize: 18,
-        fontWeight: FontWeight.w800,
-        color: AppColors.gray900,
+    return GlobalAppBar(
+      title: context.tr(
+        controller.isEdit ? 'addressBook.editAddress' : 'addressBook.newAddress',
       ),
-      leading: IconButton(
-        onPressed: () => Get.back(),
-        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: _accentCoral),
-      ),
-      bottom: const PreferredSize(
-        preferredSize: Size.fromHeight(1),
-        child: Divider(height: 1, thickness: 1, color: Color(0xFFEDEDED)),
-      ),
+      isTitleCenter: true,
     );
   }
 
@@ -50,355 +28,189 @@ class AddAddressScreen extends BaseScreen<AddAddressScreenController> {
       children: [
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(_hPad, 12, _hPad, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildQuickPasteCard(context),
-                const SizedBox(height: 12),
-                _buildAddressFormCard(context),
-                const SizedBox(height: 12),
-                _buildSettingsCard(context),
-              ],
-            ),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            child: Obx(() {
+              final saving = controller.isSaving.value;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AuthFieldLabel(context.tr('addressBook.recipientName')),
+                  AppTextField(
+                    hintText: context.tr('addressBook.fullNameHint'),
+                    textController: controller.fullNameController,
+                    keyBoardType: TextInputType.name,
+                    textInputAction: TextInputAction.next,
+                    errorText: controller.nameError.value,
+                    enabled: !saving,
+                    onChanged: (_) => controller.clearError(controller.nameError),
+                  ),
+                  const SizedBox(height: 16),
+                  AuthFieldLabel(context.tr('addressBook.phone')),
+                  AppTextField(
+                    hintText: context.tr('auth.signUp.phoneHint'),
+                    textController: controller.phoneController,
+                    keyBoardType: TextInputType.phone,
+                    textInputAction: TextInputAction.next,
+                    errorText: controller.phoneError.value,
+                    enabled: !saving,
+                    onChanged: (_) =>
+                        controller.clearError(controller.phoneError),
+                  ),
+                  const SizedBox(height: 16),
+                  AuthFieldLabel(context.tr('addressBook.locationLabel')),
+                  _LocationField(
+                    summary: controller.locationSummary,
+                    error: controller.locationError.value,
+                    enabled: !saving,
+                    onTap: controller.goToProvinceSelect,
+                  ),
+                  const SizedBox(height: 16),
+                  AuthFieldLabel(context.tr('addressBook.street')),
+                  AppTextField(
+                    hintText: context.tr('addressBook.detailAddressHint'),
+                    textController: controller.detailAddressController,
+                    keyBoardType: TextInputType.streetAddress,
+                    textInputAction: TextInputAction.done,
+                    errorText: controller.lineError.value,
+                    enabled: !saving,
+                    onChanged: (_) => controller.clearError(controller.lineError),
+                  ),
+                  const SizedBox(height: 16),
+                  _DefaultSwitch(
+                    value: controller.isDefaultAddress.value,
+                    locked: controller.defaultLocked,
+                    onChanged: saving ? null : controller.toggleDefault,
+                  ),
+                ],
+              );
+            }),
           ),
         ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(_hPad, 0, _hPad, 12),
-            child: AppButton(
-              text: context.tr('addressBook.finish'),
-              color: AppColors.gray300,
-              textColor: AppColors.white,
-              fontWeight: FontWeight.w800,
-              fontSize: 15,
-              height: 52,
-              borderRadius: 10,
-              onTap: controller.onFinish,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: Obx(
+            () => AuthSubmitButton(
+              text: context.tr('addressBook.save'),
+              loading: controller.isSaving.value,
+              onPressed: controller.onFinish,
             ),
           ),
         ),
       ],
     );
   }
+}
 
-  Widget _buildQuickPasteCard(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: _pasteCardBg,
-        borderRadius: BorderRadius.circular(_cardRadius),
-        border: Border.all(color: _pasteCardBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.content_paste_go_rounded,
-                color: _accentCoral,
-                size: 24,
+class _LocationField extends StatelessWidget {
+  const _LocationField({
+    required this.summary,
+    required this.error,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final String summary;
+  final String? error;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final has = summary.isNotEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Material(
+          color: colors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: AppRadii.smAll,
+            side: BorderSide(color: error != null ? colors.danger : colors.border),
+          ),
+          child: InkWell(
+            borderRadius: AppRadii.smAll,
+            onTap: enabled ? onTap : null,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: AppSizes.minTouchTarget,
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+                child: Row(
                   children: [
-                    AppText(
-                      text: context.tr('addressBook.quickPasteTitle'),
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.gray900,
+                    Expanded(
+                      child: Text(
+                        has
+                            ? summary
+                            : context.tr('addressBook.locationPlaceholder'),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.appText.bodyMedium?.copyWith(
+                          color: has ? colors.textPrimary : colors.textMuted,
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    AppText(
-                      text: context.tr('addressBook.quickPasteSubtitle'),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.gray600,
-                      height: 1.35,
-                    ),
+                    Icon(Icons.chevron_right, color: colors.textSecondary),
                   ],
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: controller.pasteController,
-            minLines: 3,
-            maxLines: 5,
-            style: TextStyle(
-              fontFamily: StringConstants.appFont,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: AppColors.gray900,
-            ),
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: AppColors.white,
-              hintText: context.tr('addressBook.pasteHint'),
-              hintStyle: TextStyle(
-                fontFamily: StringConstants.appFont,
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
-                color: AppColors.gray400,
-              ),
-              contentPadding: const EdgeInsets.all(12),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: AppColors.gray200),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: AppColors.gray200),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: AppColors.gray400),
-              ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAddressFormCard(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(_cardRadius),
-        border: Border.all(color: AppColors.gray200),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+        ),
+        if (error != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-            child: AppText(
-              text: context.tr('addressBook.addressFormSectionTitle'),
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              color: AppColors.gray900,
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+            child: Text(
+              error!,
+              style: context.appText.bodySmall?.copyWith(color: colors.danger),
             ),
           ),
-          _plainField(
-            controller: controller.fullNameController,
-            hint: context.tr('addressBook.fullNameHint'),
-          ),
-          _divider(),
-          _plainField(
-            controller: controller.phoneController,
-            hint: context.tr('addressBook.phoneHint'),
-            keyboardType: TextInputType.phone,
-          ),
-          _divider(),
-          _locationRow(context),
-          _divider(),
-          _plainField(
-            controller: controller.detailAddressController,
-            hint: context.tr('addressBook.detailAddressHint'),
-          ),
-        ],
-      ),
+      ],
     );
   }
+}
 
-  Widget _locationRow(BuildContext context) {
+class _DefaultSwitch extends StatelessWidget {
+  const _DefaultSwitch({
+    required this.value,
+    required this.locked,
+    required this.onChanged,
+  });
+
+  final bool value;
+  final bool locked;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: controller.goToProvinceSelect,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Obx(() {
-                  final summary = controller.locationSummary;
-                  final has = controller.hasLocation;
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppText(
-                        text: context.tr('addressBook.locationLabel'),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.gray500,
-                      ),
-                      const SizedBox(height: 4),
-                      AppText(
-                        text: has
-                            ? summary
-                            : context.tr('addressBook.locationPlaceholder'),
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: has ? AppColors.gray900 : AppColors.gray400,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  );
-                }),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.gray400,
-                size: 26,
-              ),
-            ],
+      color: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadii.mdAll,
+        side: BorderSide(color: colors.border),
+      ),
+      child: SwitchListTile.adaptive(
+        shape: RoundedRectangleBorder(borderRadius: AppRadii.mdAll),
+        title: Text(
+          context.tr('addressBook.setAsDefault'),
+          style: context.appText.titleSmall?.copyWith(
+            color: colors.textPrimary,
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _plainField({
-    required TextEditingController controller,
-    required String hint,
-    TextInputType keyboardType = TextInputType.text,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: TextField(
-        controller: controller,
-        keyboardType: keyboardType,
-        style: TextStyle(
-          fontFamily: StringConstants.appFont,
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-          color: AppColors.gray900,
-        ),
-        decoration: InputDecoration(
-          border: InputBorder.none,
-          hintText: hint,
-          hintStyle: TextStyle(
-            fontFamily: StringConstants.appFont,
-            fontSize: 15,
-            fontWeight: FontWeight.w500,
-            color: AppColors.gray400,
-          ),
-          isDense: true,
-          contentPadding: const EdgeInsets.symmetric(vertical: 10),
-        ),
-      ),
-    );
-  }
-
-  Widget _divider() {
-    return Divider(
-      height: 1,
-      thickness: 1,
-      color: AppColors.gray200,
-      indent: 16,
-      endIndent: 16,
-    );
-  }
-
-  Widget _buildSettingsCard(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(_cardRadius),
-        border: Border.all(color: AppColors.gray200),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Obx(
-            () => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: SwitchListTile.adaptive(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                title: AppText(
-                  text: context.tr('addressBook.setAsDefault'),
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.gray900,
+        subtitle: locked
+            ? Text(
+                context.tr('addressBook.defaultLocked'),
+                style: context.appText.bodySmall?.copyWith(
+                  color: colors.textSecondary,
                 ),
-                value: controller.isDefaultAddress.value,
-                activeTrackColor: AppColors.gray800,
-                activeThumbColor: AppColors.white,
-                onChanged: controller.toggleDefault,
-              ),
-            ),
-          ),
-          _divider(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppText(
-                  text: context.tr('addressBook.addressTypeLabel'),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.gray700,
-                ),
-                const SizedBox(height: 10),
-                Obx(
-                  () => Row(
-                    children: [
-                      Expanded(
-                        child: _addressTypeChip(
-                          label: context.tr('addressBook.addressTypeOffice'),
-                          selected: controller.addressType.value == 'office',
-                          onTap: () => controller.setAddressType('office'),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _addressTypeChip(
-                          label: context.tr('addressBook.addressTypeHome'),
-                          selected: controller.addressType.value == 'home',
-                          onTap: () => controller.setAddressType('home'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _addressTypeChip({
-    required String label,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.gray900 : AppColors.gray100,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: selected ? AppColors.gray900 : AppColors.gray200,
-            ),
-          ),
-          alignment: Alignment.center,
-          child: AppText(
-            text: label,
-            fontSize: 14,
-            fontWeight: FontWeight.w800,
-            color: selected ? AppColors.white : AppColors.gray900,
-          ),
-        ),
+              )
+            : null,
+        value: value,
+        activeTrackColor: colors.accent,
+        activeThumbColor: colors.onAccent,
+        onChanged: locked ? null : onChanged,
       ),
     );
   }

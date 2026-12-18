@@ -1,8 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:ecommerce_app/common/utils/form_validators.dart';
 import 'package:ecommerce_app/components/general/app_textfield.dart';
 import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:ecommerce_app/constants/app_semantic_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 /// Small label shown above an auth form field.
 class AuthFieldLabel extends StatelessWidget {
@@ -21,6 +23,80 @@ class AuthFieldLabel extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Three-bar strength meter shown under a new-password field.
+class PasswordStrengthHint extends StatelessWidget {
+  const PasswordStrengthHint({super.key, required this.strength});
+
+  final Rx<PasswordStrength> strength;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Obx(() {
+      final level = strength.value;
+      if (level == PasswordStrength.empty) {
+        return Text(
+          context.tr('auth.strength.hint'),
+          style: context.appText.bodySmall?.copyWith(
+            color: colors.textSecondary,
+          ),
+        );
+      }
+      final int filled;
+      final Color color;
+      final String name;
+      switch (level) {
+        case PasswordStrength.weak:
+          filled = 1;
+          color = colors.danger;
+          name = context.tr('auth.strength.weak');
+        case PasswordStrength.medium:
+          filled = 2;
+          color = colors.warning;
+          name = context.tr('auth.strength.medium');
+        default:
+          filled = 3;
+          color = colors.success;
+          name = context.tr('auth.strength.strong');
+      }
+      final label = context.tr(
+        'auth.strength.label',
+        namedArgs: {'level': name},
+      );
+      return Semantics(
+        label: label,
+        excludeSemantics: true,
+        child: Row(
+          children: [
+            for (var i = 0; i < 3; i++) ...[
+              Expanded(
+                child: AnimatedContainer(
+                  duration: AppMotion.duration(context, AppMotion.fast),
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: i < filled ? color : colors.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              if (i < 2) const SizedBox(width: 4),
+            ],
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.appText.bodySmall?.copyWith(color: color),
+              ),
+            ),
+          ],
+        ),
+      );
+    });
   }
 }
 

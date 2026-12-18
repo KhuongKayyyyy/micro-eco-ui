@@ -44,6 +44,8 @@ import 'package:ecommerce_app/screens/tab/account/help_center/help_center_screen
 import 'package:ecommerce_app/screens/tab/account/help_center/help_center_screen_controller.dart';
 import 'package:ecommerce_app/screens/tab/account/my_detail/my_detail_screen.dart';
 import 'package:ecommerce_app/screens/tab/account/my_detail/my_detail_screen_controller.dart';
+import 'package:ecommerce_app/screens/tab/account/change_password/change_password_screen.dart';
+import 'package:ecommerce_app/screens/tab/account/change_password/change_password_screen_controller.dart';
 import 'package:ecommerce_app/screens/tab/account/my_order_screen/my_order_screen.dart';
 import 'package:ecommerce_app/screens/tab/account/my_order_screen/my_order_screen_controller.dart';
 import 'package:ecommerce_app/screens/tab/account/order_detail/order_detail_screen.dart';
@@ -120,6 +122,13 @@ class AppPages {
       page: () => MyDetailScreen(),
       binding: BindingsBuilder(() {
         Get.lazyPut(() => MyDetailScreenController());
+      }),
+    ),
+    GetPage(
+      name: AppRoutes.changePassword,
+      page: () => const ChangePasswordScreen(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut(() => ChangePasswordScreenController());
       }),
     ),
     GetPage(

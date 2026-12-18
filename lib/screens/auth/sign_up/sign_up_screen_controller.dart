@@ -1,20 +1,18 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/common/services/snack_bar_service.dart';
 import 'package:ecommerce_app/common/utils/auth_guard.dart';
+import 'package:ecommerce_app/common/utils/form_validators.dart';
 import 'package:ecommerce_app/data/dio/error/api_exception.dart';
 import 'package:ecommerce_app/data/service/auth_service.dart';
 import 'package:ecommerce_app/data/service/cart_merge_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-/// Password strength level used for the hint under the password field.
-enum PasswordStrength { empty, weak, medium, strong }
+export 'package:ecommerce_app/common/utils/form_validators.dart'
+    show PasswordStrength;
 
 class SignUpScreenController extends GetxController {
-  static const int minPasswordLength = 8;
-
-  // Vietnamese mobile numbers: 0 or +84, then 3/5/7/8/9 and 8 more digits.
-  static final RegExp _phonePattern = RegExp(r'^(0|\+84)(3|5|7|8|9)\d{8}$');
+  static const int minPasswordLength = FormValidators.minPasswordLength;
 
   final AuthService _authService = Get.find<AuthService>();
 
@@ -64,29 +62,11 @@ class SignUpScreenController extends GetxController {
   }
 
   void _updateStrength() {
-    final value = passwordController.text;
-    if (value.isEmpty) {
-      strength.value = PasswordStrength.empty;
-      return;
-    }
-    var score = 0;
-    if (value.length >= minPasswordLength) score++;
-    if (RegExp(r'[a-z]').hasMatch(value) && RegExp(r'[A-Z]').hasMatch(value)) {
-      score++;
-    }
-    if (RegExp(r'\d').hasMatch(value)) score++;
-    if (RegExp(r'[^A-Za-z0-9]').hasMatch(value)) score++;
-    if (value.length < minPasswordLength || score <= 1) {
-      strength.value = PasswordStrength.weak;
-    } else if (score == 2 || score == 3) {
-      strength.value = PasswordStrength.medium;
-    } else {
-      strength.value = PasswordStrength.strong;
-    }
+    strength.value = FormValidators.passwordStrength(passwordController.text);
   }
 
   String get _normalizedPhone =>
-      phoneController.text.trim().replaceAll(RegExp(r'[\s.-]'), '');
+      FormValidators.normalizePhone(phoneController.text);
 
   bool _validate() {
     final name = nameController.text.trim();
@@ -100,7 +80,7 @@ class SignUpScreenController extends GetxController {
         : (GetUtils.isEmail(email) ? null : tr('auth.validation.emailInvalid'));
     phoneError.value = phone.isEmpty
         ? tr('auth.validation.phoneRequired')
-        : (_phonePattern.hasMatch(phone)
+        : (FormValidators.vnPhonePattern.hasMatch(phone)
               ? null
               : tr('auth.validation.phoneInvalid'));
     passwordError.value = password.isEmpty

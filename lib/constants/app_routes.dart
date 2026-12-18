@@ -27,6 +27,7 @@ class AppRoutes {
   static const String myOrders = '/myOrders';
   static const String orderDetail = '/orderDetail';
   static const String myDetail = '/myDetail';
+  static const String changePassword = '/changePassword';
   static const String addressBook = '/addressBook';
   static const String addAddress = '/addAddress';
   static const String provinceSelect = '/provinceSelect';

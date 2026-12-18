@@ -209,25 +209,13 @@ class CheckoutScreenController extends GetxController {
 
   void toggleItems() => itemsExpanded.toggle();
 
-  /// Opens the address form; the entered address is saved on the backend,
-  /// the list reloaded and the new address selected.
+  /// Opens the address form, which saves the address on the backend and
+  /// returns it; the list is reloaded and the new address selected.
   Future<void> addAddress() async {
-    final result = await Get.toNamed(AppRoutes.addAddress);
-    if (result is! UserAddressModel) return;
+    final saved = await Get.toNamed(AppRoutes.addAddress);
+    if (saved is! UserAddressModel) return;
     isSavingAddress.value = true;
     try {
-      final saved = await AddressService.addMyAddress(
-        UserAddressModel(
-          id: '',
-          recipientName: result.recipientName,
-          phone: result.phone,
-          line1: result.line1,
-          ward: result.ward,
-          district: result.district,
-          city: result.city,
-          isDefault: result.isDefault || addresses.isEmpty,
-        ),
-      );
       await reloadAddresses();
       final match = addresses.firstWhereOrNull((e) => e.id == saved.id);
       if (match == null) addresses.add(saved);

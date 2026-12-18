@@ -73,7 +73,7 @@ Base = gateway unless stated. Implemented in the UI today are the catalog rows; 
 | `rootProductCategories` / `productCategoryById` / `productCategories` / `productCategoriesByParent` | GET `product-categories/rootCategory`, `product-categories/{id}`, `product-categories`, `product-categories/byParent/{parentId}` | `ProductCategoryService` |
 | `articleByCategory` | GET `articles/by-category/{categoryId}` | `ArticleService` |
 | `auth*` | `api/v1/auth/register|login|refresh-token|guest-token|logout|forgot-password|verify-otp|reset-password` | `AuthSession` (guest-token, refresh-token); rest planned |
-| `userMe*` | `api/v1/users/me[/avatar|/password|/addresses[/{addressId}]]` | planned |
+| `userMe*` | `api/v1/users/me` GET/PUT `{fullName, phone}` (email never sent), `/avatar` PATCH `{avatarUrl}` (non-blank), `/password` PATCH `{currentPassword, newPassword}` (204; wrong current = 400 "Current password is invalid"), `/addresses` GET/POST, `/addresses/{addressId}` PUT/DELETE (`AddressRequest {recipientName, phone, line1, ward, district, city, defaultAddress}`) | used (`UserService`, `AddressService`, `AuthService.getMe`) |
 | `cart*` | `api/v1/cart[/items[/{itemId}]|/apply-voucher|/voucher|/select-shipping-address|/preview-checkout]` | cart/items/voucher in use (Phase 2); shipping address + preview planned (Phase 3) |
 | `orderCheckout` | POST `api/v1/orders/checkout` (`Idempotency-Key`) | `OrderService.checkout` (Phase 3) |
 | `orders` | GET `api/v1/orders` -> `List<OrderSummaryResponse {id, status, total, paymentStatus, shippingStatus}>` (no paging/date/items) | `OrderService.getOrders` (reversed = newest first) |

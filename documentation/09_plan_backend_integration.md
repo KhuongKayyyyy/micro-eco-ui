@@ -1,7 +1,20 @@
-# 09 - Plan: backend integration and missing screens (DRAFT, waiting for approval)
+# 09 - Plan: backend integration and missing screens
 
-Status: draft 2026-12-17. Nothing in this plan is implemented yet.
-Inputs: `micro-eco-be/docs/ai-context/*` (138 endpoints, 11 services behind `api-gateway` :8000), current UI code
+## Plan status: all phases done (2026-12-18)
+Phases 0-9 are implemented in code (Phase 5 last, 2026-12-18). Every phase still needs a build + emulator pass by the user.
+Remaining backend gaps collected from the findings sections below:
+- Cart: `PUT items/{id}` needs `quantity` even for `selected`; voucher discount not recomputed on cart changes; `inStock` is not real stock; locked cart / not found surface as 500; guest cart stays orphaned after login.
+- Checkout / payment: insufficient-stock SKUs only in the 409 message text; payment confirm does not update the order `paymentStatus`; fee estimate ignores provider/district; preview returns a placeholder address; no order note field; cart not cleared after checkout (UI does it).
+- Orders: list has no date/items/paging; detail has no timestamps, thumbnail or tracking code; `cancel` and `confirm-received` have no state checks; shipment is never created after checkout.
+- Search: `products/search` has no keyword; the search index is never filled (only internal index endpoints); `products/suggest` has no price.
+- Reviews: PENDING/REPORTED reviews are public; `verifiedPurchase` trusted from the client and `verify-purchase` checks reviews, not orders; vote/report have no dedupe and no reason; `rating-summary` counts REJECTED.
+- Compare: no max count / same-category check; unknown ids dropped silently, order not guaranteed.
+- PDP: `warrantyMonths` hard-coded to 12.
+- Account: `PUT users/me` accepts `email` without format validation (UI never sends it); avatar cannot be removed (`@NotBlank`); `changePassword` does not revoke refresh tokens although its API description says so, and enforces no password rule; addresses have no field validation and no address type; `PUT` cannot clear `defaultAddress`.
+- No user API for wishlist, user notifications, FAQ, saved cards, banners, installment (section 6).
+
+History: drafted 2026-12-17, approved with the decisions in section 7.
+
 (`lib/data/service/*`, `lib/screens/*`), CellphoneS mobile web (benchmark, see 07 and screenshots in `docs_assets/`).
 
 ## 1. Current gap (UI vs backend)
@@ -101,10 +114,18 @@ All rules from 06 apply: ASCII-only Dart, `tr()` keys in en.json + vi.json, toke
   - Timeline `at` is a `LocalDateTime` without zone; the UI shows it as local time.
   - Shipment creation is not triggered after checkout and the order exposes no tracking code, so the tracking sheet (`shipping/tracking/{code}`) is not built.
 
-### Phase 5 - Account
+### Phase 5 - Account (DONE 2026-12-18, not yet built/tested on device)
 - MyDetail: `GET/PUT users/me` (fullName, phone; email read-only), save button with validation; avatar `PATCH users/me/avatar` by URL (no image_picker package -> open question Q5).
 - **ChangePasswordScreen (new)**: current / new / confirm, `PATCH users/me/password`.
 - AddressBook + AddAddress: real CRUD; map picker result province -> `city`, ward -> `ward`, `district` = "" ; `defaultAddress`; edit (currently empty) + delete with confirm.
+- Done: `UserService` real (`getMe`, `updateMe`, `updateAvatar`, `changePassword`; mock `getUserDetail` + `UserDetail` model removed). Saves push the new profile into `AccountScreenController.profile` (Account header). `AddressService.updateMyAddress/deleteMyAddress` added, mock `getAddresses` removed. Shared `FormValidators` (`lib/common/utils/form_validators.dart`: VN phone, http(s) URL, password strength) and `PasswordStrengthHint` (`auth_widgets.dart`) reused by Sign up and Change password. New route `/changePassword`. Account menu has "Change password" (behind `requireLogin()`); Payment methods, Notification settings, FAQs, Help center unchanged (still mock). Keys under `account.*`, `myDetail.*`, `changePassword.*`, `addressBook.*`.
+- `AddAddressScreen` saves on the backend itself (POST, or PUT in edit mode with the `UserAddressModel` argument) and returns the saved model with `Get.back(result:)`; the checkout `addAddress()` no longer posts, it only reloads and selects. Address type (home/office) and the non-functional quick-paste card were dropped (BE has no field).
+- BE findings (userService `UserController`, `UserService`):
+  - `UserMeResponse` = `{id, email, fullName, phone, avatarUrl, status, addresses[]}`; no date of birth / gender (removed from the UI).
+  - `UpdateMeRequest {email, fullName, phone}` has no validation; null fields are skipped; `email` is accepted (409 if taken) but not format-checked. The UI never sends it.
+  - `PATCH avatar` needs a non-blank `avatarUrl` (`@NotBlank`), so "Remove avatar" is not possible; no URL validation on the BE.
+  - `PATCH password`: wrong current -> 400 `VALIDATION_ERROR` "Current password is invalid" (mapped to `changePassword.error.wrongCurrent`, inline). No password rule on the BE. The Swagger text says refresh tokens are revoked but the code does not revoke them; the user stays signed in.
+  - Addresses: `AddressRequest` has no validation. POST: first address is always default; `defaultAddress=true` clears the others. PUT: partial (null skipped); only `true` changes the flag, `false` never clears it (UI locks the switch on the current default). DELETE of the default promotes the first remaining address; the UI reloads after every write.
 
 ### Phase 6 - Search (CellphoneS overlay) (DONE 2026-12-18)
 - Home/Search search bar opens `SearchOverlayScreen` (new route `/search`): input with 300 ms debounce;
