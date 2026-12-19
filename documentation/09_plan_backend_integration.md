@@ -3,23 +3,57 @@
 ## Plan status: all phases done (2026-12-18)
 Phases 0-9 are implemented in code (Phase 5 last, 2026-12-18). Every phase still needs a build + emulator pass by the user.
 
-### Contract update (2026-12-18): resolved backend gaps, UI updated
-The micro-eco-be rollout of 2026-12-18 closed most gaps; the UI now follows the new contract (code done, not yet built or run on a device):
-- Cart: `PUT items/{id}` quantity optional; voucher recomputed on every write (UI no longer re-applies it); live `availableQuantity`/`inStock` (cart shows "Only n left" and caps the stepper); `CART_LOCKED` 409 mapped to `error.cartLocked`; guest cart merged by `cart/merge-from-guest` (USER) after sign-in.
-- Checkout / payment: 409 `INSUFFICIENT_RESOURCE` details `[{sku, requested, available}]` shown per line; payment confirm sets `paymentStatus` PAID (FAILED on error, shown on the success screen); fee and ETA per provider (GHN/GHTK/VNP) and urban district, shown on each provider tile; `note` (max 500) and `shippingProvider` sent at checkout; backend clears purchased cart lines (UI DELETE loop removed).
-- Orders: list newest first with `createdAt`, `itemCount`, `firstItem` (card shows date, thumbnail, name, "+n products"); detail has `note`, `trackingCode`, `shippingProvider`, `createdAt`/`updatedAt`, item `thumbnail`/`variantLabel`; COD creates the shipment at checkout; tracking sheet (`shipping/tracking/{code}`) built; cancel / confirm-received state checks return 409 `INVALID_ORDER_STATE` (mapped, detail reloads).
-- Search: `products/search?keyword=` (accent-insensitive) is the main results path with server sort/paging; client catalog match kept only as a fallback when that call fails; `products/suggest` returns price/listPrice/sku (catalog price lookup removed).
-- Reviews: published at once (APPROVED); `verifiedPurchase` decided by the server; one review per user per product (409 -> "You already reviewed this product"); content empty or 15-2000; `authorName` shown; vote/report once per user; report body `{reason: SPAM|OFFENSIVE|INCORRECT|OTHER}`; public list APPROVED only.
-- Compare: 2-3 ids of the same root category (400 -> `compare.errorCategory`), id order kept, unknown id 404 (removed from the tray, then reload); `categoryId` and `listPrice` returned and backfilled into the tray.
-- PDP: warranty read from attributes.
-- Account: avatar removable (`DELETE users/me/avatar`); password rule 8+ chars with a letter and a digit (sign up, reset, change); change password revokes refresh tokens (UI signs out and opens Sign in); address `type` HOME/OFFICE/OTHER restored; create validates recipient, VN phone, line1, city; the default flag cannot be cleared on the default address (switch stays locked); `PUT users/me` validates email/phone.
+### Backend changes (2026-12-18)
+Groups A-G of the backend were implemented and verified end to end through the gateway (55/55 checks). Contracts below are taken from the backend code. "Breaking" = old client behaviour now fails or misbehaves; "additive" = new field/endpoint/option, old clients keep working. The "App change" lines are what the Flutter app must do; the code of the previous update already follows most of them, but nothing here has been built or run on a device.
 
-Still open:
-- `cart/preview-checkout` `shippingFee` is still a fixed mock; the UI shows the per-provider estimate instead.
-- No user API for wishlist, user notifications, FAQ, saved cards, banners, installment (section 6).
-- The legacy guest-cart / merge-to-user endpoint still exists next to `merge-from-guest`.
-- Reviews list loads the full list (server `rating`/`withImages`/`paged` filters exist but the UI filters locally so the summary and chip counts stay exact).
-- Not verified on a device: all of the above.
+**Cart**
+- `PUT /api/v1/cart/items/{itemId}`: `quantity` and `selected` are both optional, at least one is required (else 400), `quantity < 1` -> 400. Sending only `selected` leaves quantity and price untouched. [Breaking for clients that sent a full body on every toggle only if they rely on a 400; otherwise additive.] App change: send only `{selected}` when toggling a line and only `{quantity}` when changing the stepper.
+- Voucher is recomputed by the server on add/update/remove/clear/apply/merge (`SAVE*` = 10% of the selected subtotal, `WELCOME*` = 50000, capped at the subtotal; `subtotal` counts selected lines only). [Breaking: a client that re-applies the voucher after each change now double-handles it.] App change: stop re-applying the voucher client side; read `voucherCode`, `voucherDiscount`, `total` from every cart response.
+- Cart items carry `availableQuantity` and `inStock` (null when inventory is down). [Additive.] App change: show "Only n left", cap the stepper, block checkout of `inStock == false` lines; treat null as unknown.
+- `POST /api/v1/cart/merge-from-guest` body `{guestId}` (`GUEST_...`), USER token required (GUEST gets 403), idempotent, returns the user cart; 409 when the cart is locked. [Additive; replaces the client-side `CartMergeHelper` re-add loop.] App change: after sign-in/up call it once with the stored guest id, then drop the guest id; do not re-add items one by one. The legacy `guest-cart/merge-to-user` still exists.
+- `preview-checkout`: `shippingAddress` is now an object `{addressId, fullName, phone, fullAddress, line1, ward, district, city}` (null when none selected). [Additive.] App change: render it directly instead of looking the address up.
+- Errors: cart business errors are now 400/404/409 (no longer 500); 409 `CART_LOCKED` when a checkout holds the cart. App change: map by `error.code`.
+
+**Checkout and payment**
+- 409 `INSUFFICIENT_RESOURCE` has `details:[{sku, requested, available}]` in the error envelope. [Additive; replaces message parsing.] App change: read `details[]` to mark each line and offer "reduce to available"; never parse `message`.
+- Checkout body accepts `note` (max 500) and `shippingProvider` (GHN, GHTK, VNP; default GHN; unknown values are not rejected). Duplicate SKUs, SKU of another product or without price -> 400. `unitPrice` / `productName` are ignored. [Additive.] App change: send the note and the provider selected on the shipping step.
+- The server removes the purchased lines from the cart after checkout (best effort) and creates the shipment at once for COD. [Breaking for the old UI DELETE loop, which is now redundant.] App change: remove the client cart-delete loop; refresh the cart after checkout.
+- `POST /payments/intents/{id}/confirm` now sets the order to PAID (reservation confirmed, shipment created for non-COD); repeat confirm is idempotent; order-service outage -> 502 (retry is safe); canceled intent -> 409. [Behaviour change.] App change: after confirm, reload the order and show `paymentStatus`; on 502 offer retry.
+- `GET /shipping/fee-estimate?weight&province&district&providerCode` honours the provider: GHN 25000 + 1500/kg (2 days), GHTK 20000 + 1200/kg (4 days), VNP 35000 + 2000/kg (1 day), plus a location fee (0 urban Hanoi/HCMC, 5000 other places in those cities, 12000 other provinces); unknown provider -> 400; response `{shippingFee, currency, estimatedDays, providerCode, baseFee, weightFee, locationFee}`. `GET /shipping/providers` lists `{code, serviceLevel, name}`. [Additive.] App change: call it per provider and district and show fee/ETA on each tile.
+
+**Orders**
+- `GET /orders` stays a plain list (newest first) unless `paged=true&page&size` (size 1-100), which returns `{content, page, size, totalElements, totalPages}`. Summary items add `createdAt`, `itemCount` (units), `firstItem{productId, sku, productName, thumbnail}`. [Additive.] App change: use `paged=true` with infinite scroll and render the card from `firstItem` and `itemCount` ("+n products").
+- Detail adds `note`, `trackingCode`, `shippingProvider`, `createdAt`, `updatedAt`, item `thumbnail` and `variantLabel`. [Additive.] App change: show the tracking code (copy + open `GET /shipping/tracking/{code}` sheet) and the variant label per item.
+- `cancel` is allowed only from PENDING_PAYMENT or PAID; `confirm-received` only from SHIPPING; otherwise 409 `INVALID_ORDER_STATE`. [Breaking: these used to succeed from any state.] App change: show actions only for those states and, on 409, reload the order instead of showing a generic error.
+
+**Search, catalog, compare**
+- `GET /products/search?keyword=` is accent- and case-insensitive; filters/sort/paging as before. [Additive.] App change: use it for results instead of matching tokens client side (keep the old match only as an offline fallback).
+- `GET /products/suggest` items add `price`, `listPrice`, `sku`. [Additive.] App change: show prices from the suggestion; drop the extra catalog price lookup.
+- `GET /products/compare?ids=`: 2-3 distinct ids (else 400), unknown id 404, same `categoryId` required (400), result in the order of `ids`, items include `categoryId`, `listPrice`. [Breaking: previously accepted any count/mix.] App change: enforce 2-3 same-category products in the tray, map 400/404 to messages, remove a 404 id and retry.
+- PDP `warrantyMonths` comes from the attributes (default 12). [Additive.] App change: show it as is.
+
+**Reviews**
+- `POST /reviews` publishes at once (APPROVED); `verifiedPurchase` is computed by the server and any client value is ignored; one review per user and product (409); rating 1-5, content empty or 15-2000, up to 5 http(s) images. [Breaking: duplicates now 409; pending state is gone.] App change: do not send `verifiedPurchase`; validate locally; map 409 to "You already reviewed this product".
+- `GET /products/{id}/reviews`: plain list by default; `paged=true&page&size` -> `{items, page, size, totalElements, totalPages, hasNext}`; filters `rating`, `withImages`; items include `authorName`; the caller's own non-approved reviews appear only when a token is sent. [Additive.] App change: use paging and server filters when the list is long (the current UI filters locally to keep chip counts exact); show `authorName`.
+- `vote-helpful` and `report` are once per user (idempotent 200); `report` body `{reason: SPAM|OFFENSIVE|INCORRECT|OTHER, text <= 500}`, 3 distinct reports hide the review. [Additive.] App change: send a reason from the report sheet; disable the buttons after use.
+- `rating-summary` counts approved reviews only and adds `breakdown{5..1}`. [Additive.] App change: use `breakdown` for the star bars.
+
+**Account**
+- `PUT /users/me` validates email and VN phone (400 with `fieldErrors`). `DELETE /users/me/avatar` (204) removes the avatar; `PATCH` avatar needs an http(s) URL. [Additive.] App change: show field errors; add "Remove photo".
+- `PATCH /users/me/password`: new password 8+ chars with a letter and a digit; success revokes ALL refresh tokens. [Breaking: the session cannot be refreshed afterwards.] App change: sign the user out and open Sign in after a successful change. (`reset-password` has no server rule yet; keep the client rule.)
+- Addresses: `type` HOME/OFFICE/OTHER (default HOME); create requires recipient, VN phone, line1, city; first address or `defaultAddress=true` becomes the single default; `defaultAddress=false` on the default -> 400 (it used to be ignored). [Breaking for the unset-default case.] App change: send `type`; lock the default switch on the current default; set another address as default instead.
+
+### Still open on the backend
+- Nothing moves orders to SHIPPING automatically (no shipping webhook -> order status), so DELIVERED/confirm-received depends on manual status calls.
+- `cart/preview-checkout` `shippingFee` is still the fixed 30000 mock; use the per-provider `fee-estimate` for the display.
+- No unique Mongo index for one review per user and product (the 409 is a plain existence check).
+- `reindex-search` does not delete stale search documents.
+- The crawled data has no warranty attribute, so `warrantyMonths` is always 12.
+- `reset-password` has no strength rule.
+- The gateway sets `X-User-Id` only when a token is sent, so anonymous callers of the public review list never see own reviews.
+- Payment is recorded as PAID directly on confirm (simulated gateway).
+- No user API for wishlist, user notifications, FAQ, saved cards, banners, installment (section 6); the legacy `guest-cart/merge-to-user` endpoint still exists.
+- Not verified on a device: all app changes above.
 
 History: drafted 2026-12-17, approved with the decisions in section 7.
 
