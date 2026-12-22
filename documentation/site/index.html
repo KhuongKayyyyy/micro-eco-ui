@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Micro Eco - Flutter commerce app on microservices</title>
+<meta name="description" content="Micro Eco: a Flutter e-commerce app (GetX + Dio) on a Spring Boot microservice backend behind an API gateway.">
+<style>
+:root{
+  --bg:#07080c; --bg2:#0e1018; --fg:#f4f5f8; --muted:#9aa0b0; --line:rgba(255,255,255,.09);
+  --red:#e5202e; --red2:#ff5a5f; --violet:#7b5cff; --cyan:#22d3ee;
+  --radius:22px; --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{width:min(1180px,92vw);margin:0 auto}
+
+/* animated aurora background */
+.aurora{position:fixed;inset:-20vmax;z-index:-2;filter:blur(80px) saturate(140%);opacity:.55;pointer-events:none}
+.aurora i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;mix-blend-mode:screen;animation:drift 22s var(--ease) infinite alternate}
+.aurora i:nth-child(1){background:radial-gradient(circle,var(--red) 0,transparent 60%);left:5%;top:0}
+.aurora i:nth-child(2){background:radial-gradient(circle,var(--violet) 0,transparent 60%);right:0;top:20%;animation-duration:28s;animation-delay:-6s}
+.aurora i:nth-child(3){background:radial-gradient(circle,var(--cyan) 0,transparent 62%);left:30%;bottom:-10%;animation-duration:34s;animation-delay:-12s;opacity:.6}
+@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(8vmax,-6vmax,0) scale(1.15)}100%{transform:translate3d(-6vmax,7vmax,0) scale(.95)}}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:20;transition:background .4s var(--ease),border-color .4s}
+nav.solid{background:rgba(7,8,12,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{font-weight:800;letter-spacing:-.02em;font-size:20px;display:flex;gap:10px;align-items:center}
+.logo b{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--red),var(--violet));display:inline-block;box-shadow:0 0 24px rgba(229,32,46,.6)}
+nav ul{display:flex;gap:28px;list-style:none;font-size:14px;color:var(--muted)}
+nav ul a:hover{color:var(--fg)}
+@media (max-width:760px){nav ul{display:none}}
+
+/* hero */
+.hero{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:40px;padding-top:90px}
+.hero>*{min-width:0}
+@media (max-width:900px){.hero{grid-template-columns:1fr;text-align:center;padding-top:120px}}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);border:1px solid var(--line);padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.03)}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red2);box-shadow:0 0 10px var(--red2);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.3}}
+h1{font-size:clamp(42px,7vw,92px);line-height:.98;letter-spacing:-.045em;font-weight:800;margin:22px 0 20px}
+h1 .grad{background:linear-gradient(100deg,#fff 0%,var(--red2) 40%,var(--violet) 70%,var(--cyan) 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:560px}
+@media (max-width:900px){.lead{margin:0 auto}}
+.cta{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+@media (max-width:900px){.cta{justify-content:center}}
+.btn{padding:14px 22px;border-radius:14px;font-weight:600;font-size:15px;transition:transform .3s var(--ease),box-shadow .3s}
+.btn.p{background:var(--fg);color:#0a0a0a}
+.btn.p:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(255,255,255,.18)}
+.btn.g{border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.btn.g:hover{transform:translateY(-2px);background:rgba(255,255,255,.08)}
+
+.stage{position:relative;height:640px;perspective:1400px}
+@media (max-width:900px){.stage{height:560px;overflow:hidden}}
+.phone{position:absolute;width:270px;aspect-ratio:1344/2992;border-radius:38px;padding:9px;background:linear-gradient(145deg,#2a2d38,#0b0c10);box-shadow:0 40px 90px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .2s linear;will-change:transform}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:30px;background:#fff}
+.phone.a{left:50%;top:40px;margin-left:-135px;z-index:3}
+.phone.b{left:50%;top:110px;margin-left:-300px;z-index:2;transform:rotate(-9deg) scale(.86);opacity:.9}
+.phone.c{left:50%;top:110px;margin-left:30px;z-index:2;transform:rotate(9deg) scale(.86);opacity:.9}
+.float{animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -14px}}
+
+/* sections */
+section{padding:120px 0}
+.kicker{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--red2);font-weight:700}
+h2{font-size:clamp(32px,4.6vw,58px);line-height:1.04;letter-spacing:-.035em;margin:14px 0 18px;font-weight:800}
+.sub{color:var(--muted);max-width:640px;font-size:18px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(40px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}
+
+/* marquee */
+.marquee{border-block:1px solid var(--line);overflow:hidden;padding:22px 0;background:rgba(255,255,255,.015)}
+.track{display:flex;gap:56px;width:max-content;animation:scroll 38s linear infinite;color:var(--muted);font-weight:600;font-size:18px;white-space:nowrap}
+.track span::before{content:"\2726";margin-right:56px;color:var(--red2)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* features grid */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{position:relative;padding:28px;border-radius:var(--radius);border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));overflow:hidden;transition:transform .5s var(--ease),border-color .4s}
+.card:hover{transform:translateY(-6px);border-color:rgba(255,255,255,.2)}
+.card::after{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(255,90,95,.16),transparent 45%);opacity:0;transition:opacity .4s;pointer-events:none}
+.card:hover::after{opacity:1}
+.card h3{font-size:20px;margin:14px 0 8px;letter-spacing:-.01em}
+.card p{color:var(--muted);font-size:15px}
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+
+/* horizontal scroll gallery (pinned) */
+.pin{height:420vh;position:relative}
+.sticky{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.rail{display:flex;gap:28px;padding:0 6vw;will-change:transform}
+.shot{flex:0 0 auto;width:250px}
+.shot .phone{position:relative;width:250px;left:auto;top:auto;margin:0}
+.shot figcaption{margin-top:16px;font-size:14px;color:var(--muted);text-align:center}
+.shot figcaption b{display:block;color:var(--fg);font-size:15px}
+.progress{height:2px;background:var(--line);margin:40px 6vw 0;border-radius:2px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--violet),var(--cyan))}
+
+/* architecture */
+.arch{margin-top:56px;display:grid;grid-template-columns:1fr auto 1fr auto 2fr;align-items:center;gap:18px}
+@media (max-width:900px){.arch{grid-template-columns:1fr}}
+.node{border:1px solid var(--line);border-radius:18px;padding:20px;background:rgba(255,255,255,.03);text-align:center}
+.node small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.arrow{height:2px;width:60px;background:linear-gradient(90deg,transparent,var(--red2),transparent);background-size:200% 100%;animation:flow 1.6s linear infinite}
+@media (max-width:900px){.arrow{width:2px;height:40px;margin:0 auto;background:linear-gradient(180deg,transparent,var(--red2),transparent);background-size:100% 200%}}
+@keyframes flow{to{background-position:-200% 0}}
+.svcs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.svc{font-size:13px;padding:10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.025);text-align:center}
+.svc em{display:block;font-style:normal;color:var(--muted);font-size:11px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:56px}
+@media (max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{padding:26px;border-radius:var(--radius);border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.stat b{font-size:46px;letter-spacing:-.04em;display:block;line-height:1}
+.stat span{color:var(--muted);font-size:14px}
+
+/* run */
+pre{margin-top:34px;background:#0b0d14;border:1px solid var(--line);border-radius:18px;padding:24px;overflow:auto;font:14px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;color:#d6d9e2}
+pre .c{color:#6b7280}
+
+footer{padding:60px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+  .pin{height:auto}.sticky{position:relative;height:auto;padding:40px 0}
+  .rail{overflow-x:auto;transform:none!important}
+}
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i></div>
+<div class="grain"></div>
+
+<nav id="nav"><div class="wrap">
+  <a class="logo" href="#top"><b></b>Micro Eco</a>
+  <ul><li><a href="#features">Features</a></li><li><a href="#screens">Screens</a></li><li><a href="#architecture">Architecture</a></li><li><a href="#run">Run it</a></li></ul>
+</div></nav>
+
+<header class="wrap hero" id="top">
+  <div>
+    <span class="eyebrow rv">Flutter &middot; GetX &middot; Spring Boot microservices</span>
+    <h1 class="rv d1">Shopping that<br><span class="grad">moves with you.</span></h1>
+    <p class="lead rv d2">Micro Eco is a CellphoneS-inspired commerce app: real catalog, search with suggestions, product compare, reviews, cart, checkout and order tracking &mdash; all served by nine services behind one API gateway.</p>
+    <div class="cta rv d3">
+      <a class="btn p" href="#screens">See the screens</a>
+      <a class="btn g" href="https://github.com/KhuongKayyyyy/micro-eco-ui">GitHub repo</a>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <div class="phone b" data-depth="-0.04"><img src="../docs_assets/screenshots/12_pdp_top.png" alt="Product detail screen"></div>
+    <div class="phone c" data-depth="0.05"><img src="../docs_assets/screenshots/06_search_suggest.png" alt="Search suggestions"></div>
+    <div class="phone a float" data-depth="0.02"><img src="../docs_assets/screenshots/02_home.png" alt="Home screen"></div>
+  </div>
+</header>
+
+<div class="marquee"><div class="track" id="track">
+  <span>Guest &amp; user JWT</span><span>Live stock per SKU</span><span>Search suggestions</span><span>Compare up to 3</span><span>Verified reviews</span><span>Voucher &amp; shipping fee</span><span>Idempotent checkout</span><span>COD &amp; online payment</span><span>Order timeline</span><span>Vietnamese &amp; English</span>
+</div></div>
+
+<section id="features"><div class="wrap">
+  <p class="kicker rv">What it does</p>
+  <h2 class="rv d1">Everything a phone store needs,<br>end to end.</h2>
+  <p class="sub rv d2">Every screen talks to the real backend through the gateway. No mock data in the main flows.</p>
+  <div class="grid">
+    <div class="card rv"><div class="ico">&#128269;</div><h3>Search that guesses well</h3><p>Trending keywords, category shortcuts, server suggestions with prices, recent searches and sortable results.</p></div>
+    <div class="card rv d1"><div class="ico">&#128241;</div><h3>Rich product pages</h3><p>Per-variant price and stock, colour and storage pickers, warranty, grouped specs, video and jump tabs.</p></div>
+    <div class="card rv d2"><div class="ico">&#9878;&#65039;</div><h3>Side-by-side compare</h3><p>Pick up to three products of one category from a floating tray and compare every spec row.</p></div>
+    <div class="card rv"><div class="ico">&#11088;</div><h3>Reviews from buyers</h3><p>Rating histogram, star filters, helpful votes, reports and a write-review flow gated by purchase.</p></div>
+    <div class="card rv d1"><div class="ico">&#128722;</div><h3>Cart to checkout</h3><p>Guest cart merges on sign-in, voucher, stock caps, address book, provider fee and ETA, COD or online pay.</p></div>
+    <div class="card rv d2"><div class="ico">&#128230;</div><h3>Orders you can follow</h3><p>Status tabs, order detail with timeline, shipment tracking, cancel and buy again.</p></div>
+  </div>
+</div></section>
+
+<section class="pin" id="screens">
+  <div class="sticky">
+    <div class="wrap">
+      <p class="kicker">Real device captures</p>
+      <h2 style="margin-bottom:40px">Scroll through the app.</h2>
+    </div>
+    <div class="rail" id="rail"></div>
+    <div class="progress"><i id="bar"></i></div>
+  </div>
+</section>
+
+<section id="architecture"><div class="wrap">
+  <p class="kicker rv">Architecture</p>
+  <h2 class="rv d1">One gateway. Nine services.</h2>
+  <p class="sub rv d2">The app only knows the gateway on port 8000. Each service owns its MongoDB data; Redis backs cart locks and caching.</p>
+  <div class="arch rv d2">
+    <div class="node"><b>Flutter app</b><small>GetX &middot; Dio &middot; easy_localization</small></div>
+    <div class="arrow"></div>
+    <div class="node"><b>API gateway</b><small>:8000 &middot; JWT &middot; routing</small></div>
+    <div class="arrow"></div>
+    <div class="svcs">
+      <div class="svc">product<em>:8080</em></div><div class="svc">cart<em>:8081</em></div><div class="svc">inventory<em>:8082</em></div>
+      <div class="svc">order<em>:8083</em></div><div class="svc">payment<em>:8084</em></div><div class="svc">shipping<em>:8085</em></div>
+      <div class="svc">user<em>:8086</em></div><div class="svc">review<em>:8087</em></div><div class="svc">search<em>:8088</em></div>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat rv"><b data-count="2293">0</b><span>products in the local catalog</span></div>
+    <div class="stat rv d1"><b data-count="9">0</b><span>backend services</span></div>
+    <div class="stat rv d2"><b data-count="663">0</b><span>translation keys, en + vi</span></div>
+    <div class="stat rv d3"><b data-count="64">0</b><span>unit tests passing</span></div>
+  </div>
+</div></section>
+
+<section id="run"><div class="wrap">
+  <p class="kicker rv">Run it</p>
+  <h2 class="rv d1">Up in four commands.</h2>
+<pre class="rv d2"><span class="c"># 1. backend (micro-eco-be): Redis + services, local Mongo</span>
+docker start micro-eco-redis
+set MONGO_URI=mongodb://localhost:27017 &amp;&amp; mvn spring-boot:run   <span class="c"># in each service + api-gateway</span>
+
+<span class="c"># 2. app (.env)</span>
+API_GATEWAY_BASE_URL=http://localhost:8000/
+
+<span class="c"># 3. device</span>
+adb reverse tcp:8000 tcp:8000
+flutter run</pre>
+</div></section>
+
+<footer><div class="wrap">Micro Eco &middot; Flutter app <a href="https://github.com/KhuongKayyyyy/micro-eco-ui">micro-eco-ui</a> &middot; screenshots captured on an Android emulator against the local backend.</div></footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var base = '../docs_assets/screenshots/';
+  var shots = [
+    ['02_home','Home','Category chips and live rails'],
+    ['06_search_suggest','Search','Server suggestions with prices'],
+    ['07_search_results','Results','Sort by price, newest, popular'],
+    ['09_product_list','Product list','Brands and usage needs'],
+    ['11_filter_sheet','Filters','Price range, chips, apply'],
+    ['12_pdp_top','Product detail','Variant price and stock'],
+    ['13_pdp_variants','Specs','Grouped technical table'],
+    ['16_reviews','Reviews','Histogram and star filters'],
+    ['18_compare','Compare','Up to three products'],
+    ['44_cart','Cart','Select, stepper, voucher'],
+    ['45_checkout_step1','Checkout','Address, provider fee and ETA'],
+    ['47_checkout_step2','Payment','Voucher, COD or online'],
+    ['49_order_success','Order placed','Confirmation'],
+    ['32_orders','Orders','Status tabs'],
+    ['34_order_detail','Order detail','Timeline and totals'],
+    ['27_account_user','Account','Profile and shortcuts'],
+    ['29_address_book','Address book','Default and types'],
+    ['24_sign_in','Sign in','Email and password'],
+    ['21_tab_favorites','Favorites','Saved products']
+  ];
+  var rail = document.getElementById('rail');
+  shots.forEach(function(s){
+    var f = document.createElement('figure'); f.className = 'shot';
+    f.innerHTML = '<div class="phone"><img loading="lazy" alt="' + s[1] + '" src="' + base + s[0] + '.png"></div><figcaption><b>' + s[1] + '</b>' + s[2] + '</figcaption>';
+    f.querySelector('img').onerror = function(){ f.remove(); };
+    rail.appendChild(f);
+  });
+  var track = document.getElementById('track'); track.innerHTML += track.innerHTML;
+
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); count(e.target); } }); }, {threshold:.15});
+  document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+
+  function count(el){
+    var b = el.querySelector('[data-count]'); if(!b) return;
+    var to = +b.dataset.count; if(reduce){ b.textContent = to.toLocaleString('en'); return; }
+    var t0 = performance.now();
+    (function step(t){ var p = Math.min(1,(t-t0)/1400); p = 1-Math.pow(1-p,3); b.textContent = Math.round(to*p).toLocaleString('en'); if(p<1) requestAnimationFrame(step); })(t0);
+  }
+
+  document.querySelectorAll('.card').forEach(function(c){
+    c.addEventListener('pointermove', function(e){ var r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX-r.left)+'px'); c.style.setProperty('--my', (e.clientY-r.top)+'px'); });
+  });
+
+  var nav = document.getElementById('nav'), pin = document.querySelector('.pin'), bar = document.getElementById('bar');
+  var phones = document.querySelectorAll('#stage .phone');
+  var mx = 0, my = 0;
+  window.addEventListener('pointermove', function(e){ mx = e.clientX/innerWidth-.5; my = e.clientY/innerHeight-.5; }, {passive:true});
+
+  function frame(){
+    var y = scrollY;
+    nav.classList.toggle('solid', y > 40);
+    if(!reduce){
+      phones.forEach(function(p, i){
+        var d = parseFloat(p.dataset.depth);
+        var base = i === 0 ? 'rotate(-9deg) scale(.86)' : i === 1 ? 'rotate(9deg) scale(.86)' : '';
+        p.style.transform = base + ' translate3d(' + (mx*d*900) + 'px,' + (y*d*-4 + my*d*600) + 'px,0) rotateY(' + (mx*8) + 'deg) rotateX(' + (-my*8) + 'deg)';
+      });
+      var r = pin.getBoundingClientRect();
+      var total = pin.offsetHeight - innerHeight;
+      var p = Math.min(1, Math.max(0, -r.top / total));
+      var max = rail.scrollWidth - innerWidth;
+      rail.style.transform = 'translate3d(' + (-p*max) + 'px,0,0)';
+      bar.style.width = (p*100) + '%';
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
