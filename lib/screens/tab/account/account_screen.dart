@@ -51,6 +51,7 @@ class AccountScreen extends BaseScreen<AccountScreenController> {
           AppFeatureItem(
             title: context.tr('account.myReviews'),
             icon: Icons.reviews_outlined,
+            onTap: () => controller.goToMyReviews(),
           ),
           AppFeatureItem(
             title: context.tr('account.paymentMethods'),

@@ -139,6 +139,7 @@
         "addressBook": "Sổ địa chỉ",
         "changePassword": "Đổi mật khẩu",
         "myReviews": "Đánh giá của tôi",
+        "myReviewsComingSoon": "Lịch sử đánh giá sẽ sớm có. Bạn vẫn có thể đánh giá sản phẩm ở trang chi tiết sản phẩm.",
         "paymentMethods": "Phương thức thanh toán",
         "notifications": "Thông báo",
         "helpCenter": "Trung tâm trợ giúp",
@@ -278,7 +279,9 @@
     },
     "customerService": {
         "title": "Chăm sóc khách hàng",
-        "call": "Gọi hỗ trợ"
+        "call": "Gọi hỗ trợ",
+        "inputHint": "Nhập tin nhắn...",
+        "send": "Gửi tin nhắn"
     },
     "cart": {
         "title": "Giỏ hàng của tôi",

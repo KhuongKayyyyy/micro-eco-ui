@@ -69,10 +69,11 @@ Captured on an Android emulator (Pixel, Android 17) against the local backend. A
 | <img src="documentation/docs_assets/screenshots/27_account_user.png" width="200"> | <img src="documentation/docs_assets/screenshots/28_my_detail.png" width="200"> | <img src="documentation/docs_assets/screenshots/29_address_book.png" width="200"> | <img src="documentation/docs_assets/screenshots/30_add_address.png" width="200"> |
 | **Change password** | **Favorites** | **Payment methods** | **Notification settings** |
 | <img src="documentation/docs_assets/screenshots/31_change_password.png" width="200"> | <img src="documentation/docs_assets/screenshots/21_tab_favorites.png" width="200"> | <img src="documentation/docs_assets/screenshots/38_payment_methods.png" width="200"> | <img src="documentation/docs_assets/screenshots/39_notifications.png" width="200"> |
-| **Help center** | **FAQ** | | |
-| <img src="documentation/docs_assets/screenshots/40_help.png" width="200"> | <img src="documentation/docs_assets/screenshots/41_faq.png" width="200"> | | |
+| **Help center** | **FAQ** | **Customer service** | **Chat message sent** |
+| <img src="documentation/docs_assets/screenshots/40_help.png" width="200"> | <img src="documentation/docs_assets/screenshots/41_faq.png" width="200"> | <img src="documentation/docs_assets/screenshots/42_customer_service.png" width="200"> | <img src="documentation/docs_assets/screenshots/42b_customer_service_sent.png" width="200"> |
 
-Favorites, payment methods, notification settings, help and FAQ still use local mock data (no backend API yet).
+Favorites, payment methods, notification settings, help, FAQ and the customer service chat still use local mock data
+(no backend API yet). "My reviews" shows a coming-soon message: the backend has no reviews-by-user endpoint.
 
 ## Run locally
 

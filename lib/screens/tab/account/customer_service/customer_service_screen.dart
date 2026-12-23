@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:ecommerce_app/components/base/base_screen.dart';
 import 'package:ecommerce_app/components/general/app_text.dart';
 import 'package:ecommerce_app/constants/app_color.dart';
+import 'package:ecommerce_app/constants/app_design_tokens.dart';
 import 'package:ecommerce_app/screens/tab/account/customer_service/customer_service_screen_controller.dart';
 import 'package:flutter_chat_core/flutter_chat_core.dart';
 import 'package:flutter_chat_ui/flutter_chat_ui.dart';
@@ -63,64 +64,151 @@ class CustomerServiceScreen
 
   @override
   Widget buildBody(BuildContext context) {
-    return Chat(
-      currentUserId: controller.me.id,
-      resolveUser: controller.resolveUser,
-      chatController: controller.chatController,
-      theme: _chatTheme(),
-      onMessageSend: controller.onSend,
-      builders: Builders(
-        composerBuilder: (context) => Composer(
-          handleSafeArea: true,
-          backgroundColor: Colors.white,
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-          gap: 10,
-          hintText: 'Write your message...',
-          hintColor: AppColors.gray400,
-          textColor: AppColors.gray900,
-          inputFillColor: AppColors.white,
-          // inputBorder removed: flutter_chat_ui now expects the material_ui
-          // InputBorder type, which is not a direct dependency of this app.
-          attachmentIcon: Icon(
-            Icons.image_outlined,
-            color: AppColors.gray500,
-            size: 22,
-          ),
-          sendIcon: Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: AppColors.gray900,
-              borderRadius: BorderRadius.circular(12),
+    return Column(
+      children: [
+        Expanded(
+          child: Chat(
+            currentUserId: controller.me.id,
+            resolveUser: controller.resolveUser,
+            chatController: controller.chatController,
+            theme: _chatTheme(),
+            onMessageSend: controller.onSend,
+            builders: Builders(
+              // The package Composer builds its TextField from the material_ui
+              // package, which cannot see this app's Material ancestor and
+              // throws "No Material widget found". Use an app composer below
+              // the chat instead.
+              composerBuilder: (context) => const SizedBox.shrink(),
+              systemMessageBuilder:
+                  (
+                    context,
+                    message,
+                    index, {
+                    required isSentByMe,
+                    groupStatus,
+                  }) {
+                    return Center(
+                      child: Container(
+                        margin: const EdgeInsets.only(top: 8, bottom: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.gray100,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: AppColors.gray200),
+                        ),
+                        child: AppText(
+                          text: message.text,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.gray600,
+                        ),
+                      ),
+                    );
+                  },
             ),
-            child: const Icon(Icons.mic_none_rounded, color: Colors.white),
           ),
-          sendButtonVisibilityMode: SendButtonVisibilityMode.always,
-          allowEmptyMessage: true,
         ),
-        systemMessageBuilder:
-            (context, message, index, {required isSentByMe, groupStatus}) {
-              return Center(
-                child: Container(
-                  margin: const EdgeInsets.only(top: 8, bottom: 12),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
+        _ChatComposer(onSend: controller.onSend),
+      ],
+    );
+  }
+}
+
+class _ChatComposer extends StatefulWidget {
+  const _ChatComposer({required this.onSend});
+
+  final Future<void> Function(String text) onSend;
+
+  @override
+  State<_ChatComposer> createState() => _ChatComposerState();
+}
+
+class _ChatComposerState extends State<_ChatComposer> {
+  final TextEditingController _text = TextEditingController();
+  bool _hasText = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _text.addListener(() {
+      final hasText = _text.text.trim().isNotEmpty;
+      if (hasText != _hasText) setState(() => _hasText = hasText);
+    });
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final value = _text.text.trim();
+    if (value.isEmpty) return;
+    _text.clear();
+    await widget.onSend(value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        border: const Border(top: BorderSide(color: Color(0xFFEDEDED))),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _text,
+                minLines: 1,
+                maxLines: 4,
+                textInputAction: TextInputAction.send,
+                onSubmitted: (_) => _send(),
+                style: TextStyle(color: AppColors.gray900, fontSize: 15),
+                decoration: InputDecoration(
+                  hintText: tr('customerService.inputHint'),
+                  hintStyle: TextStyle(color: AppColors.gray400),
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
                   ),
-                  decoration: BoxDecoration(
-                    color: AppColors.gray100,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.gray200),
+                  border: OutlineInputBorder(
+                    borderRadius: AppRadii.mdAll,
+                    borderSide: BorderSide(color: AppColors.gray200),
                   ),
-                  child: AppText(
-                    text: message.text,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.gray600,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: AppRadii.mdAll,
+                    borderSide: BorderSide(color: AppColors.gray200),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: AppRadii.mdAll,
+                    borderSide: BorderSide(color: AppColors.gray900),
                   ),
                 ),
-              );
-            },
+              ),
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              tooltip: tr('customerService.send'),
+              onPressed: _hasText ? _send : null,
+              constraints: const BoxConstraints(
+                minWidth: AppSizes.minTouchTarget,
+                minHeight: AppSizes.minTouchTarget,
+              ),
+              icon: Icon(
+                Icons.send_rounded,
+                color: _hasText ? AppColors.gray900 : AppColors.gray400,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

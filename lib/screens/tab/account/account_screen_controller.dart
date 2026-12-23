@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:easy_localization/easy_localization.dart' show tr;
 import 'package:ecommerce_app/common/services/snack_bar_service.dart';
 import 'package:ecommerce_app/common/utils/app_navigator_utils.dart';
 import 'package:ecommerce_app/common/utils/auth_guard.dart';
@@ -125,6 +126,14 @@ class AccountScreenController extends GetxController {
   Future<void> goToChangePassword() async {
     if (!await requireLogin()) return;
     Get.toNamed(AppRoutes.changePassword);
+  }
+
+  // The backend has no "reviews by current user" endpoint yet
+  // (only GET /api/v1/products/{productId}/reviews), so there is no list
+  // to open. Tell the user instead of ignoring the tap.
+  Future<void> goToMyReviews() async {
+    if (!await requireLogin()) return;
+    SnackBarService.showSnackBar(tr('account.myReviewsComingSoon'));
   }
 
   // Still mock screens (not part of the backend plan).

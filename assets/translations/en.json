@@ -139,6 +139,7 @@
         "addressBook": "Address Book",
         "changePassword": "Change password",
         "myReviews": "My Reviews",
+        "myReviewsComingSoon": "Your review history is coming soon. You can still review products from their detail page.",
         "paymentMethods": "Payment Methods",
         "notifications": "Notifications",
         "helpCenter": "Help Center",
@@ -278,7 +279,9 @@
     },
     "customerService": {
         "title": "Customer Service",
-        "call": "Call support"
+        "call": "Call support",
+        "inputHint": "Write your message...",
+        "send": "Send message"
     },
     "cart": {
         "title": "My Cart",
